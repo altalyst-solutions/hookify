@@ -10,12 +10,16 @@ import {
   suggestNames,
   versionNote,
 } from "./data.ts";
+import { detectPatterns } from "./detect/index.ts";
 import {
   formatHook,
   formatHookList,
   formatSearchResults,
+  formatSuggestions,
+  type LocatedFinding,
   withNote,
 } from "./format.ts";
+import { PathError, SCAN_LIMITS, scanPaths } from "./scan.ts";
 import { searchHooks } from "./search.ts";
 import type { HookCategory, HooksData } from "./types.ts";
 
@@ -35,7 +39,7 @@ const CATEGORIES = [
   "refs",
 ] as const satisfies readonly HookCategory[];
 
-/** All three tools only read bundled data: no side effects, no network. */
+/** No tool changes anything or reaches the network. */
 const READ_ONLY = {
   readOnlyHint: true,
   idempotentHint: true,
@@ -47,9 +51,9 @@ export interface CreateServerOptions {
   /** The hook data to serve. Default is the data generated at build time. */
   data?: HooksData;
   /**
-   * The project directory, used to read its installed `@altalyst/hookify`
-   * version and warn when it differs from the data's. Default is
-   * `process.cwd()`.
+   * The project directory. It is where `suggest_hooks` reads files from, and
+   * where the installed `@altalyst/hookify` version is read to warn when it
+   * differs from the data's. Default is `process.cwd()`.
    */
   cwd?: string;
 }
@@ -68,8 +72,8 @@ const textResult = (text: string, isError = false) => ({
 });
 
 /**
- * Creates the hookify MCP server with its three tools: `list_hooks`,
- * `get_hook` and `find_hook`.
+ * Creates the hookify MCP server with its four tools: `list_hooks`,
+ * `get_hook`, `find_hook` and `suggest_hooks`.
  *
  * @param options - The data to serve and the project directory.
  * @returns A server ready to be connected to a transport.
@@ -167,6 +171,106 @@ export const createServer = (options: CreateServerOptions = {}) => {
           note
         )
       )
+  );
+
+  server.registerTool(
+    "suggest_hooks",
+    {
+      title: "Suggest hookify hooks for existing code",
+      description: `Scan existing React code for hand-written logic that an @altalyst/hookify hook could replace, such as a debounce built from setTimeout, an effect that adds and removes an event listener, setInterval in an effect, an IntersectionObserver, a matchMedia listener, localStorage mirrored into state, or a ref that holds the previous value. Pass either code (a string) or paths (files or directories in the project). Returns each place with its file and line, the pattern, the suggested hook with the reason, and the hook's first example. The suggestions are heuristics: review each before replacing code. It only reads files; it never changes them. Directories are scanned for .js, .jsx, .ts, .tsx, .mjs, .cjs, .mts and .cts files, skipping node_modules, build output, hidden directories and symlinks, up to ${SCAN_LIMITS.maxFiles} files.`,
+      inputSchema: z.object({
+        code: z
+          .string()
+          .optional()
+          .describe(
+            `Source code to scan, such as one component or a whole file, up to ${SCAN_LIMITS.maxCodeChars / 1024} KB. Use this or paths, not both.`
+          ),
+        paths: z
+          .array(z.string().min(1))
+          .min(1)
+          .max(50)
+          .optional()
+          .describe(
+            "Files or directories to scan, relative to the project directory. Paths outside it are rejected. Use this or code, not both."
+          ),
+        filename: z
+          .string()
+          .optional()
+          .describe(
+            "With code: the file's name, such as Search.tsx. A .ts name means the code has no JSX. Optional."
+          ),
+        minConfidence: z
+          .enum(["medium", "high"])
+          .optional()
+          .describe(
+            'Use "high" to only list matches where the whole hand-written pattern, including its cleanup, was found. Default is "medium", which lists every match.'
+          ),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ code, paths, filename, minConfidence }) => {
+      if ((code === undefined) === (paths === undefined)) {
+        return textResult(
+          "Pass either code (a string) or paths (files or directories), not both and not neither.",
+          true
+        );
+      }
+
+      const sources: { path: string; source: string }[] = [];
+      let skipped: string[] = [];
+      let truncated = false;
+
+      if (code !== undefined) {
+        if (code.length > SCAN_LIMITS.maxCodeChars) {
+          return textResult(
+            `The code is ${code.length.toLocaleString("en-US")} characters; the limit is ${SCAN_LIMITS.maxCodeChars.toLocaleString("en-US")}. Pass one component at a time, or use paths.`,
+            true
+          );
+        }
+        sources.push({ path: "code", source: code });
+      } else {
+        try {
+          const scan = scanPaths(cwd ?? process.cwd(), paths ?? []);
+          sources.push(
+            ...scan.files.map(({ path, source }) => ({ path, source }))
+          );
+          ({ skipped, truncated } = scan);
+        } catch (error) {
+          if (error instanceof PathError) {
+            return textResult(error.message, true);
+          }
+          throw error;
+        }
+      }
+
+      const findings: LocatedFinding[] = [];
+      const unparsed: string[] = [];
+      for (const { path, source } of sources) {
+        const result = detectPatterns(source, {
+          filename: code !== undefined ? filename : path,
+        });
+        if (result.parseError !== undefined) {
+          unparsed.push(`${path} (${result.parseError.split("\n")[0]})`);
+        }
+        for (const finding of result.findings) {
+          if (minConfidence === "high" && finding.confidence !== "high") {
+            continue;
+          }
+          findings.push({ ...finding, file: path });
+        }
+      }
+
+      return textResult(
+        withNote(
+          formatSuggestions(
+            findings,
+            { scanned: sources.length, skipped, unparsed, truncated },
+            data
+          ),
+          note
+        )
+      );
+    }
   );
 
   return server;

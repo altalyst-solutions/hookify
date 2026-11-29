@@ -34,6 +34,7 @@ describe("hookify-mcp command", () => {
       "find_hook",
       "get_hook",
       "list_hooks",
+      "suggest_hooks",
     ]);
 
     const result = await client.callTool({
