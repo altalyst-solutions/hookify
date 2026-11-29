@@ -51,13 +51,14 @@ const call = async (
 };
 
 describe("hookify MCP server", () => {
-  it("offers three read-only tools", async () => {
+  it("offers four read-only tools", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "find_hook",
       "get_hook",
       "list_hooks",
+      "suggest_hooks",
     ]);
     for (const tool of tools) {
       expect(tool.annotations, tool.name).toMatchObject({

@@ -1,3 +1,4 @@
+import type { Finding } from "./detect/index.ts";
 import type { SearchResult } from "./search.ts";
 import type { HookCategory, HookEntry, HooksData, TypeEntry } from "./types.ts";
 
@@ -107,6 +108,17 @@ const formatType = (type: TypeEntry) => {
 };
 
 /**
+ * Wraps example code in a Markdown code fence.
+ *
+ * @param example - The code.
+ * @returns The fenced block, tagged `tsx` when the code has JSX and `ts` otherwise.
+ */
+export const fenceExample = (example: string) => {
+  const language = /<[A-Za-z]/.test(example) ? "tsx" : "ts";
+  return `\`\`\`${language}\n${example}\n\`\`\``;
+};
+
+/**
  * Formats the `get_hook` response: everything needed to use one hook.
  *
  * @param hook - The hook.
@@ -179,17 +191,15 @@ export const formatHook = (
         [
           "## Examples",
           ...examples.map((example, index) => {
-            const language = /<[A-Za-z]/.test(example) ? "tsx" : "ts";
-            return `### Example ${index + 1}\n\`\`\`${language}\n${example}\n\`\`\``;
+            return `### Example ${index + 1}\n${fenceExample(example)}`;
           }),
         ].join("\n\n")
       );
     } else {
       const [example] = examples;
-      const language = /<[A-Za-z]/.test(example) ? "tsx" : "ts";
       const moreExamples = hook.examples.length - examples.length;
       sections.push(
-        `## Example\n\`\`\`${language}\n${example}\n\`\`\`${moreExamples > 0 ? `\n${moreExamples} more example${moreExamples === 1 ? "" : "s"} on the docs page.` : ""}`
+        `## Example\n${fenceExample(example)}${moreExamples > 0 ? `\n${moreExamples} more example${moreExamples === 1 ? "" : "s"} on the docs page.` : ""}`
       );
     }
   }
@@ -236,4 +246,125 @@ export const formatSearchResults = (
       : "None of these is a strong match; call list_hooks to browse every hook."
   );
   return lines.join("\n");
+};
+
+/** A finding with the file it was found in. */
+export interface LocatedFinding extends Finding {
+  /** The file's path from the project, or `code` for code passed to the tool. */
+  file: string;
+}
+
+/** What `suggest_hooks` looked at. */
+export interface SuggestionSummary {
+  /** How many files were scanned. */
+  scanned: number;
+  /** Files left out, each with the reason. */
+  skipped: string[];
+  /** Files that couldn't be parsed, each with the reason. */
+  unparsed: string[];
+  /** `true` if there were more files than the limits allow. */
+  truncated: boolean;
+}
+
+/** The most findings listed under one hook. */
+const MAX_FINDINGS_PER_HOOK = 8;
+
+/** The response stops adding hooks once it reaches this many characters. */
+export const MAX_SUGGESTIONS_CHARS = 20_000;
+
+/**
+ * Describes where a finding is.
+ *
+ * @param finding - The finding.
+ * @returns `src/Search.tsx:12` or `src/Search.tsx:12-18`.
+ */
+const locate = (finding: LocatedFinding) => {
+  const { file, range } = finding;
+  return range.start.line === range.end.line
+    ? `${file}:${range.start.line}`
+    : `${file}:${range.start.line}-${range.end.line}`;
+};
+
+/**
+ * Formats the `suggest_hooks` response: findings grouped by hook, each hook
+ * with its first docs example.
+ *
+ * @param findings - Every finding, in the order to show them.
+ * @param summary - What was scanned.
+ * @param data - The hook data, for the examples and the version line.
+ * @returns The suggestions as Markdown, within {@link MAX_SUGGESTIONS_CHARS}.
+ */
+export const formatSuggestions = (
+  findings: LocatedFinding[],
+  summary: SuggestionSummary,
+  data: HooksData
+) => {
+  const scanned = `${summary.scanned} file${summary.scanned === 1 ? "" : "s"}`;
+  const notes: string[] = [];
+  if (summary.truncated) {
+    notes.push(
+      "Stopped early because there were more files than one call scans. Pass a narrower directory to see the rest."
+    );
+  }
+  if (summary.skipped.length > 0) {
+    notes.push(`Skipped: ${summary.skipped.join("; ")}.`);
+  }
+  if (summary.unparsed.length > 0) {
+    notes.push(`Couldn't parse: ${summary.unparsed.join("; ")}.`);
+  }
+
+  if (findings.length === 0) {
+    return [
+      `No hand-written code that a @altalyst/hookify ${data.hookifyVersion} hook could replace was found in ${scanned}.`,
+      ...notes,
+    ].join("\n\n");
+  }
+
+  const groups = new Map<string, LocatedFinding[]>();
+  for (const finding of findings) {
+    groups.set(finding.hook, [...(groups.get(finding.hook) ?? []), finding]);
+  }
+
+  const header = `Found ${findings.length} place${findings.length === 1 ? "" : "s"} in ${scanned} where @altalyst/hookify ${data.hookifyVersion} hooks could replace hand-written code. Each is a suggestion to review, not a certain fix: check that the hook's behavior fits before replacing the code.`;
+  const sections: string[] = [];
+  let length = header.length;
+  let omitted = 0;
+
+  for (const [name, group] of groups) {
+    const hook = data.hooks.find((entry) => entry.name === name);
+    const lines = [
+      `## ${name} (${group.length} place${group.length === 1 ? "" : "s"})`,
+      ...group
+        .slice(0, MAX_FINDINGS_PER_HOOK)
+        .map(
+          (finding) =>
+            `- ${locate(finding)} (${finding.confidence} confidence, ${finding.pattern}): ${finding.reason}`
+        ),
+    ];
+    if (group.length > MAX_FINDINGS_PER_HOOK) {
+      lines.push(`- and ${group.length - MAX_FINDINGS_PER_HOOK} more.`);
+    }
+    if (hook?.examples[0]) {
+      lines.push("", "Example:", fenceExample(hook.examples[0]));
+    }
+    if (hook) lines.push("", `Call get_hook with "${name}" for the full docs.`);
+
+    const section = lines.join("\n");
+    if (
+      length + section.length > MAX_SUGGESTIONS_CHARS &&
+      sections.length > 0
+    ) {
+      omitted += 1;
+      continue;
+    }
+    sections.push(section);
+    length += section.length;
+  }
+
+  if (omitted > 0) {
+    notes.push(
+      `${omitted} more hook${omitted === 1 ? "" : "s"} omitted to keep the response short. Pass a narrower set of paths, or raise minConfidence to "high", to see them.`
+    );
+  }
+  return [header, ...sections, ...notes].join("\n\n");
 };
