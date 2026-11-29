@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.altalyst-solutions/hookify",
   "title": "Hookify",
-  "description": "Accurate, version-matched docs and hook recommendations for the @altalyst/hookify React hooks.",
+  "description": "Version-matched docs, hook recommendations and code suggestions for @altalyst/hookify hooks.",
   "websiteUrl": "https://github.com/altalyst-solutions/hookify/tree/main/packages/hookify-mcp#readme",
   "repository": {
     "url": "https://github.com/altalyst-solutions/hookify",

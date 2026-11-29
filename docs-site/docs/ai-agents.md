@@ -60,11 +60,12 @@ can install it from there.
 
 ## What it offers
 
-| Tool         | What your agent gets                                                                                                                                                                                                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_hooks` | Every hook in one line, grouped by category (state, timing, async, DOM, browser, lifecycle, refs).                                                                                                                                                                                              |
-| `get_hook`   | One hook's signature, parameters, option and return types with their defaults, use cases, behavior details and the test fakes from `@altalyst/hookify/testing` that fake its browser APIs. Set `includeAllExamples: true` to include every documented example; by default it returns the first. |
-| `find_hook`  | The best hooks for a problem described in plain language, with the use case each one fits.                                                                                                                                                                                                      |
+| Tool            | What your agent gets                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_hooks`    | Every hook in one line, grouped by category (state, timing, async, DOM, browser, lifecycle, refs).                                                                                                                                                                                              |
+| `get_hook`      | One hook's signature, parameters, option and return types with their defaults, use cases, behavior details and the test fakes from `@altalyst/hookify/testing` that fake its browser APIs. Set `includeAllExamples: true` to include every documented example; by default it returns the first. |
+| `find_hook`     | The best hooks for a problem described in plain language, with the use case each one fits.                                                                                                                                                                                                      |
+| `suggest_hooks` | Hand-written code that a hook could replace, found in code you pass or in files and directories of your project: where it is, which pattern, the hook to use and why, and the hook's first example. It only reads files.                                                                        |
 
 You don't call these yourself; your agent picks them when it needs to. Prompts
 like these lead it there:
@@ -73,6 +74,33 @@ like these lead it there:
 - "Close this dropdown when the user clicks outside it, using hookify."
 - "Only one browser tab should poll this endpoint. Is there a hook for that?"
 - "What options does `useRateLimitedCallback` take?"
+- "Scan `src/components` and tell me where hookify could replace hand-written
+  logic."
+- "Replace the hand-written debounce in `SearchBox.tsx` with the right hookify
+  hook."
+
+## Finding code a hook could replace
+
+`suggest_hooks` looks at code you already have. Give your agent a file, a
+directory or a snippet and it comes back with places where a hook does the same
+job: an effect that adds and removes an event listener, `setInterval` in an
+effect, an `IntersectionObserver` or `ResizeObserver`, a `matchMedia` listener,
+`localStorage` mirrored into state, a debounce or throttle written by hand, a
+ref that holds the previous value, and an "is mounted" ref. Each place comes
+with its file and line, the hook to use and why, and that hook's first example.
+
+- It only reads files, and only inside your project: paths that leave it, with
+  `..`, as an absolute path elsewhere or through a symlink, are rejected.
+- It reads JavaScript and TypeScript source files, and skips `node_modules`,
+  build output, hidden folders and symlinks. A call scans at most 200 files, and
+  the response says when something was left out.
+- The matches are heuristics. Each is marked `high` or `medium` confidence, and
+  the agent should review it before replacing code. Ask for high confidence
+  only if you want fewer, surer matches.
+
+See the
+[server's README](https://github.com/altalyst-solutions/hookify/tree/main/packages/hookify-mcp#what-suggest_hooks-reads)
+for the full list of patterns, limits and what a response looks like.
 
 ## Versions
 
