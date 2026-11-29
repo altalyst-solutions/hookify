@@ -66,17 +66,79 @@ Call get_hook with "useDebouncedValue" for its signature, options and an example
 Then it calls `get_hook` for `useDebouncedValue` and writes code against its
 real signature, `useDebouncedValue<T>(value: T, delay: number): T`.
 
+### Finding code a hook could replace
+
+Ask _"scan `src/components` and tell me where hookify could replace
+hand-written logic"_. The agent calls `suggest_hooks` with the directory, which
+answers with the places it found, grouped by hook:
+
+````text
+Found 1 place in 1 file where @altalyst/hookify 0.14.0 hooks could replace hand-written code. Each is a suggestion to review, not a certain fix: check that the hook's behavior fits before replacing the code.
+
+## useDebouncedValue (1 place)
+- src/SearchBox.tsx:6-9 (medium confidence, debounced-value-in-effect): Waits in an effect with setTimeout, clearing it when the value changes, before acting on the value; useDebouncedValue gives you the settled value to run the effect on.
+
+Example:
+```tsx
+const [query, setQuery] = useState("");
+const debouncedQuery = useDebouncedValue(query, 300);
+
+// Only fetches once the user pauses typing for 300 ms.
+const { data } = useApi(`/api/search?q=${encodeURIComponent(debouncedQuery)}`);
+
+return <input value={query} onChange={(e) => setQuery(e.target.value)} />;
+```
+
+Call get_hook with "useDebouncedValue" for the full docs.
+````
+
+The agent then rewrites the code with the hook's real API. Each match is a
+suggestion to review, not a certain fix, and the response says so.
+
 ## Tools
 
-| Tool         | What your agent gets                                                                                                                                                                                                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_hooks` | Every hook in one line, grouped by category. Optional `category` and `includeDeprecated`.                                                                                                                                                                                                       |
-| `get_hook`   | One hook's signature, parameters, option and return types with their defaults, use cases, behavior details and the test fakes from `@altalyst/hookify/testing` that fake its browser APIs. Set `includeAllExamples: true` to include every documented example; by default it returns the first. |
-| `find_hook`  | The best hooks for a problem described in plain language, with the use case each one fits. Optional `limit` (1 to 10).                                                                                                                                                                          |
+| Tool            | What your agent gets                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_hooks`    | Every hook in one line, grouped by category. Optional `category` and `includeDeprecated`.                                                                                                                                                                                                       |
+| `get_hook`      | One hook's signature, parameters, option and return types with their defaults, use cases, behavior details and the test fakes from `@altalyst/hookify/testing` that fake its browser APIs. Set `includeAllExamples: true` to include every documented example; by default it returns the first. |
+| `find_hook`     | The best hooks for a problem described in plain language, with the use case each one fits. Optional `limit` (1 to 10).                                                                                                                                                                          |
+| `suggest_hooks` | Hand-written code that a hook could replace, found in code you pass or in files and directories of your project: where it is, which pattern, the hook to use and why, and the hook's first example. Optional `minConfidence`. It only reads files.                                              |
 
-All three are read-only. When the project your agent works in has a different
-`@altalyst/hookify` version installed than the one the data describes, every
-response starts with a note saying which versions differ.
+All four are read-only: they never change your files or reach the network.
+When the project your agent works in has a different `@altalyst/hookify`
+version installed than the one the data describes, every response starts with a
+note saying which versions differ.
+
+### What `suggest_hooks` reads
+
+Pass either `code` (a string, up to 256 KB, with an optional `filename` such
+as `Search.tsx`) or `paths` (files or directories, relative to the directory
+the server runs in, normally your project).
+
+- **Only inside the project.** Paths that leave it, with `..`, as an absolute
+  path elsewhere or through a symlink, are rejected, and nothing is read if any
+  path is rejected.
+- **Only source files.** It reads `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`,
+  `.mts` and `.cts` files, and skips `node_modules`, build output (`dist`,
+  `build`, `out`, `coverage`), hidden folders, symlinks, `.d.ts` files and
+  minified bundles.
+- **Bounded.** At most 200 files, 256 KB per file and 4 MB in total per call,
+  and about 20,000 characters in the response. The response says when
+  something was left out, so scan a narrower directory to see the rest.
+- **It reports, never edits.** File contents are not returned, only locations,
+  reasons and the hooks' own examples.
+
+It recognizes these patterns: an event listener added in an effect,
+`setInterval` in an effect, an `IntersectionObserver` or `ResizeObserver`, a
+`matchMedia` listener, `localStorage` mirrored into state, a debounce or
+throttle written by hand, a ref holding the previous value, and an "is
+mounted" ref. `high` confidence means the whole pattern, including its
+cleanup, was found; `medium` means part of it was, or more than one hook could
+fit. Pass `minConfidence: "high"` to list only the first.
+
+These are heuristics and can be wrong, for example when the hand-written
+version deliberately does something the hook doesn't. Review each suggestion
+before replacing code.
 
 ## Set it up
 

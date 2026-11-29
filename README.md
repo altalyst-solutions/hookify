@@ -118,6 +118,13 @@ instead of guessing it. It runs locally and makes no network requests:
 claude mcp add hookify -- npx -y @altalyst/hookify-mcp
 ```
 
+Besides looking hooks up, it can scan your code for hand-written logic that a
+hook could replace (a debounce built from `setTimeout`, an effect that adds and
+removes an event listener, `setInterval` in an effect, and more) and suggest the
+hook to use. Try a prompt like _"scan `src/components` and tell me where
+hookify could replace hand-written logic"_. It only reads files in your
+project and never changes them.
+
 Setup for other clients, and what the server offers, is in its
 [README](https://github.com/altalyst-solutions/hookify/tree/main/packages/hookify-mcp#readme).
 
