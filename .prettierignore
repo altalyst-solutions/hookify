@@ -3,3 +3,4 @@ docs-site/build
 docs-site/.docusaurus
 docs-site/docs/api
 packages/hookify-mcp/src/generated
+packages/eslint-plugin-hookify/src/generated
