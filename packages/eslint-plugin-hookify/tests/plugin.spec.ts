@@ -1,0 +1,140 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import * as hookify from "@altalyst/hookify";
+import tsParser from "@typescript-eslint/parser";
+import { ESLint, type Linter } from "eslint";
+import { describe, expect, it } from "vitest";
+
+import { deprecations, findDeprecation } from "../src/deprecations.ts";
+import plugin from "../src/index.ts";
+
+/** The compiled entry that gets published, which `pnpm build` creates. */
+const DIST_ENTRY = pathToFileURL(
+  resolve(import.meta.dirname, "../dist/index.js")
+).href;
+
+/**
+ * Lints code with the plugin in a flat config, the way a project would.
+ *
+ * @param code - The source.
+ * @param usedPlugin - The plugin to load. Default is the source's.
+ * @returns The messages and the code after the fixes.
+ */
+const lint = async (code: string, usedPlugin: ESLint.Plugin = plugin) => {
+  const config: Linter.Config[] = [
+    {
+      files: ["**/*.ts"],
+      languageOptions: { parser: tsParser },
+      plugins: { hookify: usedPlugin },
+      rules: { "hookify/no-deprecated-hooks": "error" },
+    },
+  ];
+  const eslint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: config,
+    fix: true,
+    cwd: resolve(import.meta.dirname, ".."),
+  });
+  const [result] = await eslint.lintText(code, { filePath: "example.ts" });
+  return { messages: result.messages, output: result.output ?? code };
+};
+
+describe("the plugin", () => {
+  it("names itself and offers its rule", () => {
+    expect(plugin.meta).toMatchObject({
+      name: "@altalyst/eslint-plugin-hookify",
+    });
+    expect(plugin.meta.version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(Object.keys(plugin.rules)).toEqual(["no-deprecated-hooks"]);
+  });
+
+  it("fixes every deprecated import in a file, over several passes", async () => {
+    const { messages, output } = await lint(`
+      import { type UseThrottleOptions, useThrottle, useDebounce } from "@altalyst/hookify";
+      export const t = (options: UseThrottleOptions) => useThrottle(1, 1, options);
+      export const d = useDebounce(() => {}, 1);
+    `);
+
+    expect(messages).toEqual([]);
+    expect(output).toContain(
+      'import { type UseThrottledValueOptions, useThrottledValue, useDebouncedCallback } from "@altalyst/hookify";'
+    );
+    expect(output).toContain(
+      "(options: UseThrottledValueOptions) => useThrottledValue(1, 1, options)"
+    );
+    expect(output).toContain("useDebouncedCallback(() => {}, 1)");
+    expect(output).not.toMatch(
+      /useDebounce\b|useThrottle\b|UseThrottleOptions/
+    );
+  });
+
+  it("reports the code that it can't fix safely", async () => {
+    const { messages } = await lint(`
+      import { useDebounce, useDebouncedCallback } from "@altalyst/hookify";
+      useDebounce(() => {}, 1);
+      useDebouncedCallback(() => {}, 1);
+    `);
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatchObject({
+      ruleId: "hookify/no-deprecated-hooks",
+      severity: 2,
+      message:
+        "'useDebounce' is a deprecated hook and will be removed in a future release. Use 'useDebouncedCallback' instead.",
+    });
+  });
+
+  it("works from the compiled package", async () => {
+    const dist = (await import(DIST_ENTRY)) as { default: ESLint.Plugin };
+    const { messages, output } = await lint(
+      `import { useThrottle } from "@altalyst/hookify";\nuseThrottle(1, 1);`,
+      dist.default
+    );
+
+    expect(messages).toEqual([]);
+    expect(output).toBe(
+      `import { useThrottledValue } from "@altalyst/hookify";\nuseThrottledValue(1, 1);`
+    );
+  });
+});
+
+describe("the deprecation map", () => {
+  it("lists exactly the library's deprecated hooks and types", () => {
+    expect(deprecations).toEqual({
+      useDebounce: { kind: "hook", replacement: "useDebouncedCallback" },
+      useThrottle: { kind: "hook", replacement: "useThrottledValue" },
+      UseThrottleOptions: {
+        kind: "type",
+        replacement: "UseThrottledValueOptions",
+      },
+    });
+  });
+
+  it("only maps hooks that the library still exports, to current hooks", () => {
+    const exported = hookify as Record<string, unknown>;
+    for (const [name, { kind, replacement }] of Object.entries(deprecations)) {
+      if (kind !== "hook") continue;
+      expect(typeof exported[name], name).toBe("function");
+      expect(typeof exported[replacement], replacement).toBe("function");
+      expect(deprecations[replacement], replacement).toBeUndefined();
+    }
+  });
+
+  it("never replaces an export with another deprecated one", () => {
+    for (const { replacement } of Object.values(deprecations)) {
+      expect(findDeprecation(replacement)).toBeUndefined();
+    }
+  });
+
+  it("doesn't mistake names from Object.prototype for deprecations", () => {
+    for (const name of [
+      "constructor",
+      "toString",
+      "__proto__",
+      "hasOwnProperty",
+    ]) {
+      expect(findDeprecation(name), name).toBeUndefined();
+    }
+  });
+});
