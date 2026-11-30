@@ -11,7 +11,16 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist", "**/coverage", "docs-site", "e2e"] },
+  {
+    ignores: [
+      "**/dist",
+      "**/coverage",
+      "docs-site",
+      "e2e",
+      // Sample projects with deliberate mistakes, linted by the plugin's tests.
+      "packages/*/tests/fixtures",
+    ],
+  },
   {
     extends: [
       js.configs.recommended,
