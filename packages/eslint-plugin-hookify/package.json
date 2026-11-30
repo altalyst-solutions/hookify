@@ -45,7 +45,13 @@
     "test": "pnpm build && vitest"
   },
   "peerDependencies": {
-    "eslint": "^9.0.0"
+    "eslint": "^9.0.0",
+    "eslint-plugin-react-hooks": "^6.0.0 || ^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@altalyst/hookify": "workspace:*",
@@ -53,6 +59,7 @@
     "@types/node": "^22.4.0",
     "@typescript-eslint/parser": "^8.0.1",
     "eslint": "^9.9.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5",
     "yaml": "^2.9.1"
