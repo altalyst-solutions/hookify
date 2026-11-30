@@ -29,6 +29,9 @@ packages/hookify/   # the published @altalyst/hookify package
 packages/hookify-mcp/ # MCP server that gives AI agents the hooks' docs
   scripts/build-data.ts # builds its hook data from the library's types and the docs pages
   src/detect/       # finds hand-written code that a hook could replace (parses with @babel/parser)
+packages/eslint-plugin-hookify/ # ESLint rules for hookify (private until released)
+  scripts/build-deprecations.ts # builds its deprecation map from the docs pages and the library's types
+  src/rules/        # One file per rule; tests/ uses ESLint's RuleTester
 docs-site/          # Docusaurus documentation site (private workspace package)
   docs/hooks/       # One .mdx page per hook (demo + docs)
   src/hook-examples # Example components used by the live demos
@@ -123,16 +126,17 @@ pnpm test           # run the test suite (vitest, watch mode)
 pnpm coverage       # run tests with coverage
 pnpm lint           # eslint
 pnpm typecheck      # tsc -b (src and tests)
-pnpm typecheck:all  # builds, then type-checks the library, MCP server, docs site and e2e/consumers fixtures
+pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint plugin, docs site and e2e/consumers fixtures
 pnpm format         # prettier --write
 pnpm format:check   # prettier --check
-pnpm build          # build the library (tsc + vite), then the MCP server
+pnpm build          # build the library (tsc + vite), then the MCP server and the ESLint plugin
 pnpm check:package  # after a build: publint and are-the-types-wrong on the packed packages
 pnpm size           # after a build: gzipped size of the bundle, the testing entry and each hook against packages/hookify/size-budgets.json
 pnpm size:update    # after a build: add budgets for new hooks, drop deleted ones; name a hook to raise its budget
 pnpm test:consumers # after a build: install the packed library into the e2e/consumers fixtures
 pnpm setup:consumers # once, after a build: install the fixtures' dependencies in place, linked to the library, so editors resolve their imports
 pnpm test:mcp       # MCP server tests, including find_hook's golden queries
+pnpm test:eslint-plugin # ESLint plugin tests (builds first; rules use RuleTester)
 ```
 
 Please make sure `pnpm lint`, `pnpm format:check`, `pnpm test --run`,

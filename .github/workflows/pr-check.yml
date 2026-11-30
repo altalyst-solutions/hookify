@@ -61,6 +61,14 @@ jobs:
         env:
           CI: true
 
+      - name: Type-check ESLint plugin
+        run: pnpm -F @altalyst/eslint-plugin-hookify typecheck
+
+      - name: Run ESLint plugin tests
+        run: pnpm test:eslint-plugin --run
+        env:
+          CI: true
+
   # @altalyst/hookify-mcp runs on users' machines and supports Node.js 22 (its
   # `engines`), while the repo's tooling uses Node 24. Build on 24, then run the
   # server's tests and its built command on the newest Node 22.
