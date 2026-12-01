@@ -4,6 +4,7 @@ import type { ESLint, Linter } from "eslint";
 
 import { ADDITIONAL_EFFECT_HOOKS } from "./effect-hooks.ts";
 import { noDeprecatedHooks } from "./rules/no-deprecated-hooks.ts";
+import { preferHookify } from "./rules/prefer-hookify.ts";
 
 export { ADDITIONAL_EFFECT_HOOKS } from "./effect-hooks.ts";
 
@@ -20,8 +21,12 @@ const { name, version } = createRequire(import.meta.url)("../package.json") as {
  * - `recommended`: what most projects want. `hookify/no-deprecated-hooks` as a
  *   warning, and `react-hooks/exhaustive-deps` taught that `useEffectAfterMount`
  *   and `useIsomorphicLayoutEffect` take a dependency array.
+ * - `strict`: `recommended` plus `hookify/prefer-hookify` as a warning, which
+ *   suggests hooks for code that does by hand what a hook does. It is separate
+ *   because it is opinionated and can't tell when the hand-written version
+ *   does something on purpose that the hook doesn't.
  */
-type Configs = { recommended: Linter.Config };
+type Configs = { recommended: Linter.Config; strict: Linter.Config };
 
 /**
  * The ESLint plugin for `@altalyst/hookify`.
@@ -39,7 +44,8 @@ type Configs = { recommended: Linter.Config };
  * ];
  * ```
  *
- * Or pick the rules yourself:
+ * Add `hookify.configs.strict` instead to also get suggestions for
+ * hand-written code that a hook replaces. Or pick the rules yourself:
  *
  * ```js
  * export default [
@@ -54,6 +60,7 @@ const plugin = {
   meta: { name, version },
   rules: {
     "no-deprecated-hooks": noDeprecatedHooks,
+    "prefer-hookify": preferHookify,
   },
   configs: {} as Configs,
 } satisfies ESLint.Plugin;
@@ -69,6 +76,15 @@ plugin.configs.recommended = {
   // and a project that sets its own `additionalHooks` option keeps it.
   settings: {
     "react-hooks": { additionalEffectHooks: ADDITIONAL_EFFECT_HOOKS },
+  },
+};
+
+plugin.configs.strict = {
+  ...plugin.configs.recommended,
+  name: "hookify/strict",
+  rules: {
+    ...plugin.configs.recommended.rules,
+    "hookify/prefer-hookify": "warn",
   },
 };
 
