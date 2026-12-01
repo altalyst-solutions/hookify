@@ -46,7 +46,10 @@ describe("the plugin", () => {
       name: "@altalyst/eslint-plugin-hookify",
     });
     expect(plugin.meta.version).toMatch(/^\d+\.\d+\.\d+/);
-    expect(Object.keys(plugin.rules)).toEqual(["no-deprecated-hooks"]);
+    expect(Object.keys(plugin.rules)).toEqual([
+      "no-deprecated-hooks",
+      "prefer-hookify",
+    ]);
   });
 
   it("fixes every deprecated import in a file, over several passes", async () => {
