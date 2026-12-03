@@ -40,3 +40,6 @@ const debouncedSearch = useDebouncedCallback(search, 300);
 
 To debounce a _value_ (for example a search query held in state) rather than a
 function call, use [`useDebouncedValue`](./use-debounced-value.mdx).
+
+To migrate a whole codebase at once, turn on `hookify/no-deprecated-hooks` from
+the [ESLint plugin](/eslint-plugin) and run `eslint --fix`.

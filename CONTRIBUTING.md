@@ -29,7 +29,7 @@ packages/hookify/   # the published @altalyst/hookify package
 packages/hookify-mcp/ # MCP server that gives AI agents the hooks' docs
   scripts/build-data.ts # builds its hook data from the library's types and the docs pages
   src/detect/       # finds hand-written code that a hook could replace (parses with @babel/parser)
-packages/eslint-plugin-hookify/ # ESLint rules for hookify (private until released)
+packages/eslint-plugin-hookify/ # @altalyst/eslint-plugin-hookify, ESLint rules for hookify
   scripts/build-deprecations.ts # builds its deprecation map from the docs pages and the library's types
   src/rules/        # One file per rule; tests/ uses ESLint's RuleTester
 docs-site/          # Docusaurus documentation site (private workspace package)
@@ -214,6 +214,12 @@ library:
 
 `pnpm changeset:check` fails when the library is released without the MCP
 server, and CI runs it on every pull request.
+
+The ESLint plugin, `@altalyst/eslint-plugin-hookify`, is released on its own.
+Changes to `packages/eslint-plugin-hookify` get a changeset for that package.
+Its list of deprecated hooks and types is generated from the library when it is
+built, so when you deprecate an export in the library, add a `patch` changeset
+for the plugin too: a plugin released earlier doesn't know about it.
 
 Releasing the MCP server also updates its listing on the
 [MCP Registry](https://registry.modelcontextprotocol.io): the "Version

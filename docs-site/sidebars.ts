@@ -5,6 +5,7 @@ const sidebars: SidebarsConfig = {
     "getting-started",
     "ai-agents",
     "testing",
+    "eslint-plugin",
     {
       type: "category",
       label: "Hooks",
