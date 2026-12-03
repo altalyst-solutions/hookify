@@ -104,8 +104,8 @@ on `main` but not yet released, browse the
 version menu in the top right switches between the two.
 
 `useDebounce` and `useThrottle` are deprecated aliases of `useDebouncedCallback`
-and `useThrottledValue`, kept for compatibility and due to be removed in a future
-release.
+and `useThrottledValue`, kept for compatibility and due to be removed in version
+0.16.0.
 
 ## Using hookify with AI agents
 

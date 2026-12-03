@@ -112,6 +112,10 @@ export const noDeprecatedHooks: Rule.RuleModule = {
     messages: {
       deprecated:
         "'{{name}}' is a deprecated {{kind}} and will be removed in a future release. Use '{{replacement}}' instead.",
+      scheduled:
+        "'{{name}}' is a deprecated {{kind}} and will be removed in version {{removedIn}}. Use '{{replacement}}' instead.",
+      removed:
+        "'{{name}}' is a {{kind}} that was removed in version {{removedIn}}. Use '{{replacement}}' instead.",
     },
   },
 
@@ -134,11 +138,16 @@ export const noDeprecatedHooks: Rule.RuleModule = {
     ) => {
       context.report({
         node,
-        messageId: "deprecated",
+        messageId: deprecation.removed
+          ? "removed"
+          : deprecation.removedIn
+            ? "scheduled"
+            : "deprecated",
         data: {
           name,
           kind: deprecation.kind,
           replacement: deprecation.replacement,
+          removedIn: deprecation.removedIn ?? "",
         },
         fix,
       });

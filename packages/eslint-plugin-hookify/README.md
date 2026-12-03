@@ -48,8 +48,8 @@ hand-writes an event listener reports:
 
 ```text
 src/SearchBox.tsx
-  1:10  warning  'useDebounce' is a deprecated hook and will be removed in a future
-                 release. Use 'useDebouncedCallback' instead
+  1:10  warning  'useDebounce' is a deprecated hook and will be removed in version
+                 0.16.0. Use 'useDebouncedCallback' instead
                  hookify/no-deprecated-hooks
   4:3   warning  Adds an event listener in an effect and removes it in the cleanup;
                  useEventListener does both and always calls the latest handler.
@@ -134,7 +134,8 @@ your pattern.
 ### `hookify/no-deprecated-hooks`
 
 Replaces deprecated hooks and types, such as `useDebounce` and `useThrottle`,
-with their successors, in named, aliased, type-only and namespace imports and in
+with their successors, and keeps doing so after the library removes them (the
+message then says "was removed in version 0.16.0"), in named, aliased, type-only and namespace imports and in
 re-exports. Fixes keep the meaning of your code: an alias keeps its local name,
 a re-export keeps exporting the old name, and a shorthand property keeps its
 name. When the replacement name is already used where the import is, the rule

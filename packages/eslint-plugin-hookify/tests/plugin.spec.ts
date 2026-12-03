@@ -92,7 +92,7 @@ describe("the plugin", () => {
       ruleId: "hookify/no-deprecated-hooks",
       severity: 2,
       message:
-        "'useDebounce' is a deprecated hook and will be removed in a future release. Use 'useDebouncedCallback' instead.",
+        "'useDebounce' is a deprecated hook and will be removed in version 0.16.0. Use 'useDebouncedCallback' instead.",
     });
   });
 
@@ -157,22 +157,33 @@ describe("the plugin", () => {
 });
 
 describe("the deprecation map", () => {
-  it("lists exactly the library's deprecated hooks and types", () => {
+  it("lists exactly the library's deprecated hooks and types, with when they go", () => {
     expect(deprecations).toEqual({
-      useDebounce: { kind: "hook", replacement: "useDebouncedCallback" },
-      useThrottle: { kind: "hook", replacement: "useThrottledValue" },
+      useDebounce: {
+        kind: "hook",
+        replacement: "useDebouncedCallback",
+        removedIn: "0.16.0",
+      },
+      useThrottle: {
+        kind: "hook",
+        replacement: "useThrottledValue",
+        removedIn: "0.16.0",
+      },
       UseThrottleOptions: {
         kind: "type",
         replacement: "UseThrottledValueOptions",
+        removedIn: "0.16.0",
       },
     });
   });
 
-  it("only maps hooks that the library still exports, to current hooks", () => {
+  it("maps hooks the library still exports to current hooks, until they are removed", () => {
     const exported = hookify as Record<string, unknown>;
-    for (const [name, { kind, replacement }] of Object.entries(deprecations)) {
+    for (const [name, { kind, replacement, removed }] of Object.entries(
+      deprecations
+    )) {
       if (kind !== "hook") continue;
-      expect(typeof exported[name], name).toBe("function");
+      expect(typeof exported[name] === "function", name).toBe(!removed);
       expect(typeof exported[replacement], replacement).toBe("function");
       expect(deprecations[replacement], replacement).toBeUndefined();
     }

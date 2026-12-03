@@ -7,7 +7,7 @@ import { useDebouncedCallback } from "./use-debounced-callback";
  * @deprecated Use `useDebouncedCallback`, which takes the same arguments and
  * returns the same stable function (plus `cancel`, `flush` and `isPending`),
  * or `useDebouncedValue` to debounce a value instead. This alias will be
- * removed in a future release.
+ * removed in version 0.16.0.
  *
  * @example
  * ```ts

@@ -5,7 +5,7 @@ import { useThrottledValue } from "./use-throttled-value";
  * Options for {@link useThrottle}.
  *
  * @deprecated Renamed to `UseThrottledValueOptions`. This alias will be
- * removed in a future release.
+ * removed in version 0.16.0.
  */
 export type UseThrottleOptions = UseThrottledValueOptions;
 
@@ -15,8 +15,8 @@ export type UseThrottleOptions = UseThrottledValueOptions;
  *
  * @deprecated Renamed to `useThrottledValue` so the name says it throttles a
  * value, matching `useDebouncedValue` and `useDebouncedCallback`. It behaves
- * exactly the same; replace the import. This alias will be removed in a future
- * release.
+ * exactly the same; replace the import. This alias will be removed in version
+ * 0.16.0.
  *
  * @example
  * ```ts
