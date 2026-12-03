@@ -9,14 +9,19 @@ export interface Deprecation {
   kind: "hook" | "type";
   /** The export to use instead. */
   replacement: string;
+  /** The library version that removes, or removed, it, such as `0.16.0`. */
+  removedIn?: string;
+  /** `true` when the library no longer exports it. */
+  removed?: boolean;
 }
 
 /**
- * Every deprecated `@altalyst/hookify` export by name.
+ * Every deprecated or removed `@altalyst/hookify` export by name.
  *
  * `scripts/build-deprecations.ts` generates it at build time from the docs
- * pages' front matter and the library's type definitions, so it always matches
- * the library version the plugin was built with.
+ * pages' front matter, the library's type definitions and the plugin's list of
+ * removed exports, so it always matches the library version the plugin was
+ * built with.
  */
 export const deprecations: Readonly<Record<string, Deprecation>> =
   generated.deprecated as Record<string, Deprecation>;

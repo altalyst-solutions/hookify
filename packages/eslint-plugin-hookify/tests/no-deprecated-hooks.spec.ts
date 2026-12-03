@@ -19,7 +19,8 @@ const javascript = new RuleTester({
 });
 
 /**
- * Builds the error that the rule reports for a deprecated export.
+ * Builds the error that the rule reports for an export that the library has
+ * scheduled for removal.
  *
  * @param name - The deprecated name.
  * @param kind - Whether it is a hook or a type.
@@ -31,8 +32,8 @@ const deprecated = (
   kind: "hook" | "type",
   replacement: string
 ) => ({
-  messageId: "deprecated" as const,
-  data: { name, kind, replacement },
+  messageId: "scheduled" as const,
+  data: { name, kind, replacement, removedIn: "0.16.0" },
 });
 
 const debounce = (replacement = "useDebouncedCallback") =>
