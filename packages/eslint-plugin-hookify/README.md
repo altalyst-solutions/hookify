@@ -17,7 +17,7 @@
   <p>
     <a href="#set-it-up">Set it up</a> ·
     <a href="#rules">Rules</a> ·
-    <a href="https://altalyst-solutions.github.io/hookify/next/eslint-plugin">Documentation</a> ·
+    <a href="https://altalyst-solutions.github.io/hookify/eslint-plugin">Documentation</a> ·
     <a href="https://github.com/altalyst-solutions/hookify/blob/main/packages/eslint-plugin-hookify/CHANGELOG.md">Changelog</a> ·
     <a href="https://github.com/altalyst-solutions/hookify/discussions">Discussions</a>
   </p>
