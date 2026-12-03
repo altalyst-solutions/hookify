@@ -218,8 +218,11 @@ server, and CI runs it on every pull request.
 The ESLint plugin, `@altalyst/eslint-plugin-hookify`, is released on its own.
 Changes to `packages/eslint-plugin-hookify` get a changeset for that package.
 Its list of deprecated hooks and types is generated from the library when it is
-built, so when you deprecate an export in the library, add a `patch` changeset
-for the plugin too: a plugin released earlier doesn't know about it.
+built, and `packages/eslint-plugin-hookify/scripts/removed-exports.ts` lists the
+exports that are scheduled for removal or already removed, so the plugin keeps
+fixing them after the library drops them. When you deprecate an export in the
+library, or schedule its removal, add it to that list and add a `patch`
+changeset for the plugin: a plugin released earlier doesn't know about it.
 
 Releasing the MCP server also updates its listing on the
 [MCP Registry](https://registry.modelcontextprotocol.io): the "Version

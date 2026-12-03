@@ -177,7 +177,14 @@ the bar.
   plugin's `no-deprecated-hooks` map is generated from them, so a deprecated hook
   also needs `deprecated: true` and `replacedBy` on its docs page, and a
   deprecated type must name its replacement in backticks ("Renamed to
-  `NewName`"). The plugin's build fails when the two disagree.
+  `NewName`"). The plugin's build fails when the two disagree. When you say
+  when an export will be removed, say it as "removed in version X.Y.Z" in the
+  `@deprecated` text and the page, and add the export to
+  `packages/eslint-plugin-hookify/scripts/removed-exports.ts` with the same
+  version and replacement. That list is what keeps the plugin migrating code
+  after the library drops the name, so it stays there after the removal. The
+  plugin's build fails if the library still exports a name at or after its
+  removal version, so removing the code and bumping the version belong together.
 - Prose is plain and specific; no marketing language.
 
 ## Tests (`tests/hooks/use-x.spec.ts`)

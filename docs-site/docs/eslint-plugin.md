@@ -167,6 +167,12 @@ The list of deprecated exports is generated when the plugin is built, from the
 the plugin release that matches your Hookify release: a hook that is deprecated
 in a newer release of Hookify is reported once you update the plugin.
 
+When Hookify announces when an export will go, the message says so ("will be
+removed in version 0.16.0"). The plugin also keeps its own list of exports that
+Hookify has removed, so the rule still finds and fixes them in code that you
+are upgrading from an older release, with a message that says the export "was
+removed in version 0.16.0".
+
 :::
 
 ### `hookify/prefer-hookify`
