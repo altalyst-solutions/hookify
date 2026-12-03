@@ -1,18 +1,9 @@
-import { createRequire } from "node:module";
-
 import type { ESLint, Linter } from "eslint";
 
 import { ADDITIONAL_EFFECT_HOOKS } from "./effect-hooks.ts";
+import meta from "./generated/meta.json" with { type: "json" };
 import { noDeprecatedHooks } from "./rules/no-deprecated-hooks.ts";
 import { preferHookify } from "./rules/prefer-hookify.ts";
-
-export { ADDITIONAL_EFFECT_HOOKS } from "./effect-hooks.ts";
-
-/** This package's name and version, reported to ESLint in the plugin's `meta`. */
-const { name, version } = createRequire(import.meta.url)("../package.json") as {
-  name: string;
-  version: string;
-};
 
 /**
  * The configs the plugin offers. It is a type alias rather than an interface
@@ -57,7 +48,7 @@ type Configs = { recommended: Linter.Config; strict: Linter.Config };
  * ```
  */
 const plugin = {
-  meta: { name, version },
+  meta: { name: meta.name, version: meta.version },
   rules: {
     "no-deprecated-hooks": noDeprecatedHooks,
     "prefer-hookify": preferHookify,

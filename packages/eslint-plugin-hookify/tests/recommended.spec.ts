@@ -186,43 +186,56 @@ describe("without eslint-plugin-react-hooks", () => {
 });
 
 describe("a project using the compiled package", () => {
-  it("loads its eslint.config.mjs and reports a missing dependency in useEffectAfterMount", async () => {
-    const eslint = new ESLint({ cwd: FIXTURE });
-    const [panel] = await eslint.lintFiles(["src/Panel.tsx"]);
+  /** The config files a project can use, which load the ESM and CommonJS builds. */
+  const CONFIGS = ["eslint.config.mjs", "eslint.config.cjs"];
 
-    const reports = panel.messages.map(({ ruleId, message, severity }) => ({
-      ruleId,
-      severity,
-      message,
-    }));
-    expect(reports).toEqual([
-      {
-        ruleId: "hookify/no-deprecated-hooks",
-        severity: 1,
-        message: expect.stringContaining("'useDebounce' is a deprecated hook"),
-      },
-      {
-        ruleId: "react-hooks/exhaustive-deps",
-        severity: 1,
-        message: expect.stringContaining(
-          "React Hook useEffectAfterMount has a missing dependency: 'id'"
-        ),
-      },
-      {
-        ruleId: "react-hooks/exhaustive-deps",
-        severity: 1,
-        message: expect.stringContaining(
-          "React Hook useIsomorphicLayoutEffect has a missing dependency: 'onChange'"
-        ),
-      },
-    ]);
-  });
+  for (const configFile of CONFIGS) {
+    it(`loads ${configFile} and reports a missing dependency in useEffectAfterMount`, async () => {
+      const eslint = new ESLint({
+        cwd: FIXTURE,
+        overrideConfigFile: resolve(FIXTURE, configFile),
+      });
+      const [panel] = await eslint.lintFiles(["src/Panel.tsx"]);
 
-  it("has nothing to report in a file that follows the rules", async () => {
-    const eslint = new ESLint({ cwd: FIXTURE });
-    const [complete] = await eslint.lintFiles(["src/Complete.tsx"]);
-    expect(complete.messages).toEqual([]);
-  });
+      const reports = panel.messages.map(({ ruleId, message, severity }) => ({
+        ruleId,
+        severity,
+        message,
+      }));
+      expect(reports).toEqual([
+        {
+          ruleId: "hookify/no-deprecated-hooks",
+          severity: 1,
+          message: expect.stringContaining(
+            "'useDebounce' is a deprecated hook"
+          ),
+        },
+        {
+          ruleId: "react-hooks/exhaustive-deps",
+          severity: 1,
+          message: expect.stringContaining(
+            "React Hook useEffectAfterMount has a missing dependency: 'id'"
+          ),
+        },
+        {
+          ruleId: "react-hooks/exhaustive-deps",
+          severity: 1,
+          message: expect.stringContaining(
+            "React Hook useIsomorphicLayoutEffect has a missing dependency: 'onChange'"
+          ),
+        },
+      ]);
+    });
+
+    it(`has nothing to report with ${configFile} in a file that follows the rules`, async () => {
+      const eslint = new ESLint({
+        cwd: FIXTURE,
+        overrideConfigFile: resolve(FIXTURE, configFile),
+      });
+      const [complete] = await eslint.lintFiles(["src/Complete.tsx"]);
+      expect(complete.messages).toEqual([]);
+    });
+  }
 });
 
 describe("the list of effect hooks", () => {

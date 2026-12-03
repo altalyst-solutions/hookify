@@ -12,6 +12,10 @@
  *   checked against the pages; types take their replacement from the first
  *   inline code in the tag, such as "Renamed to `UseThrottledValueOptions`".
  *
+ * It also writes `src/generated/meta.json` with this package's own name and
+ * version, so the plugin can report them without reading `package.json` at
+ * run time, which a bundle for both ESM and CommonJS can't do portably.
+ *
  * Run it with `pnpm build:data` after building the library. It fails when the
  * two sources disagree, when a replacement is missing, isn't exported or is
  * itself deprecated, or when a deprecated export is neither a hook nor a type.
@@ -35,11 +39,17 @@ const LIBRARY_MANIFEST = resolve(ROOT, "packages/hookify/package.json");
 /** Directory holding one `.mdx` page per hook. */
 const PAGES_DIR = resolve(ROOT, "docs-site/docs/hooks");
 
-/** Where the generated map is written; `tsc` copies it into `dist`. */
+/** Where the generated map is written; the build bundles it into `dist`. */
 const OUTPUT = resolve(
   import.meta.dirname,
   "../src/generated/deprecations.json"
 );
+
+/** This package's manifest, whose name and version the plugin reports. */
+const PACKAGE_MANIFEST = resolve(import.meta.dirname, "../package.json");
+
+/** Where this package's name and version are written for the plugin's `meta`. */
+const META_OUTPUT = resolve(import.meta.dirname, "../src/generated/meta.json");
 
 /** What kind of export a deprecation is about. */
 type Kind = "hook" | "type";
@@ -247,11 +257,18 @@ const main = () => {
     version: string;
   };
   const deprecated = build();
+  const { name, version: pluginVersion } = JSON.parse(
+    readFileSync(PACKAGE_MANIFEST, "utf8")
+  ) as { name: string; version: string };
 
   mkdirSync(dirname(OUTPUT), { recursive: true });
   writeFileSync(
     OUTPUT,
     `${JSON.stringify({ hookifyVersion: version, deprecated }, null, 2)}\n`
+  );
+  writeFileSync(
+    META_OUTPUT,
+    `${JSON.stringify({ name, version: pluginVersion }, null, 2)}\n`
   );
   console.log(
     `Wrote ${Object.keys(deprecated).length} deprecated exports for @altalyst/hookify ${version} to src/generated/deprecations.json`
