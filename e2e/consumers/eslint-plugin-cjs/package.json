@@ -1,0 +1,20 @@
+{
+  "name": "consumer-eslint-plugin-cjs",
+  "private": true,
+  "scripts": {
+    "test": "node check.cjs"
+  },
+  "hookifyConsumer": {
+    "workspacePackages": [
+      "@altalyst/eslint-plugin-hookify"
+    ]
+  },
+  "dependencies": {
+    "@typescript-eslint/parser": "^8.0.1",
+    "eslint": "^9.9.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}

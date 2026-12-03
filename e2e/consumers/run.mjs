@@ -13,6 +13,16 @@
  * To add a fixture, add a folder with a `package.json` that has a `test`
  * script. The CI job picks it up automatically.
  *
+ * Every fixture gets the library. A fixture that needs another package of this
+ * repository, such as the ESLint plugin, lists it in its `package.json`:
+ *
+ * ```json
+ * { "hookifyConsumer": { "workspacePackages": ["@altalyst/eslint-plugin-hookify"] } }
+ * ```
+ *
+ * and gets it packed and installed the same way, so what it tests is the
+ * tarball that would be published.
+ *
  * Run it after `pnpm build`, optionally naming the fixtures to run:
  *
  * ```sh
@@ -60,6 +70,39 @@ const ROOT = resolve(FIXTURES_DIR, "../..");
 /** Absolute path of the library package. */
 const LIBRARY_DIR = resolve(ROOT, "packages/hookify");
 
+/** The library's name, which every fixture installs. */
+const LIBRARY_NAME = "@altalyst/hookify";
+
+/** The packages of this repository that a fixture can ask for, by name. */
+const WORKSPACE_PACKAGES = {
+  [LIBRARY_NAME]: LIBRARY_DIR,
+  "@altalyst/eslint-plugin-hookify": resolve(
+    ROOT,
+    "packages/eslint-plugin-hookify"
+  ),
+};
+
+/**
+ * Reads the packages of this repository that a fixture installs.
+ *
+ * @param name - The fixture's folder name.
+ * @returns The library, then any package the fixture lists under
+ *   `hookifyConsumer.workspacePackages`.
+ */
+const packagesFor = (name) => {
+  const manifest = JSON.parse(
+    readFileSync(join(FIXTURES_DIR, name, "package.json"), "utf8")
+  );
+  const extra = manifest.hookifyConsumer?.workspacePackages ?? [];
+  const unknown = extra.filter((pkg) => !(pkg in WORKSPACE_PACKAGES));
+  if (unknown.length > 0) {
+    throw new Error(
+      `${name} lists unknown workspace package(s): ${unknown.join(", ")}. Known: ${Object.keys(WORKSPACE_PACKAGES).join(", ")}`
+    );
+  }
+  return [LIBRARY_NAME, ...extra.filter((pkg) => pkg !== LIBRARY_NAME)];
+};
+
 /**
  * Lists the fixtures to run.
  *
@@ -94,18 +137,20 @@ const listFixtures = (requested, script) => {
 };
 
 /**
- * Packs the library into a directory.
+ * Packs a package of this repository into a directory.
  *
+ * @param pkg - The package's name.
  * @param destination - The directory to write the tarball to.
  * @returns The absolute path of the tarball.
  */
-const packLibrary = (destination) => {
-  if (!existsSync(join(LIBRARY_DIR, "dist"))) {
-    throw new Error("The library isn't built. Run `pnpm build` first.");
+const packWorkspacePackage = (pkg, destination) => {
+  const dir = WORKSPACE_PACKAGES[pkg];
+  if (!existsSync(join(dir, "dist"))) {
+    throw new Error(`${pkg} isn't built. Run \`pnpm build\` first.`);
   }
 
   const { name, version } = JSON.parse(
-    readFileSync(join(LIBRARY_DIR, "package.json"), "utf8")
+    readFileSync(join(dir, "package.json"), "utf8")
   );
   execFileSync(
     "pnpm",
@@ -126,9 +171,10 @@ const INSTALL_ARGS = ["install", "--no-audit", "--no-fund", "--loglevel=error"];
  *
  * @param name - The fixture's folder name.
  * @param workDir - A temporary directory to copy the fixture into.
- * @param tarball - The packed library.
+ * @param tarballs - The packed packages of this repository, by name.
+ * @param script - The npm script to run.
  */
-const runFixture = (name, workDir, tarball, script) => {
+const runFixture = (name, workDir, tarballs, script) => {
   const dir = join(workDir, name);
   cpSync(join(FIXTURES_DIR, name), dir, {
     recursive: true,
@@ -136,7 +182,11 @@ const runFixture = (name, workDir, tarball, script) => {
   });
 
   const options = { cwd: dir, stdio: "inherit" };
-  execFileSync("npm", [...INSTALL_ARGS, tarball], options);
+  execFileSync(
+    "npm",
+    [...INSTALL_ARGS, ...packagesFor(name).map((pkg) => tarballs.get(pkg))],
+    options
+  );
   execFileSync("npm", ["run", script, "--silent"], options);
 };
 
@@ -152,7 +202,12 @@ const runFixture = (name, workDir, tarball, script) => {
 const installFixture = (name) => {
   execFileSync(
     "npm",
-    [...INSTALL_ARGS, "--no-save", "--no-package-lock", LIBRARY_DIR],
+    [
+      ...INSTALL_ARGS,
+      "--no-save",
+      "--no-package-lock",
+      ...packagesFor(name).map((pkg) => WORKSPACE_PACKAGES[pkg]),
+    ],
     { cwd: join(FIXTURES_DIR, name), stdio: "inherit" }
   );
 };
@@ -176,7 +231,15 @@ const main = () => {
     if (install && !existsSync(join(LIBRARY_DIR, "dist"))) {
       throw new Error("The library isn't built. Run `pnpm build` first.");
     }
-    const tarball = install ? undefined : packLibrary(workDir);
+
+    /** Tarballs by package name, packed once for every fixture that needs them. */
+    const tarballs = new Map();
+    const needed = new Set(fixtures.flatMap(packagesFor));
+    if (!install) {
+      for (const pkg of needed) {
+        tarballs.set(pkg, packWorkspacePackage(pkg, workDir));
+      }
+    }
 
     for (const name of fixtures) {
       console.log(`\n=== ${name}`);
@@ -185,7 +248,7 @@ const main = () => {
           installFixture(name);
           console.log(`Installed ${name}`);
         } else {
-          runFixture(name, workDir, tarball, script);
+          runFixture(name, workDir, tarballs, script);
           console.log(`✔ ${name}`);
         }
       } catch {
