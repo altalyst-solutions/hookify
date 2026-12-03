@@ -20,3 +20,6 @@ overrides:
   serialize-javascript: ^7.1.2
   tinypool: ^2.1.2
   uuid: ^11.1.1
+  # sockjs (via webpack-dev-server) pins websocket-driver ^0.7, which has
+  # several denial-of-service advisories fixed in 0.8. Dev server only.
+  websocket-driver: ^0.8.3
