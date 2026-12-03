@@ -20,7 +20,7 @@ packages/hookify/tests/testing/ one spec per test helper, mirrors src/testing
 docs-site/docs/hooks/         one .mdx page per hook
 docs-site/src/hook-examples/use-x/   live demo components (App.tsx plus one file per demo)
 packages/hookify-mcp/         @altalyst/hookify-mcp, the MCP server for AI agents; see its README
-packages/eslint-plugin-hookify/ @altalyst/eslint-plugin-hookify, ESLint rules for hookify (private until released)
+packages/eslint-plugin-hookify/ @altalyst/eslint-plugin-hookify, ESLint rules for hookify; see its README
 .changeset/                   release notes, one file per user-visible change
 ```
 
@@ -292,7 +292,12 @@ the base branch.
   built from the library, so releasing the library alone would leave it
   describing the old API. `pnpm changeset:check` (run in CI) enforces this.
   Changes to the MCP server itself (`packages/hookify-mcp/src`, `scripts`, its
-  `package.json`) get their own `"@altalyst/hookify-mcp"` changeset.
+  `package.json`) get their own `"@altalyst/hookify-mcp"` changeset. The same
+  goes for the ESLint plugin (`packages/eslint-plugin-hookify`) and
+  `"@altalyst/eslint-plugin-hookify"`. When the library deprecates an export,
+  also add a plugin changeset (a `patch`), because the plugin's list of
+  deprecated exports is built from the library and a plugin released earlier
+  doesn't know about it.
 - `packages/hookify-mcp/server.json` is the server's MCP Registry entry. Its
   versions follow `package.json` automatically (the root `version` script runs
   `.github/scripts/sync-server-json.mjs`), so never edit them by hand; its

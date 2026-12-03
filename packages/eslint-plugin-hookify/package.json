@@ -1,7 +1,6 @@
 {
   "name": "@altalyst/eslint-plugin-hookify",
   "version": "0.0.0",
-  "private": true,
   "description": "ESLint rules for @altalyst/hookify: flags deprecated hooks and types and fixes them.",
   "keywords": [
     "eslint",
@@ -23,12 +22,20 @@
     "url": "git+https://github.com/altalyst-solutions/hookify.git",
     "directory": "packages/eslint-plugin-hookify"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./package.json": "./package.json"
   },
@@ -36,11 +43,14 @@
     "dist"
   ],
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build:data": "node scripts/build-deprecations.ts",
-    "build": "pnpm build:data && tsc -p tsconfig.build.json",
+    "build": "pnpm build:data && vite build",
     "typecheck": "pnpm build:data && tsc -p tsconfig.json",
     "test": "pnpm build && vitest"
   },
@@ -55,13 +65,17 @@
   },
   "devDependencies": {
     "@altalyst/hookify": "workspace:*",
+    "@microsoft/api-extractor": "^7.59.1",
     "@types/estree": "^1.0.8",
     "@types/node": "^22.4.0",
     "@typescript-eslint/parser": "^8.0.1",
     "eslint": "^9.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "^5.9.3",
+    "vite": "^8.3.0",
+    "vite-plugin-dts": "^5.1.1",
     "vitest": "^5.0.5",
     "yaml": "^2.9.1"
-  }
+  },
+  "private": false
 }

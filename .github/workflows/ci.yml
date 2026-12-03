@@ -138,3 +138,4 @@ jobs:
         run: | # authenticates via OIDC trusted publishing, no token needed
           pnpm --dir packages/hookify publish --dry-run --no-git-checks
           pnpm --dir packages/hookify-mcp publish --dry-run --no-git-checks
+          pnpm --dir packages/eslint-plugin-hookify publish --dry-run --no-git-checks

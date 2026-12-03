@@ -128,6 +128,28 @@ project and never changes them.
 Setup for other clients, and what the server offers, is in its
 [README](https://github.com/altalyst-solutions/hookify/tree/main/packages/hookify-mcp#readme).
 
+## Linting with the ESLint plugin
+
+[`@altalyst/eslint-plugin-hookify`](https://www.npmjs.com/package/@altalyst/eslint-plugin-hookify)
+adds ESLint rules for Hookify. It reports deprecated hooks and types and fixes
+them with `eslint --fix`, checks the dependency arrays of `useEffectAfterMount`
+and `useIsomorphicLayoutEffect`, and can suggest a hook where code does by hand
+what a hook already does:
+
+```bash
+npm install --save-dev @altalyst/eslint-plugin-hookify
+```
+
+```js
+// eslint.config.js
+import hookify from "@altalyst/eslint-plugin-hookify";
+
+export default [hookify.configs.recommended];
+```
+
+Setup, the rules and the `strict` config are in its
+[README](https://github.com/altalyst-solutions/hookify/tree/main/packages/eslint-plugin-hookify#readme).
+
 ## Contributing
 
 Contributions, issues, and feature requests are welcome! See

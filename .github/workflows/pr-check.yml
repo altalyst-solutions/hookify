@@ -69,9 +69,11 @@ jobs:
         env:
           CI: true
 
-  # @altalyst/hookify-mcp runs on users' machines and supports Node.js 22 (its
-  # `engines`), while the repo's tooling uses Node 24. Build on 24, then run the
-  # server's tests and its built command on the newest Node 22.
+  # @altalyst/hookify-mcp and @altalyst/eslint-plugin-hookify run on users'
+  # machines and support Node.js 22 (their `engines`), while the repo's tooling
+  # uses Node 24. Build on 24, then run the server's tests and its built
+  # command, and the ESLint plugin's tests, on the newest Node 22. (The job
+  # keeps its name because it is a required status check.)
   mcp-node22:
     if: ${{ github.repository == 'altalyst-solutions/hookify' }}
     runs-on: ubuntu-latest
@@ -94,6 +96,14 @@ jobs:
 
       - name: Run MCP server tests on Node.js 22
         working-directory: packages/hookify-mcp
+        run: |
+          node --version
+          pnpm exec vitest run
+        env:
+          CI: true
+
+      - name: Run ESLint plugin tests on Node.js 22
+        working-directory: packages/eslint-plugin-hookify
         run: |
           node --version
           pnpm exec vitest run
@@ -138,6 +148,11 @@ jobs:
 
       - name: Build library
         run: pnpm -F @altalyst/hookify build
+
+      # Fixtures can install the ESLint plugin too, which reads the library's
+      # build output.
+      - name: Build ESLint plugin
+        run: pnpm -F @altalyst/eslint-plugin-hookify build
 
       - name: Run ${{ matrix.fixture }} fixture
         run: pnpm test:consumers ${{ matrix.fixture }}

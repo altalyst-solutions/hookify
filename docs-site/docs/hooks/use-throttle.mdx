@@ -36,3 +36,7 @@ const throttled = useThrottledValue(value, 200, { leading: false });
 The new name says that it throttles a value, matching
 [`useDebouncedValue`](./use-debounced-value.mdx) and
 [`useDebouncedCallback`](./use-debounced-callback.mdx).
+
+To migrate a whole codebase at once, turn on `hookify/no-deprecated-hooks` from
+the [ESLint plugin](/eslint-plugin) and run `eslint --fix`. It also renames the
+`UseThrottleOptions` type.

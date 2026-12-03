@@ -22,7 +22,11 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "../..");
 
 /** Directories, relative to the root, of the packages that are published. */
-const PACKAGE_DIRS = ["packages/hookify", "packages/hookify-mcp"];
+const PACKAGE_DIRS = [
+  "packages/hookify",
+  "packages/hookify-mcp",
+  "packages/eslint-plugin-hookify",
+];
 
 /**
  * Runs a command that is installed in the workspace.

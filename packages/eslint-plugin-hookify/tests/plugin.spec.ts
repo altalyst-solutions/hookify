@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -9,10 +11,16 @@ import { describe, expect, it } from "vitest";
 import { deprecations, findDeprecation } from "../src/deprecations.ts";
 import plugin from "../src/index.ts";
 
-/** The compiled entry that gets published, which `pnpm build` creates. */
+/** The compiled ES module that gets published, which `pnpm build` creates. */
 const DIST_ENTRY = pathToFileURL(
   resolve(import.meta.dirname, "../dist/index.js")
 ).href;
+
+/** The compiled CommonJS module that gets published. */
+const DIST_CJS_ENTRY = resolve(import.meta.dirname, "../dist/index.cjs");
+
+/** Loads a CommonJS module, as a project's `eslint.config.cjs` would. */
+const require = createRequire(import.meta.url);
 
 /**
  * Lints code with the plugin in a flat config, the way a project would.
@@ -88,7 +96,7 @@ describe("the plugin", () => {
     });
   });
 
-  it("works from the compiled package", async () => {
+  it("works from the compiled ESM package", async () => {
     const dist = (await import(DIST_ENTRY)) as { default: ESLint.Plugin };
     const { messages, output } = await lint(
       `import { useThrottle } from "@altalyst/hookify";\nuseThrottle(1, 1);`,
@@ -99,6 +107,52 @@ describe("the plugin", () => {
     expect(output).toBe(
       `import { useThrottledValue } from "@altalyst/hookify";\nuseThrottledValue(1, 1);`
     );
+  });
+
+  it("works from the compiled CommonJS package, which is the plugin itself", async () => {
+    const cjs = require(DIST_CJS_ENTRY) as ESLint.Plugin;
+    const { messages, output } = await lint(
+      `import { useDebounce } from "@altalyst/hookify";\nuseDebounce(() => {}, 1);`,
+      cjs
+    );
+
+    expect(Object.keys(cjs).sort()).toEqual(["configs", "meta", "rules"]);
+    expect(messages).toEqual([]);
+    expect(output).toBe(
+      `import { useDebouncedCallback } from "@altalyst/hookify";\nuseDebouncedCallback(() => {}, 1);`
+    );
+  });
+
+  it("is the same plugin in both builds", async () => {
+    const esm = ((await import(DIST_ENTRY)) as { default: ESLint.Plugin })
+      .default;
+    const cjs = require(DIST_CJS_ENTRY) as ESLint.Plugin;
+
+    expect(esm.meta).toEqual(cjs.meta);
+    expect(Object.keys(esm.rules ?? {})).toEqual(Object.keys(cjs.rules ?? {}));
+    for (const name of ["recommended", "strict"]) {
+      const { plugins: esmPlugins, ...esmConfig } = esm.configs?.[
+        name
+      ] as Linter.Config;
+      const { plugins: cjsPlugins, ...cjsConfig } = cjs.configs?.[
+        name
+      ] as Linter.Config;
+      expect(cjsConfig, name).toEqual(esmConfig);
+      expect(Object.keys(cjsPlugins ?? {}), name).toEqual(
+        Object.keys(esmPlugins ?? {})
+      );
+    }
+  });
+
+  it("reports the package's own name and version, which are generated at build time", () => {
+    const { name, version } = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8")
+    ) as { name: string; version: string };
+    expect(plugin.meta).toEqual({ name, version });
+    expect((require(DIST_CJS_ENTRY) as ESLint.Plugin).meta).toEqual({
+      name,
+      version,
+    });
   });
 });
 
