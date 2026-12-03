@@ -1,6 +1,6 @@
 {
   "name": "@altalyst/eslint-plugin-hookify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ESLint rules for @altalyst/hookify: flags deprecated hooks and types and fixes them.",
   "keywords": [
     "eslint",
