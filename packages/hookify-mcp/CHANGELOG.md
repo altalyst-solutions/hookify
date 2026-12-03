@@ -1,5 +1,11 @@
 # @altalyst/hookify-mcp
 
+## 0.2.1
+
+### Patch Changes
+
+- [#168](https://github.com/altalyst-solutions/hookify/pull/168) [`d84f3ac`](https://github.com/altalyst-solutions/hookify/commit/d84f3ac3033f503ead83c6bd9b06ab2d469408e8) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Announces that the deprecated `useDebounce`, `useThrottle` and `UseThrottleOptions` will be removed in version 0.16.0. They keep working exactly as before until then. Use `useDebouncedCallback`, `useThrottledValue` and `UseThrottledValueOptions` instead, which are drop-in replacements with the same arguments. The deprecation notes, the hook pages and the README now give the version, so you have a release to migrate in. If you use `@altalyst/eslint-plugin-hookify`, `hookify/no-deprecated-hooks` rewrites them for you with `eslint --fix`.
+
 ## 0.2.0
 
 ### Minor Changes
