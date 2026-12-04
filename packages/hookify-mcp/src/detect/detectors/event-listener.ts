@@ -6,6 +6,7 @@ import {
   globalCallName,
   makeFinding,
   methodCalls,
+  noteOtherWork,
   rootName,
 } from "../ast.ts";
 import type { Detector, Finding } from "../types.ts";
@@ -75,9 +76,12 @@ export const eventListenerInEffect: Detector = {
           "event-listener-in-effect",
           "useEventListener",
           removed ? "high" : "medium",
-          removed
-            ? `Adds ${label} event listener in an effect and removes it in the cleanup; useEventListener does both and always calls the latest handler.`
-            : `Adds ${label} event listener in an effect and never removes it; useEventListener removes it on cleanup and always calls the latest handler.`,
+          noteOtherWork(
+            removed
+              ? `Adds ${label} event listener in an effect and removes it in the cleanup; useEventListener does both and always calls the latest handler.`
+              : `Adds ${label} event listener in an effect and never removes it; useEventListener removes it on cleanup and always calls the latest handler.`,
+            effect
+          ),
           effect.call
         )
       );

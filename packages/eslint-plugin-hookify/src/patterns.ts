@@ -13,6 +13,7 @@ import {
   isInsideComponentOrHook,
   methodCalls,
   type Node,
+  noteOtherWork,
   refAssignments,
   referencedNames,
   referenceKey,
@@ -26,6 +27,7 @@ export type PatternId =
   | "event-listener-in-effect"
   | "debounced-value-in-effect"
   | "debounced-callback"
+  | "timeout-flag-reset"
   | "intersection-observer-in-effect"
   | "match-media-listener"
   | "previous-value-ref";
@@ -53,6 +55,7 @@ export const SUGGESTED_HOOKS = [
   "useIntersectionObserver",
   "useMediaQuery",
   "usePrevious",
+  "useTimeout",
 ] as const;
 
 /** Matches the name of a React state setter, such as `setQuery`. */
@@ -85,8 +88,9 @@ const SUBSCRIBE_METHODS = ["addEventListener", "addListener"];
  * Finds the variables that hold the result of `matchMedia(...)`.
  *
  * @param program - The parsed file.
- * @returns Their names, so the event listener pattern leaves these
- *   subscriptions to the `matchMedia` one.
+ * @returns The names they start with, such as `query` for `const query = ...`
+ *   and `media` for `media.current = ...`, so the event listener pattern leaves
+ *   these subscriptions to the `matchMedia` one.
  */
 const matchMediaNames = (program: Node): Set<string> => {
   const names = new Set<string>();
@@ -98,6 +102,13 @@ const matchMediaNames = (program: Node): Set<string> => {
       globalCallName(node.init) === "matchMedia"
     ) {
       names.add(node.id.name);
+    } else if (
+      node.type === "AssignmentExpression" &&
+      node.right.type === "CallExpression" &&
+      globalCallName(node.right) === "matchMedia"
+    ) {
+      const name = rootName(node.left);
+      if (name !== undefined) names.add(name);
     }
   });
   return names;
@@ -166,8 +177,10 @@ const eventListeners = (
       node: effect.call,
       pattern: "event-listener-in-effect",
       hook: "useEventListener",
-      reason:
+      reason: noteOtherWork(
         "Adds an event listener in an effect and removes it in the cleanup; useEventListener does both and always calls the latest handler.",
+        effect
+      ),
     });
   }
   return findings;
@@ -205,8 +218,16 @@ const debouncedValues = (effects: Effect[]): Finding[] => {
     const deps = referencedNames(effect.deps);
     const debounces = globalCalls(effect.callback, "setTimeout").some(
       (timeout) => {
-        const [callback] = timeout.arguments;
+        const [callback, delay] = timeout.arguments;
         if (!callback || !isFunctionNode(callback)) return false;
+        // A delay that depends on a condition, such as `ok ? delay : 0`, only
+        // waits sometimes, but useDebouncedValue always waits.
+        if (
+          delay?.type === "ConditionalExpression" ||
+          delay?.type === "LogicalExpression"
+        ) {
+          return false;
+        }
         return findAll(
           callback.body,
           (node): node is ESTree.CallExpression =>
@@ -243,6 +264,31 @@ const debouncedValues = (effects: Effect[]): Finding[] => {
 };
 
 /**
+ * Checks whether a `setTimeout` callback does nothing but set state to fixed
+ * values, which is how a temporary flag is reset.
+ *
+ * @param timeout - The `setTimeout(...)` call.
+ * @returns `true` if every call in the callback is a setter with constant arguments.
+ */
+const resetsFlag = (timeout: ESTree.CallExpression): boolean => {
+  const [callback] = timeout.arguments;
+  if (!callback || !isFunctionNode(callback)) return false;
+  const calls = findAll(
+    callback.body,
+    (node): node is ESTree.CallExpression => node.type === "CallExpression"
+  );
+  return (
+    calls.length > 0 &&
+    calls.every(
+      (call) =>
+        call.callee.type === "Identifier" &&
+        SETTER_NAME.test(call.callee.name) &&
+        call.arguments.every(isConstant)
+    )
+  );
+};
+
+/**
  * Finds a function that cancels its pending timer and starts a new one, which
  * is how a debounce is usually written by hand. Only functions inside a
  * component or a hook count, since only those can use a hook.
@@ -270,18 +316,34 @@ const debouncedCallbacks = (
       { nested: false }
     );
 
-    const restarts = clears.some((clear) => {
+    const restarted = clears.flatMap((clear) => {
       const key = clear.arguments[0] && referenceKey(clear.arguments[0]);
-      return (
-        key !== undefined &&
-        starts.some(
-          (start) =>
-            referenceKey(start.left) === key &&
-            (start.range?.[0] ?? 0) > (clear.range?.[0] ?? 0)
-        )
-      );
+      return key === undefined
+        ? []
+        : starts.filter(
+            (start) =>
+              referenceKey(start.left) === key &&
+              (start.range?.[0] ?? 0) > (clear.range?.[0] ?? 0)
+          );
     });
-    if (!restarts) continue;
+    if (restarted.length === 0) continue;
+
+    // Restarting a timer that only sets state to constants is a flag that
+    // resets itself, such as "Copied!" feedback, not a debounce.
+    if (
+      restarted.every((start) =>
+        resetsFlag(start.right as ESTree.CallExpression)
+      )
+    ) {
+      findings.push({
+        node,
+        pattern: "timeout-flag-reset",
+        hook: "useTimeout",
+        reason:
+          "Restarts a setTimeout that only resets state to a fixed value, such as a temporary flag; useTimeout runs the reset after a delay, restarts it with start and clears it on unmount.",
+      });
+      continue;
+    }
 
     findings.push({
       node,
@@ -366,8 +428,10 @@ const intersectionObservers = (effects: Effect[]): Finding[] => {
         node: effect.call,
         pattern: "intersection-observer-in-effect",
         hook: "useIntersectionObserver",
-        reason:
+        reason: noteOtherWork(
           "Creates an IntersectionObserver in an effect and disconnects it in the cleanup; useIntersectionObserver does the same and handles the element ref.",
+          effect
+        ),
       });
     });
   }
@@ -387,20 +451,20 @@ const isChangeSubscription = (call: ESTree.CallExpression): boolean => {
 };
 
 /**
- * Checks whether code subscribes to a `MediaQueryList` held in a variable.
+ * Checks whether code subscribes to a `MediaQueryList` held in a variable or a
+ * ref.
  *
  * @param scope - The code to look in.
- * @param name - The variable's name.
+ * @param key - How the code refers to it, such as `query` or `media.current`.
  * @returns `true` when it subscribes to `change` events on it, or assigns
  *   `onchange`.
  */
-const subscribesTo = (scope: Node, name: string): boolean =>
+const subscribesTo = (scope: Node, key: string): boolean =>
   SUBSCRIBE_METHODS.some((method) =>
     methodCalls(scope, method).some(
       (call) =>
         call.callee.type === "MemberExpression" &&
-        call.callee.object.type === "Identifier" &&
-        call.callee.object.name === name &&
+        referenceKey(call.callee.object) === key &&
         isChangeSubscription(call)
     )
   ) ||
@@ -409,8 +473,7 @@ const subscribesTo = (scope: Node, name: string): boolean =>
     (node): node is ESTree.AssignmentExpression =>
       node.type === "AssignmentExpression" &&
       node.left.type === "MemberExpression" &&
-      node.left.object.type === "Identifier" &&
-      node.left.object.name === name &&
+      referenceKey(node.left.object) === key &&
       node.left.property.type === "Identifier" &&
       node.left.property.name === "onchange"
   ).length > 0;
@@ -442,21 +505,18 @@ const matchMediaListeners = (program: Node): Finding[] => {
         grandparent?.type === "CallExpression" &&
         isChangeSubscription(grandparent);
     } else {
-      let name: string | undefined;
+      let key: string | undefined;
       if (
         parent?.type === "VariableDeclarator" &&
         parent.id.type === "Identifier"
       ) {
-        name = parent.id.name;
-      } else if (
-        parent?.type === "AssignmentExpression" &&
-        parent.left.type === "Identifier"
-      ) {
-        name = parent.left.name;
+        key = parent.id.name;
+      } else if (parent?.type === "AssignmentExpression") {
+        key = referenceKey(parent.left);
       }
-      if (name !== undefined) {
+      if (key !== undefined) {
         const scope = ancestors.findLast(isFunctionNode) ?? program;
-        subscribes = subscribesTo(scope, name);
+        subscribes = subscribesTo(scope, key);
       }
     }
 

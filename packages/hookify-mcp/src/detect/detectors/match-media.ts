@@ -6,6 +6,8 @@ import {
   makeFinding,
   methodCalls,
   nearestFunction,
+  referenceKey,
+  rootName,
   walk,
 } from "../ast.ts";
 import type { Detector, Finding } from "../types.ts";
@@ -14,11 +16,12 @@ import type { Detector, Finding } from "../types.ts";
 const SUBSCRIBE_METHODS = ["addEventListener", "addListener"];
 
 /**
- * Finds the variables that hold the result of `matchMedia(...)`.
+ * Finds the variables and refs that hold the result of `matchMedia(...)`.
  *
  * @param ast - The parsed file.
- * @returns Their names, which the event listener detector uses to leave these
- *   subscriptions to {@link matchMediaListener}.
+ * @returns The names they start with, such as `query` for `const query = ...`
+ *   and `media` for `media.current = ...`. The event listener detector uses it
+ *   to leave these subscriptions to {@link matchMediaListener}.
  */
 export const matchMediaNames = (ast: File): Set<string> => {
   const names = new Set<string>();
@@ -30,26 +33,33 @@ export const matchMediaNames = (ast: File): Set<string> => {
       globalCallName(node.init) === "matchMedia"
     ) {
       names.add(node.id.name);
+    } else if (
+      node.type === "AssignmentExpression" &&
+      node.right.type === "CallExpression" &&
+      globalCallName(node.right) === "matchMedia"
+    ) {
+      const name = rootName(node.left);
+      if (name !== undefined) names.add(name);
     }
   });
   return names;
 };
 
 /**
- * Checks whether code subscribes to a `MediaQueryList` held in a variable.
+ * Checks whether code subscribes to a `MediaQueryList` held in a variable or a
+ * ref.
  *
  * @param scope - The code to look in.
- * @param name - The variable's name.
+ * @param key - How the code refers to it, such as `query` or `media.current`.
  * @returns `true` when it calls `addEventListener` or `addListener` on it, or
  *   assigns `onchange`.
  */
-const subscribesTo = (scope: Node, name: string): boolean =>
+const subscribesTo = (scope: Node, key: string): boolean =>
   SUBSCRIBE_METHODS.some((method) =>
     methodCalls(scope, method).some(
       (call) =>
         call.callee.type === "MemberExpression" &&
-        call.callee.object.type === "Identifier" &&
-        call.callee.object.name === name
+        referenceKey(call.callee.object) === key
     )
   ) ||
   findAll(
@@ -57,8 +67,7 @@ const subscribesTo = (scope: Node, name: string): boolean =>
     (node): node is Extract<Node, { type: "AssignmentExpression" }> =>
       node.type === "AssignmentExpression" &&
       node.left.type === "MemberExpression" &&
-      node.left.object.type === "Identifier" &&
-      node.left.object.name === name &&
+      referenceKey(node.left.object) === key &&
       node.left.property.type === "Identifier" &&
       node.left.property.name === "onchange"
   ).length > 0;
@@ -86,21 +95,18 @@ export const matchMediaListener: Detector = {
           parent.property.type === "Identifier" &&
           SUBSCRIBE_METHODS.includes(parent.property.name);
       } else {
-        let name: string | undefined;
+        let key: string | undefined;
         if (
           parent?.type === "VariableDeclarator" &&
           parent.id.type === "Identifier"
         ) {
-          name = parent.id.name;
-        } else if (
-          parent?.type === "AssignmentExpression" &&
-          parent.left.type === "Identifier"
-        ) {
-          name = parent.left.name;
+          key = parent.id.name;
+        } else if (parent?.type === "AssignmentExpression") {
+          key = referenceKey(parent.left);
         }
-        if (name !== undefined) {
+        if (key !== undefined) {
           const scope = nearestFunction(ancestors) ?? ast.program;
-          subscribes = subscribesTo(scope, name);
+          subscribes = subscribesTo(scope, key);
         }
       }
 

@@ -34,6 +34,7 @@ export type PatternId =
   | "storage-mirrored-state"
   | "debounced-value-in-effect"
   | "debounced-callback"
+  | "timeout-flag-reset"
   | "throttled-callback"
   | "previous-value-ref"
   | "mounted-ref";

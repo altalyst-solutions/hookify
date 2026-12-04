@@ -1,4 +1,9 @@
-import { findEffects, globalCalls, makeFinding } from "../ast.ts";
+import {
+  findEffects,
+  globalCalls,
+  makeFinding,
+  noteOtherWork,
+} from "../ast.ts";
 import type { Detector, Finding } from "../types.ts";
 
 /** The hand-written `setInterval` in an effect that `useInterval` replaces. */
@@ -17,9 +22,12 @@ export const intervalInEffect: Detector = {
           "interval-in-effect",
           "useInterval",
           cleared ? "high" : "medium",
-          cleared
-            ? "Starts a setInterval in an effect and clears it in the cleanup; useInterval does both, calls the latest callback and pauses when the delay is null."
-            : "Starts a setInterval in an effect and never clears it; useInterval clears it on unmount, calls the latest callback and pauses when the delay is null.",
+          noteOtherWork(
+            cleared
+              ? "Starts a setInterval in an effect and clears it in the cleanup; useInterval does both, calls the latest callback and pauses when the delay is null."
+              : "Starts a setInterval in an effect and never clears it; useInterval clears it on unmount, calls the latest callback and pauses when the delay is null.",
+            effect
+          ),
           effect.call
         )
       );

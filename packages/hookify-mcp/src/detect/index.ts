@@ -1,6 +1,7 @@
 import { parse, type ParserPlugin } from "@babel/parser";
 import type { File } from "@babel/types";
 
+import { normalizeOptionalChains } from "./ast.ts";
 import { eventListenerInEffect } from "./detectors/event-listener.ts";
 import { intervalInEffect } from "./detectors/interval.ts";
 import { matchMediaListener } from "./detectors/match-media.ts";
@@ -104,6 +105,7 @@ export const detectPatterns = (
 
   const findings: Finding[] = [];
   try {
+    normalizeOptionalChains(ast);
     for (const detector of DETECTORS) findings.push(...detector.detect(ast));
   } catch (error) {
     // Code nested deeply enough to overflow the stack can't be analyzed.
