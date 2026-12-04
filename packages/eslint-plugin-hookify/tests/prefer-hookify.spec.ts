@@ -105,6 +105,25 @@ tester.run("prefer-hookify", preferHookify, {
 
     // Debounce in an effect.
     {
+      name: "a timer whose delay depends on a condition",
+      code: `
+        useEffect(() => {
+          const timer = setTimeout(
+            () => setDelayed(status),
+            status === "submitted" ? delay : 0
+          );
+          return () => clearTimeout(timer);
+        }, [delay, status]);`,
+    },
+    {
+      name: "a timer whose delay is a fallback expression",
+      code: `
+        useEffect(() => {
+          const timer = setTimeout(() => setDebounced(query), delay || 0);
+          return () => clearTimeout(timer);
+        }, [query, delay]);`,
+    },
+    {
       name: "a message that hides itself",
       code: `
         useEffect(() => {
@@ -241,6 +260,14 @@ tester.run("prefer-hookify", preferHookify, {
 
     // matchMedia.
     {
+      name: "a query kept in a ref that is never subscribed to",
+      code: `
+        useEffect(() => {
+          media.current = window.matchMedia("(min-width: 600px)");
+          setWide(media.current.matches);
+        }, []);`,
+    },
+    {
       name: "a one-time read",
       code: `const [wide] = useState(() => window.matchMedia("(min-width: 600px)").matches);`,
     },
@@ -314,7 +341,70 @@ tester.run("prefer-hookify", preferHookify, {
   ],
 
   invalid: [
+    // Partial replacements and flags that reset themselves.
+    {
+      name: "an effect that also calls the handler once up front",
+      code: `
+        useEffect(() => {
+          onResize();
+          window.addEventListener("resize", onResize);
+          return () => window.removeEventListener("resize", onResize);
+        }, []);`,
+      errors: [
+        { message: /also does other work.*\/hooks\/use-event-listener\.$/ },
+      ],
+    },
+    {
+      name: "an effect that does nothing but add and remove the listener",
+      code: `
+        useEffect(() => {
+          if (!enabled) return;
+          const onKey = () => close();
+          window.addEventListener("keydown", onKey);
+          return () => window.removeEventListener("keydown", onKey);
+        }, [enabled]);`,
+      errors: [
+        { message: /^(?!.*other work).*\/hooks\/use-event-listener\.$/ },
+      ],
+    },
+    {
+      name: "a flag that resets itself after a delay",
+      code: `
+        const Copy = () => {
+          const onCopy = () => {
+            setCopied(true);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setCopied(false), 2000);
+          };
+          return null;
+        };`,
+      errors: [suggests("use-timeout", 3)],
+    },
+
     // Event listeners.
+    {
+      name: "a listener added and removed with optional chaining",
+      code: `
+        useEffect(() => {
+          const node = getNode();
+          node?.addEventListener("scroll", onScroll);
+          return () => {
+            node?.removeEventListener("scroll", onScroll);
+          };
+        }, []);`,
+      errors: [suggests("use-event-listener")],
+    },
+    {
+      name: "a listener removed with optional chaining after a plain add",
+      code: `
+        useEffect(() => {
+          ref.current.addEventListener("transitionend", onEnd);
+          return () => {
+            ref.current?.removeEventListener("transitionend", onEnd);
+          };
+        }, []);`,
+      errors: [suggests("use-event-listener")],
+    },
     {
       name: "a window listener removed in the cleanup",
       code: `
@@ -464,6 +554,17 @@ tester.run("prefer-hookify", preferHookify, {
     {
       name: "a change listener called on the result",
       code: `matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onChange);`,
+      errors: [suggests("use-media-query")],
+    },
+    {
+      name: "a query kept in a ref is a media query, not an event listener",
+      code: `
+        useEffect(() => {
+          media.current = window.matchMedia("(prefers-color-scheme: dark)");
+          const listener = (event) => setDark(event.matches);
+          media.current.addEventListener("change", listener);
+          return () => media.current?.removeEventListener("change", listener);
+        }, []);`,
       errors: [suggests("use-media-query")],
     },
     {
