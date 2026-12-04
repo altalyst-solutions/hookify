@@ -47,6 +47,26 @@ const callsInTimeout = (timeout: CallExpression): CallExpression[] => {
 };
 
 /**
+ * Checks whether a `setTimeout` callback does nothing but set state to fixed
+ * values, which is how a temporary flag is reset.
+ *
+ * @param timeout - The `setTimeout(...)` call.
+ * @returns `true` if every call in the callback is a setter with constant arguments.
+ */
+const resetsFlag = (timeout: CallExpression): boolean => {
+  const calls = callsInTimeout(timeout);
+  return (
+    calls.length > 0 &&
+    calls.every(
+      (call) =>
+        call.callee.type === "Identifier" &&
+        SETTER_NAME.test(call.callee.name) &&
+        call.arguments.every(isConstant)
+    )
+  );
+};
+
+/**
  * Finds effects that delay an update until a value stops changing: they depend
  * on a value, start a `setTimeout` that uses it, and clear the timer in the
  * cleanup.
@@ -68,6 +88,15 @@ export const debouncedValueInEffect: Detector = {
 
       let confidence: "high" | "medium" | undefined;
       for (const timeout of timeouts) {
+        // A delay that depends on a condition, such as `ok ? delay : 0`, only
+        // waits sometimes, but useDebouncedValue always waits.
+        const [, delay] = timeout.arguments;
+        if (
+          delay?.type === "ConditionalExpression" ||
+          delay?.type === "LogicalExpression"
+        ) {
+          continue;
+        }
         for (const call of callsInTimeout(timeout)) {
           const usesDependency = call.arguments.some(
             (argument) =>
@@ -109,7 +138,7 @@ export const debouncedValueInEffect: Detector = {
  */
 export const debouncedCallback: Detector = {
   pattern: "debounced-callback",
-  hooks: ["useDebouncedCallback"],
+  hooks: ["useDebouncedCallback", "useTimeout"],
   detect: (ast) => {
     const findings: Finding[] = [];
 
@@ -129,18 +158,34 @@ export const debouncedCallback: Detector = {
         { nested: false }
       );
 
-      const restarts = clears.some((clear) => {
+      const restarted = clears.flatMap((clear) => {
         const key = clear.arguments[0] && referenceKey(clear.arguments[0]);
-        return (
-          key !== undefined &&
-          starts.some(
-            (start) =>
-              referenceKey(start.left) === key &&
-              (start.start ?? 0) > (clear.start ?? 0)
+        return key === undefined
+          ? []
+          : starts.filter(
+              (start) =>
+                referenceKey(start.left) === key &&
+                (start.start ?? 0) > (clear.start ?? 0)
+            );
+      });
+      if (restarted.length === 0) return;
+
+      // Restarting a timer that only sets state to constants is a flag that
+      // resets itself, such as "Copied!" feedback, not a debounce.
+      if (
+        restarted.every((start) => resetsFlag(start.right as CallExpression))
+      ) {
+        findings.push(
+          makeFinding(
+            "timeout-flag-reset",
+            "useTimeout",
+            "medium",
+            "Restarts a setTimeout that only resets state to a fixed value, such as a temporary flag; useTimeout runs the reset after a delay, restarts it with start and clears it on unmount.",
+            node
           )
         );
-      });
-      if (!restarts) return;
+        return;
+      }
 
       findings.push(
         makeFinding(

@@ -54,6 +54,29 @@ const FIXTURES: Record<string, Fixtures> = {
   "event-listener-in-effect": {
     positive: [
       {
+        name: "a listener added and removed with optional chaining",
+        code: `
+          useEffect(() => {
+            const query = getQuery();
+            query?.addEventListener("change", onChange);
+            return () => {
+              query?.removeEventListener("change", onChange);
+            };
+          }, []);`,
+        expected: [["event-listener-in-effect", "useEventListener", "high"]],
+      },
+      {
+        name: "a listener removed with optional chaining after a plain add",
+        code: `
+          useEffect(() => {
+            ref.current.addEventListener("transitionend", onEnd);
+            return () => {
+              ref.current?.removeEventListener("transitionend", onEnd);
+            };
+          }, []);`,
+        expected: [["event-listener-in-effect", "useEventListener", "high"]],
+      },
+      {
         name: "a window listener removed in the cleanup",
         code: `
           useEffect(() => {
@@ -346,8 +369,27 @@ const FIXTURES: Record<string, Fixtures> = {
           query.onchange = (event) => setNarrow(event.matches);`,
         expected: [["match-media-listener", "useMediaQuery", "high"]],
       },
+      {
+        name: "a query kept in a ref, which isn't also an event listener",
+        code: `
+          useEffect(() => {
+            media.current = window.matchMedia("(prefers-color-scheme: dark)");
+            const listener = (event) => setDark(event.matches);
+            media.current.addEventListener("change", listener);
+            return () => media.current?.removeEventListener("change", listener);
+          }, []);`,
+        expected: [["match-media-listener", "useMediaQuery", "high"]],
+      },
     ],
     negative: [
+      {
+        name: "a query kept in a ref that is never subscribed to",
+        code: `
+          useEffect(() => {
+            media.current = window.matchMedia("(min-width: 600px)");
+            setWide(media.current.matches);
+          }, []);`,
+      },
       {
         name: "a one-time read",
         code: `
@@ -498,6 +540,25 @@ const FIXTURES: Record<string, Fixtures> = {
           }, [remaining]);`,
       },
       {
+        name: "a timer whose delay depends on a condition",
+        code: `
+          useEffect(() => {
+            const timer = setTimeout(
+              () => setDelayed(status),
+              status === "submitted" ? delay : 0
+            );
+            return () => clearTimeout(timer);
+          }, [delay, status]);`,
+      },
+      {
+        name: "a timer whose delay is a fallback expression",
+        code: `
+          useEffect(() => {
+            const timer = setTimeout(() => setDebounced(query), delay || 0);
+            return () => clearTimeout(timer);
+          }, [query, delay]);`,
+      },
+      {
         name: "a timer that runs once on mount",
         code: `
           useEffect(() => {
@@ -539,6 +600,33 @@ const FIXTURES: Record<string, Fixtures> = {
               clearTimeout(timer);
               timer = setTimeout(() => fn(...args), delay);
             };
+          };`,
+        expected: [["debounced-callback", "useDebouncedCallback", "high"]],
+      },
+      {
+        name: "a flag that resets itself after a delay",
+        code: `
+          const Copy = () => {
+            const timer = useRef();
+            const onCopy = () => {
+              setCopied(true);
+              clearTimeout(timer.current);
+              timer.current = setTimeout(() => setCopied(false), 2000);
+            };
+            return null;
+          };`,
+        expected: [["timeout-flag-reset", "useTimeout", "medium"]],
+      },
+      {
+        name: "a delayed call that sets state from the latest value",
+        code: `
+          const Search = () => {
+            const timer = useRef();
+            const onChange = (event) => {
+              clearTimeout(timer.current);
+              timer.current = setTimeout(() => setQuery(event.target.value), 300);
+            };
+            return null;
           };`,
         expected: [["debounced-callback", "useDebouncedCallback", "high"]],
       },
@@ -811,6 +899,53 @@ describe("detectors", () => {
       }
     });
   }
+});
+
+describe("partial replacements", () => {
+  const reasonsOf = (code: string) =>
+    detectPatterns(code, { filename: "Fixture.tsx" }).findings.map(
+      (finding) => finding.reason
+    );
+
+  it("says so when the effect does other work", () => {
+    const [reason] = reasonsOf(`
+      useEffect(() => {
+        onResize();
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, []);`);
+    expect(reason).toContain("also does other work");
+  });
+
+  it("says so for an interval and an observer", () => {
+    const [interval] = reasonsOf(`
+      useEffect(() => {
+        tick();
+        const id = setInterval(tick, 1000);
+        return () => clearInterval(id);
+      }, []);`);
+    const [observer] = reasonsOf(`
+      useEffect(() => {
+        setReady(true);
+        const observer = new IntersectionObserver(onChange);
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+      }, []);`);
+    expect(interval).toContain("also does other work");
+    expect(observer).toContain("also does other work");
+  });
+
+  it("stays quiet when the effect only sets up and cleans up", () => {
+    const [reason] = reasonsOf(`
+      useEffect(() => {
+        if (!enabled) return;
+        const onKey = () => close();
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [enabled]);`);
+    expect(reason).toBeDefined();
+    expect(reason).not.toContain("other work");
+  });
 });
 
 describe("detector output", () => {

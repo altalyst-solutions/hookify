@@ -430,6 +430,89 @@ export const asEffect = (node: Node): Effect | undefined => {
   return { call: node, callback, deps, cleanup: cleanupOf(callback) };
 };
 
+/** Calls that set up or tear down what a hook manages, such as a listener. */
+const SETUP_CALLS = new Set([
+  "addEventListener",
+  "removeEventListener",
+  "observe",
+  "unobserve",
+  "disconnect",
+  "setInterval",
+  "clearInterval",
+]);
+
+/**
+ * Names the function an expression statement calls, looking through an
+ * assignment such as `id = setInterval(...)`.
+ *
+ * @param expression - The statement's expression.
+ * @returns The called name, or `undefined` if it isn't a call.
+ */
+const setupName = (expression: Node): string | undefined => {
+  if (expression.type === "AssignmentExpression")
+    return setupName(expression.right);
+  if (expression.type !== "CallExpression") return undefined;
+  const { callee } = expression;
+  if (callee.type === "Identifier") return callee.name;
+  if (
+    callee.type === "MemberExpression" &&
+    callee.property.type === "Identifier"
+  ) {
+    return callee.property.name;
+  }
+  return undefined;
+};
+
+/**
+ * Checks whether an effect does something besides the setup and cleanup that
+ * a hook replaces, such as calling the handler once up front or reading an
+ * initial value. Declarations, `return` and early-exit guards don't count.
+ *
+ * @param effect - The effect.
+ * @returns `true` if a hook would replace only part of the effect.
+ */
+export const doesOtherWork = (effect: Effect): boolean => {
+  const { body } = effect.callback;
+  if (body.type !== "BlockStatement") return false;
+  return body.body.some((statement) => {
+    switch (statement.type) {
+      case "VariableDeclaration":
+      case "FunctionDeclaration":
+      case "ReturnStatement":
+        return false;
+      case "IfStatement":
+        return !(
+          statement.alternate == null &&
+          (statement.consequent.type === "ReturnStatement" ||
+            (statement.consequent.type === "BlockStatement" &&
+              statement.consequent.body.every(
+                (inner) => inner.type === "ReturnStatement"
+              )))
+        );
+      case "ExpressionStatement": {
+        const name = setupName(statement.expression);
+        return name === undefined || !SETUP_CALLS.has(name);
+      }
+      default:
+        return true;
+    }
+  });
+};
+
+/** Added to a reason when a hook replaces only part of an effect. */
+const OTHER_WORK_NOTE =
+  " The effect also does other work, which stays in your code.";
+
+/**
+ * Adds a note to a reason when the effect does more than the hook replaces.
+ *
+ * @param reason - The reason for the suggestion.
+ * @param effect - The effect that holds the pattern.
+ * @returns The reason, with the note if the effect does other work.
+ */
+export const noteOtherWork = (reason: string, effect: Effect): string =>
+  doesOtherWork(effect) ? `${reason}${OTHER_WORK_NOTE}` : reason;
+
 /**
  * Finds the effects under a node.
  *
@@ -576,3 +659,28 @@ export const refAssignments = (
       referenceKey(node.left) === `${name}.current`,
     options
   );
+
+/** The nodes Babel uses for `?.` calls and member accesses, and what they become. */
+const OPTIONAL_NODE_TYPES: Record<string, string> = {
+  OptionalCallExpression: "CallExpression",
+  OptionalMemberExpression: "MemberExpression",
+};
+
+/**
+ * Treats `a?.b()` as `a.b()`, so the detectors find calls that use optional
+ * chaining, such as `ref.current?.removeEventListener(...)` in a cleanup.
+ *
+ * Babel gives optional calls and member accesses their own node types, which
+ * none of the detectors look for, so without this a listener removed with `?.`
+ * looks as if it is never removed, and one added with `?.` isn't found at all.
+ * Whether the access may be skipped doesn't matter to what the detectors ask,
+ * so the nodes are rewritten in place. It changes the tree it is given.
+ *
+ * @param root - The parsed file.
+ */
+export const normalizeOptionalChains = (root: Node): void => {
+  walk(root, (node) => {
+    const type = OPTIONAL_NODE_TYPES[node.type];
+    if (type !== undefined) (node as { type: string }).type = type;
+  });
+};

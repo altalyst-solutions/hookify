@@ -6,6 +6,7 @@ import {
   globalCallName,
   makeFinding,
   methodCalls,
+  noteOtherWork,
   walk,
 } from "../ast.ts";
 import type { Detector, Finding, PatternId } from "../types.ts";
@@ -147,9 +148,12 @@ const observerDetector = (
             pattern,
             hook,
             cleanedUp ? "high" : "medium",
-            cleanedUp
-              ? `Creates a ${constructorName} in an effect and disconnects it in the cleanup; ${hook} does the same and handles the element ref.`
-              : `Creates a ${constructorName} in an effect and never disconnects it; ${hook} disconnects on unmount and handles the element ref.`,
+            noteOtherWork(
+              cleanedUp
+                ? `Creates a ${constructorName} in an effect and disconnects it in the cleanup; ${hook} does the same and handles the element ref.`
+                : `Creates a ${constructorName} in an effect and never disconnects it; ${hook} disconnects on unmount and handles the element ref.`,
+              effect
+            ),
             effect.call
           )
         );
