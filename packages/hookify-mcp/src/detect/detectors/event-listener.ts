@@ -2,13 +2,12 @@ import type { Node } from "@babel/types";
 
 import {
   findAll,
-  findEffects,
   globalCallName,
   makeFinding,
   methodCalls,
-  noteOtherWork,
   rootName,
 } from "../ast.ts";
+import { findEffects, noteOtherWork } from "../effects.ts";
 import type { Detector, Finding } from "../types.ts";
 import { matchMediaNames } from "./match-media.ts";
 

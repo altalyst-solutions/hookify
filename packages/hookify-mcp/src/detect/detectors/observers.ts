@@ -1,14 +1,7 @@
 import type { CallExpression, Node } from "@babel/types";
 
-import {
-  type Effect,
-  findEffects,
-  globalCallName,
-  makeFinding,
-  methodCalls,
-  noteOtherWork,
-  walk,
-} from "../ast.ts";
+import { globalCallName, makeFinding, methodCalls, walk } from "../ast.ts";
+import { type Effect, findEffects, noteOtherWork } from "../effects.ts";
 import type { Detector, Finding, PatternId } from "../types.ts";
 
 /** Array methods whose callbacks run once for each item. */
