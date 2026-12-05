@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import type * as ESTree from "estree";
 
-import { detectPatterns } from "../patterns.ts";
+import { detectPatterns } from "../patterns/index.ts";
 
 /** Where the hooks' pages are on the docs site. */
 const DOCS_BASE_URL = "https://altalyst-solutions.github.io/hookify/hooks/";

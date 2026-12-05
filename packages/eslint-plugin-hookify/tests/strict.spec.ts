@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { findDeprecation } from "../src/deprecations.ts";
 import plugin from "../src/index.ts";
-import { SUGGESTED_HOOKS } from "../src/patterns.ts";
+import { SUGGESTED_HOOKS } from "../src/patterns/index.ts";
 
 /** The repository root. */
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");
