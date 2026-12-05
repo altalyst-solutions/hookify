@@ -1,9 +1,5 @@
-import {
-  findEffects,
-  globalCalls,
-  makeFinding,
-  noteOtherWork,
-} from "../ast.ts";
+import { globalCalls, makeFinding } from "../ast.ts";
+import { findEffects, noteOtherWork } from "../effects.ts";
 import type { Detector, Finding } from "../types.ts";
 
 /** The hand-written `setInterval` in an effect that `useInterval` replaces. */

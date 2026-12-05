@@ -1,7 +1,6 @@
 import type { CallExpression } from "@babel/types";
 
 import {
-  effectsOf,
   type FunctionNode,
   hookCallName,
   isFunctionNode,
@@ -10,6 +9,7 @@ import {
   storageCalls,
   walk,
 } from "../ast.ts";
+import { effectsOf } from "../effects.ts";
 import type { Detector, Finding } from "../types.ts";
 
 /**

@@ -1,9 +1,7 @@
 import type { AssignmentExpression, CallExpression, Node } from "@babel/types";
 
 import {
-  asEffect,
   findAll,
-  findEffects,
   type FunctionNode,
   globalCalls,
   isConstant,
@@ -13,6 +11,7 @@ import {
   referenceKey,
   walk,
 } from "../ast.ts";
+import { asEffect, findEffects } from "../effects.ts";
 import type { Detector, Finding } from "../types.ts";
 
 /** Matches the name of a React state setter, such as `setQuery`. */

@@ -1,8 +1,6 @@
 import type { Node } from "@babel/types";
 
 import {
-  type Effect,
-  effectsOf,
   type FunctionNode,
   isConstant,
   isFunctionNode,
@@ -12,6 +10,7 @@ import {
   refsOf,
   walk,
 } from "../ast.ts";
+import { type Effect, effectsOf } from "../effects.ts";
 import type { Detector, Finding } from "../types.ts";
 
 /**
