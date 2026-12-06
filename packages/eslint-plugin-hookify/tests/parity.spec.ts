@@ -1,9 +1,9 @@
+import { detectPatterns as detectWithRule } from "@altalyst/hookify-detectors";
 import { parseForESLint } from "@typescript-eslint/parser";
 import { describe, expect, it } from "vitest";
 
 import { detectPatterns as detectWithMcp } from "../../hookify-mcp/src/detect/index.ts";
 import { FIXTURES } from "../../hookify-mcp/tests/fixtures/index.ts";
-import { detectPatterns as detectWithRule } from "../src/patterns/index.ts";
 import {
   INVALID_EVENT_LISTENER,
   VALID_EVENT_LISTENER,
