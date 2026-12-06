@@ -52,7 +52,8 @@
     "build:data": "node scripts/build-deprecations.ts",
     "build": "pnpm build:data && vite build",
     "typecheck": "pnpm build:data && tsc -p tsconfig.json",
-    "test": "pnpm build && vitest"
+    "test": "pnpm build && vitest",
+    "coverage": "pnpm build && vitest run --coverage"
   },
   "peerDependencies": {
     "eslint": "^9.0.0",
@@ -69,6 +70,7 @@
     "@types/estree": "^1.0.8",
     "@types/node": "^22.4.0",
     "@typescript-eslint/parser": "^8.0.1",
+    "@vitest/coverage-v8": "^5.0.5",
     "eslint": "^9.9.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "typescript": "^5.9.3",

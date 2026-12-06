@@ -56,16 +56,16 @@ jobs:
       - name: Type-check MCP server
         run: pnpm -F @altalyst/hookify-mcp typecheck
 
-      - name: Run MCP server tests
-        run: pnpm test:mcp --run
+      - name: Run MCP server tests with coverage
+        run: pnpm coverage:mcp
         env:
           CI: true
 
       - name: Type-check ESLint plugin
         run: pnpm -F @altalyst/eslint-plugin-hookify typecheck
 
-      - name: Run ESLint plugin tests
-        run: pnpm test:eslint-plugin --run
+      - name: Run ESLint plugin tests with coverage
+        run: pnpm coverage:eslint-plugin
         env:
           CI: true
 
