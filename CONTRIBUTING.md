@@ -124,6 +124,8 @@ docs-site/          # Docusaurus documentation site (private workspace package)
 ```bash
 pnpm test           # run the test suite (vitest, watch mode)
 pnpm coverage       # run tests with coverage
+pnpm coverage:mcp   # MCP server tests with coverage thresholds
+pnpm coverage:eslint-plugin # ESLint plugin tests with coverage thresholds
 pnpm lint           # eslint
 pnpm typecheck      # tsc -b (src and tests)
 pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint plugin, docs site and e2e/consumers fixtures

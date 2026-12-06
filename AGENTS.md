@@ -37,6 +37,8 @@ pnpm lint           # eslint, including TSDoc rules
 pnpm typecheck      # tsc -b (src and tests)
 pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint plugin, docs site and e2e/consumers fixtures
 pnpm coverage       # vitest with per-file coverage thresholds
+pnpm coverage:mcp   # the MCP server's tests, with its per-file thresholds (lines, statements, functions >= 90%, branches >= 80%)
+pnpm coverage:eslint-plugin # the same for the ESLint plugin
 pnpm build          # typecheck + vite build, then the MCP server and the ESLint plugin
 pnpm check:package  # after a build: publint and attw on the packed packages
 pnpm size           # after a build: gzipped size of the bundle, the testing entry and each hook against packages/hookify/size-budgets.json
