@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { hooksData } from "../src/data.ts";
 import { DETECTORS, detectPatterns } from "../src/detect/index.ts";
@@ -86,6 +86,50 @@ describe("partial replacements", () => {
       }, []);`);
     expect(interval).toContain("also does other work");
     expect(observer).toContain("also does other work");
+  });
+
+  it("counts a guard with an else branch, and a loop, as other work", () => {
+    const withElse = reasonsOf(`
+      useEffect(() => {
+        if (enabled) { prepare(); } else { reset(); }
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, [enabled]);`);
+    const withLoop = reasonsOf(`
+      useEffect(() => {
+        for (const item of items) register(item);
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, [items]);`);
+    expect(withElse[0]).toContain("also does other work");
+    expect(withLoop[0]).toContain("also does other work");
+  });
+
+  it("stays quiet for a guard that only returns, with or without a block", () => {
+    const [block] = reasonsOf(`
+      useEffect(() => {
+        if (!enabled) { return; }
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, [enabled]);`);
+    expect(block).not.toContain("other work");
+  });
+
+  it("finds a cleanup that is a function declared by name", () => {
+    const [arrow] = reasonsOf(`
+      useEffect(() => {
+        const id = setInterval(tick, 1000);
+        const stop = () => clearInterval(id);
+        return stop;
+      }, []);`);
+    const [declaration] = reasonsOf(`
+      useEffect(() => {
+        const id = setInterval(tick, 1000);
+        function stop() { clearInterval(id); }
+        return stop;
+      }, []);`);
+    expect(arrow).toContain("clears it in the cleanup");
+    expect(declaration).toContain("clears it in the cleanup");
   });
 
   it("stays quiet when the effect only sets up and cleans up", () => {
@@ -295,6 +339,46 @@ describe("parsing", () => {
     const result = detectPatterns(code);
     expect(result.findings).toEqual([]);
     expect(result.parseError).toEqual(expect.any(String));
+  });
+
+  it("orders findings by line, then column, then pattern", () => {
+    const { findings } = detectPatterns(`
+      useEffect(() => { const a = setInterval(f, 1); return () => clearInterval(a); }, []); useEffect(() => { const b = setInterval(g, 1); return () => clearInterval(b); }, []);
+      useEffect(() => {
+        const id = setInterval(tick, 1000);
+        window.addEventListener("resize", onResize);
+        return () => {
+          clearInterval(id);
+          window.removeEventListener("resize", onResize);
+        };
+      }, []);`);
+    expect(findings.map(({ pattern }) => pattern)).toEqual([
+      "interval-in-effect",
+      "interval-in-effect",
+      "event-listener-in-effect",
+      "interval-in-effect",
+    ]);
+    const [, second] = findings;
+    expect(second.range.start.column).toBeGreaterThan(
+      findings[0].range.start.column
+    );
+  });
+
+  it("passes on an error that isn't about nesting", () => {
+    const spy = vi.spyOn(DETECTORS[0], "detect").mockImplementation(() => {
+      throw new TypeError("a detector bug");
+    });
+    try {
+      expect(() => detectPatterns("const x = 1;")).toThrow("a detector bug");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("reports a long member chain, which parses but is too deep to walk", () => {
+    const result = detectPatterns(`x = a${".b".repeat(20_000)};`);
+    expect(result.findings).toEqual([]);
+    expect(result.parseError).toBe("The code is nested too deeply.");
   });
 });
 

@@ -138,6 +138,32 @@ describe("detector parity between the MCP server and the ESLint rule", () => {
     }
   });
 
+  it("reports the same findings when the parser gives no ranges", () => {
+    const code = `
+      useEffect(() => {
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      }, []);
+      useEffect(() => {
+        window.addEventListener("scroll", onScroll);
+        return () => window.removeEventListener("scroll", onScroll);
+      }, []);`;
+    const { ast } = parseForESLint(code, { ecmaFeatures: { jsx: true } });
+    const stripRanges = (value: unknown) => {
+      if (typeof value !== "object" || value === null) return;
+      for (const [key, child] of Object.entries(value)) {
+        if (key === "range") delete (value as { range?: unknown }).range;
+        else if (key !== "parent") stripRanges(child);
+      }
+    };
+    stripRanges(ast.body);
+    const found = detectWithRule(ast as Parameters<typeof detectWithRule>[0]);
+    expect(found.map(({ hook }) => hook)).toEqual([
+      "useEventListener",
+      "useEventListener",
+    ]);
+  });
+
   it("lists only differences that still exist", () => {
     const stillDiffers = new Set(
       samples
