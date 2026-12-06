@@ -30,6 +30,7 @@ packages/hookify-mcp/ # MCP server that gives AI agents the hooks' docs
   scripts/build-data.ts # builds its hook data from the library's types and the docs pages
   src/detect/       # finds hand-written code that a hook could replace (parses with @babel/parser)
 packages/eslint-plugin-hookify/ # @altalyst/eslint-plugin-hookify, ESLint rules for hookify
+packages/hookify-detectors/ # private detectors for hand-written code, bundled into the ESLint plugin
   scripts/build-deprecations.ts # builds its deprecation map from the docs pages and the library's types
   src/rules/        # One file per rule; tests/ uses ESLint's RuleTester
 docs-site/          # Docusaurus documentation site (private workspace package)

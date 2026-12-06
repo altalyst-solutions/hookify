@@ -2,13 +2,13 @@ import { readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import * as hookify from "@altalyst/hookify";
+import { SUGGESTED_HOOKS } from "@altalyst/hookify-detectors";
 import tsParser from "@typescript-eslint/parser";
 import { ESLint, type Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
 import { findDeprecation } from "../src/deprecations.ts";
 import plugin from "../src/index.ts";
-import { SUGGESTED_HOOKS } from "../src/patterns/index.ts";
 
 /** The repository root. */
 const REPO_ROOT = resolve(import.meta.dirname, "../../..");

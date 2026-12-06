@@ -66,6 +66,7 @@
   },
   "devDependencies": {
     "@altalyst/hookify": "workspace:*",
+    "@altalyst/hookify-detectors": "workspace:*",
     "@microsoft/api-extractor": "^7.59.1",
     "@types/estree": "^1.0.8",
     "@types/node": "^22.4.0",
