@@ -21,6 +21,7 @@ docs-site/docs/hooks/         one .mdx page per hook
 docs-site/src/hook-examples/use-x/   live demo components (App.tsx plus one file per demo)
 packages/hookify-mcp/         @altalyst/hookify-mcp, the MCP server for AI agents; see its README
 packages/eslint-plugin-hookify/ @altalyst/eslint-plugin-hookify, ESLint rules for hookify; see its README
+packages/hookify-detectors/   private, never published: the detectors for hand-written code that `prefer-hookify` runs; bundled into the plugin
 .changeset/                   release notes, one file per user-visible change
 ```
 

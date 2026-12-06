@@ -11,7 +11,7 @@
     "build": "pnpm -r --filter \"./packages/*\" build",
     "watch": "pnpm -F @altalyst/hookify watch",
     "typecheck": "pnpm -F @altalyst/hookify typecheck",
-    "typecheck:all": "pnpm build && pnpm -F @altalyst/hookify-mcp typecheck && pnpm -F @altalyst/eslint-plugin-hookify typecheck && pnpm -F docs-site typecheck && node e2e/consumers/run.mjs --script=typecheck",
+    "typecheck:all": "pnpm build && pnpm -F @altalyst/hookify-mcp typecheck && pnpm -F @altalyst/hookify-detectors typecheck && pnpm -F @altalyst/eslint-plugin-hookify typecheck && pnpm -F docs-site typecheck && node e2e/consumers/run.mjs --script=typecheck",
     "test": "pnpm -F @altalyst/hookify test",
     "coverage": "pnpm -F @altalyst/hookify coverage",
     "coverage:mcp": "pnpm -F @altalyst/hookify-mcp coverage",
