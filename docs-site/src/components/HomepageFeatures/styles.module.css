@@ -9,3 +9,31 @@
   font-size: 4rem;
   line-height: 1;
 }
+
+.tools {
+  padding: 2rem 0 3rem;
+  width: 100%;
+}
+
+.toolCard {
+  display: block;
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-card-border-radius);
+  color: inherit;
+  text-align: center;
+}
+
+.toolCard:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
+  text-decoration: none;
+}
+
+.toolEmoji {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+  line-height: 1;
+}
