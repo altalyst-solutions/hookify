@@ -108,3 +108,9 @@ and update after hydration. Each hook's page describes its server behavior.
   guide for each hook.
 - Check the **API Reference**, generated straight from the library's
   TypeScript source.
+- Read **[Testing](/testing)** to test components that use Hookify in jsdom,
+  with fakes for the browser APIs it lacks.
+- Add the **[ESLint plugin](/eslint-plugin)** to find and fix deprecated hooks
+  and to get suggestions where a hook could replace hand-written code.
+- Set up the **[MCP server](/ai-agents)** so AI coding agents get accurate,
+  version-matched docs for every hook.

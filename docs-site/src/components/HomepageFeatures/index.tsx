@@ -1,3 +1,4 @@
+import Link from "@docusaurus/Link";
 import Heading from "@theme/Heading";
 import clsx from "clsx";
 import type { ReactNode } from "react";
@@ -42,6 +43,64 @@ const FeatureList: FeatureItem[] = [
   },
 ];
 
+type ToolItem = {
+  title: string;
+  emoji: string;
+  to: string;
+  description: ReactNode;
+};
+
+/** The pages that go beyond the hooks themselves, each linked from a card. */
+const ToolList: ToolItem[] = [
+  {
+    title: "Test with fakes",
+    emoji: "🧪",
+    to: "/testing",
+    description: (
+      <>
+        Fakes for IntersectionObserver, matchMedia, storage, the clipboard and
+        more, so components that use Hookify can be tested in jsdom.
+      </>
+    ),
+  },
+  {
+    title: "Lint with ESLint",
+    emoji: "🔍",
+    to: "/eslint-plugin",
+    description: (
+      <>
+        Find and fix deprecated hooks, check effect dependencies, and get
+        suggestions where a hook could replace hand-written code.
+      </>
+    ),
+  },
+  {
+    title: "Build with AI agents",
+    emoji: "🤖",
+    to: "/ai-agents",
+    description: (
+      <>
+        An MCP server gives Claude Code, Cursor and VS Code accurate,
+        version-matched docs, and finds code a hook could replace.
+      </>
+    ),
+  },
+];
+
+function Tool({ title, emoji, to, description }: ToolItem) {
+  return (
+    <div className={clsx("col col--4")}>
+      <Link className={styles.toolCard} to={to}>
+        <span className={styles.toolEmoji} role="img" aria-hidden="true">
+          {emoji}
+        </span>
+        <Heading as="h3">{title}</Heading>
+        <p>{description}</p>
+      </Link>
+    </div>
+  );
+}
+
 function Feature({ title, emoji, description }: FeatureItem) {
   return (
     <div className={clsx("col col--4")}>
@@ -60,14 +119,28 @@ function Feature({ title, emoji, description }: FeatureItem) {
 
 export default function HomepageFeatures(): ReactNode {
   return (
-    <section className={styles.features}>
-      <div className="container">
-        <div className="row">
-          {FeatureList.map((props, idx) => (
-            <Feature key={idx} {...props} />
-          ))}
+    <>
+      <section className={styles.features}>
+        <div className="container">
+          <div className="row">
+            {FeatureList.map((props, idx) => (
+              <Feature key={idx} {...props} />
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <section className={styles.tools}>
+        <div className="container">
+          <Heading as="h2" className="text--center margin-bottom--lg">
+            Beyond the hooks
+          </Heading>
+          <div className="row">
+            {ToolList.map((props) => (
+              <Tool key={props.to} {...props} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
