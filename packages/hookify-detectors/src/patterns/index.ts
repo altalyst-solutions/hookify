@@ -12,7 +12,7 @@ import {
   debouncedCallback,
   debouncedValueInEffect,
   throttledCallback,
-} from "./timing.ts";
+} from "./timing/index.ts";
 import type { Detector, Finding, PatternId } from "./types.ts";
 
 export type { Confidence, Detector, Finding, PatternId } from "./types.ts";
