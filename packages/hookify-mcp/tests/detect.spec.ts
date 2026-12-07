@@ -375,6 +375,29 @@ describe("parsing", () => {
     }
   });
 
+  it("skips overload signatures and abstract methods, which have no body", () => {
+    const code = `
+      function pick(value: string): string;
+      function pick(value: number): number;
+      function pick(value: unknown) { return value; }
+      abstract class Store {
+        abstract load(): void;
+        declare helper(): void;
+      }
+      const Counter = () => {
+        const [count, setCount] = useState(0);
+        useEffect(() => {
+          localStorage.setItem("count", String(count));
+        }, [count]);
+        return null;
+      };`;
+    const result = detectPatterns(code, { filename: "Store.ts" });
+    expect(result.parseError).toBeUndefined();
+    expect(result.findings.map(({ pattern }) => pattern)).toEqual([
+      "storage-mirrored-state",
+    ]);
+  });
+
   it("reports a long member chain, which parses but is too deep to walk", () => {
     const result = detectPatterns(`x = a${".b".repeat(20_000)};`);
     expect(result.findings).toEqual([]);

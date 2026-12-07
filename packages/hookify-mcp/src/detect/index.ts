@@ -1,44 +1,35 @@
+import {
+  DETECTORS,
+  detectPatterns as detectInTree,
+  type Finding as TreeFinding,
+} from "@altalyst/hookify-detectors";
 import { parse, type ParserPlugin } from "@babel/parser";
-import type { File } from "@babel/types";
+import type { Program } from "estree";
 
-import { normalizeOptionalChains } from "./ast.ts";
-import { eventListenerInEffect } from "./detectors/event-listener.ts";
-import { intervalInEffect } from "./detectors/interval.ts";
-import { matchMediaListener } from "./detectors/match-media.ts";
-import {
-  intersectionObserverInEffect,
-  resizeObserverInEffect,
-} from "./detectors/observers.ts";
-import { mountedRef, previousValueRef } from "./detectors/refs.ts";
-import { storageMirroredState } from "./detectors/storage.ts";
-import {
-  debouncedCallback,
-  debouncedValueInEffect,
-  throttledCallback,
-} from "./detectors/timing.ts";
-import type {
-  DetectOptions,
-  Detector,
-  DetectResult,
-  Finding,
-} from "./types.ts";
+import type { DetectOptions, DetectResult, Finding } from "./types.ts";
 
+export { DETECTORS };
 export type * from "./types.ts";
 
-/** Every detector, in the order their findings are produced before sorting. */
-export const DETECTORS: readonly Detector[] = [
-  eventListenerInEffect,
-  intervalInEffect,
-  intersectionObserverInEffect,
-  resizeObserverInEffect,
-  matchMediaListener,
-  storageMirroredState,
-  debouncedValueInEffect,
-  debouncedCallback,
-  throttledCallback,
-  previousValueRef,
-  mountedRef,
-];
+/**
+ * Turns a finding on the parsed tree into one with line and column numbers.
+ *
+ * @param finding - The finding from the shared detectors.
+ * @returns The finding, with the range of the code it points at.
+ */
+const toFinding = (finding: TreeFinding): Finding => {
+  const { start, end } = finding.node.loc!;
+  return {
+    hook: finding.hook,
+    pattern: finding.pattern,
+    confidence: finding.confidence,
+    reason: finding.reason,
+    range: {
+      start: { line: start.line, column: start.column + 1 },
+      end: { line: end.line, column: end.column + 1 },
+    },
+  };
+};
 
 /** Extensions that can't contain JSX, where `<T>value` is a type assertion. */
 const NO_JSX = /\.(?:ts|mts|cts)$/i;
@@ -51,7 +42,7 @@ const NO_JSX = /\.(?:ts|mts|cts)$/i;
  * @returns The parsed file. It throws a `SyntaxError` when the code can't be
  *   parsed as TypeScript, with or without JSX.
  */
-const parseSource = (code: string, filename: string | undefined): File => {
+const parseSource = (code: string, filename: string | undefined): Program => {
   const attempts: ParserPlugin[][] =
     filename === undefined
       ? [["jsx", "typescript"], ["typescript"]]
@@ -62,14 +53,18 @@ const parseSource = (code: string, filename: string | undefined): File => {
   let failure: unknown;
   for (const plugins of attempts) {
     try {
-      return parse(code, {
+      // The estree plugin gives the same tree shape ESLint uses, which is what
+      // the shared detectors read. `ranges` adds the offsets they sort by.
+      const { program } = parse(code, {
         sourceType: "module",
-        plugins: [...plugins, "decorators-legacy"],
+        ranges: true,
+        plugins: ["estree", ...plugins, "decorators-legacy"],
         errorRecovery: true,
         allowReturnOutsideFunction: true,
         allowAwaitOutsideFunction: true,
         allowUndeclaredExports: true,
       });
+      return program as unknown as Program;
     } catch (error) {
       failure ??= error;
     }
@@ -93,9 +88,9 @@ export const detectPatterns = (
   code: string,
   options: DetectOptions = {}
 ): DetectResult => {
-  let ast: File;
+  let program: Program;
   try {
-    ast = parseSource(code, options.filename);
+    program = parseSource(code, options.filename);
   } catch (error) {
     return {
       findings: [],
@@ -103,10 +98,9 @@ export const detectPatterns = (
     };
   }
 
-  const findings: Finding[] = [];
+  let findings: Finding[];
   try {
-    normalizeOptionalChains(ast);
-    for (const detector of DETECTORS) findings.push(...detector.detect(ast));
+    findings = detectInTree(program).map(toFinding);
   } catch (error) {
     // Code nested deeply enough to overflow the stack can't be analyzed.
     if (error instanceof RangeError) {

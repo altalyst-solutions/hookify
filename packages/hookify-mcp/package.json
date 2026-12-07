@@ -35,7 +35,7 @@
   },
   "scripts": {
     "build:data": "node scripts/build-data.ts",
-    "build": "pnpm build:data && tsc -p tsconfig.build.json",
+    "build": "pnpm build:data && vite build",
     "typecheck": "pnpm build:data && tsc -p tsconfig.json",
     "test": "pnpm build && vitest",
     "coverage": "pnpm build && vitest run --coverage"
@@ -47,11 +47,14 @@
   },
   "devDependencies": {
     "@altalyst/hookify": "workspace:*",
+    "@altalyst/hookify-detectors": "workspace:*",
     "@babel/types": "^7.29.14",
     "@modelcontextprotocol/client": "^2.4.0",
+    "@types/estree": "^1.0.8",
     "@types/node": "^22.4.0",
     "@vitest/coverage-v8": "^5.0.5",
     "typescript": "^5.9.3",
+    "vite": "^8.3.0",
     "vitest": "^5.0.5",
     "yaml": "^2.9.1"
   }
