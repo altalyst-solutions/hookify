@@ -8,11 +8,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@types/estree": "^1.0.8",
     "@types/node": "^22.4.0",
-    "typescript": "^5.9.3"
+    "@vitest/coverage-v8": "^5.0.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.5"
   }
 }

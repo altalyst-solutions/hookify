@@ -1,14 +1,14 @@
-import type * as ESTree from "estree";
-
 import {
   findAll,
   globalCallName,
+  makeFinding,
   methodCalls,
   type Node,
   rootName,
 } from "../ast.ts";
-import { type Effect, noteOtherWork } from "../effects.ts";
-import type { Finding } from "./types.ts";
+import { findEffects, noteOtherWork } from "../effects.ts";
+import { matchMediaNames } from "./match-media.ts";
+import type { Detector, Finding } from "./types.ts";
 
 /**
  * Finds the names declared in a function that hold objects the code creates
@@ -22,7 +22,7 @@ const createdNames = (root: Node): Set<string> => {
   const names = new Set<string>();
   for (const declarator of findAll(
     root,
-    (node): node is ESTree.VariableDeclarator =>
+    (node): node is Extract<Node, { type: "VariableDeclarator" }> =>
       node.type === "VariableDeclarator"
   )) {
     const { id, init } = declarator;
@@ -37,47 +37,54 @@ const createdNames = (root: Node): Set<string> => {
   return names;
 };
 
-/**
- * Finds an effect that adds an event listener and removes it in its cleanup.
- *
- * @param effects - Every effect in the file.
- * @param mediaLists - The names that hold a `matchMedia` result.
- * @returns The findings.
- */
-export const eventListeners = (
-  effects: Effect[],
-  mediaLists: Set<string>
-): Finding[] => {
-  const findings: Finding[] = [];
-  for (const effect of effects) {
-    const created = createdNames(effect.callback);
-    const added = methodCalls(effect.callback, "addEventListener").filter(
-      (call) => {
-        const { callee } = call;
-        if (callee.type !== "MemberExpression") return false;
-        const { object } = callee;
-        if (object.type === "CallExpression") {
-          return globalCallName(object) !== "matchMedia";
-        }
-        const name = rootName(object);
-        return (
-          name === undefined || (!created.has(name) && !mediaLists.has(name))
-        );
-      }
-    );
-    if (added.length === 0) continue;
-    if (methodCalls(effect.callback, "removeEventListener").length === 0)
-      continue;
+/** The hand-written `addEventListener` in an effect that `useEventListener` replaces. */
+export const eventListenerInEffect: Detector = {
+  pattern: "event-listener-in-effect",
+  hooks: ["useEventListener"],
+  detect: (ast) => {
+    const mediaLists = matchMediaNames(ast);
+    const findings: Finding[] = [];
 
-    findings.push({
-      node: effect.call,
-      pattern: "event-listener-in-effect",
-      hook: "useEventListener",
-      reason: noteOtherWork(
-        "Adds an event listener in an effect and removes it in the cleanup; useEventListener does both and always calls the latest handler.",
-        effect
-      ),
-    });
-  }
-  return findings;
+    for (const effect of findEffects(ast)) {
+      const created = createdNames(effect.callback);
+      const added = methodCalls(effect.callback, "addEventListener").filter(
+        (call) => {
+          const { callee } = call;
+          if (callee.type !== "MemberExpression") return false;
+          const { object } = callee;
+          if (object.type === "CallExpression") {
+            return globalCallName(object) !== "matchMedia";
+          }
+          const name = rootName(object);
+          return (
+            name === undefined || (!created.has(name) && !mediaLists.has(name))
+          );
+        }
+      );
+      if (added.length === 0) continue;
+
+      const [first] = added;
+      const [type] = first.arguments;
+      const label = type?.type === "Literal" ? `a "${type.value}"` : "an";
+      const removed =
+        methodCalls(effect.callback, "removeEventListener").length > 0;
+
+      findings.push(
+        makeFinding(
+          "event-listener-in-effect",
+          "useEventListener",
+          removed ? "high" : "medium",
+          removed,
+          noteOtherWork(
+            removed
+              ? `Adds ${label} event listener in an effect and removes it in the cleanup; useEventListener does both and always calls the latest handler.`
+              : `Adds ${label} event listener in an effect and never removes it; useEventListener removes it on cleanup and always calls the latest handler.`,
+            effect
+          ),
+          effect.call
+        )
+      );
+    }
+    return findings;
+  },
 };

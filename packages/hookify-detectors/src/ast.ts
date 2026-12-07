@@ -1,5 +1,7 @@
 import type * as ESTree from "estree";
 
+import type { Confidence, Finding, PatternId } from "./patterns/types.ts";
+
 /** Any ESTree node. TypeScript nodes from the parser are walked too. */
 export type Node = ESTree.Node;
 
@@ -93,9 +95,22 @@ export const walk = (
  * @returns `true` for arrow functions, function expressions and declarations.
  */
 export const isFunctionNode = (node: Node): node is FunctionNode =>
-  node.type === "ArrowFunctionExpression" ||
-  node.type === "FunctionExpression" ||
-  node.type === "FunctionDeclaration";
+  (node.type === "ArrowFunctionExpression" ||
+    node.type === "FunctionExpression" ||
+    node.type === "FunctionDeclaration") &&
+  // Babel gives an overload signature or an abstract method the same type as a
+  // function but no body, and there is no code in it to analyze.
+  (node as { body?: unknown }).body != null;
+
+/**
+ * Finds the function that most closely encloses some code.
+ *
+ * @param ancestors - The code's parents, outermost first.
+ * @returns The function, or `undefined` at the top level.
+ */
+export const nearestFunction = (
+  ancestors: readonly Node[]
+): FunctionNode | undefined => ancestors.findLast(isFunctionNode);
 
 /** Options for {@link findAll}. */
 export interface FindOptions {
@@ -305,6 +320,8 @@ export const referencedNames = (node: Node): Set<string> => {
 export interface RefDeclaration {
   /** The variable the ref is stored in. */
   name: string;
+  /** The argument given to `useRef`. */
+  init: Node | undefined;
 }
 
 /**
@@ -322,7 +339,10 @@ export const refsOf = (fn: FunctionNode): RefDeclaration[] =>
       node.init?.type === "CallExpression" &&
       hookCallName(node.init) === "useRef",
     { nested: false }
-  ).map((declarator) => ({ name: (declarator.id as ESTree.Identifier).name }));
+  ).map((declarator) => ({
+    name: (declarator.id as ESTree.Identifier).name,
+    init: (declarator.init as ESTree.CallExpression).arguments[0],
+  }));
 
 /**
  * Finds the assignments `name.current = ...` to a ref.
@@ -395,3 +415,60 @@ export const isInsideComponentOrHook = (ancestors: readonly Node[]): boolean =>
     );
     return name !== undefined && COMPONENT_OR_HOOK.test(name);
   });
+
+/** Names for the storage objects the browser provides. */
+const STORAGE_NAMES = new Set(["localStorage", "sessionStorage"]);
+
+/**
+ * Checks whether an expression is `localStorage` or `sessionStorage`, with or
+ * without `window.`.
+ *
+ * @param node - The expression.
+ * @returns `true` when it is.
+ */
+export const isStorage = (node: Node): boolean =>
+  (node.type === "Identifier" && STORAGE_NAMES.has(node.name)) ||
+  (node.type === "MemberExpression" &&
+    !node.computed &&
+    node.object.type === "Identifier" &&
+    GLOBAL_OBJECTS.has(node.object.name) &&
+    node.property.type === "Identifier" &&
+    STORAGE_NAMES.has(node.property.name));
+
+/**
+ * Finds the calls of a method on `localStorage` or `sessionStorage`.
+ *
+ * @param root - Where to look.
+ * @param method - `getItem` or `setItem`.
+ * @param options - See {@link FindOptions}.
+ * @returns The calls.
+ */
+export const storageCalls = (
+  root: Node,
+  method: string,
+  options?: FindOptions
+): ESTree.CallExpression[] =>
+  methodCalls(root, method, options).filter(
+    (call) =>
+      call.callee.type === "MemberExpression" && isStorage(call.callee.object)
+  );
+
+/**
+ * Builds a finding for a node.
+ *
+ * @param pattern - The detector's pattern.
+ * @param hook - The hook to suggest.
+ * @param confidence - How sure the detector is.
+ * @param exact - Whether the whole shape is there, so a lint rule can report it.
+ * @param reason - Why the hook fits.
+ * @param node - The code the hook would replace.
+ * @returns The finding.
+ */
+export const makeFinding = (
+  pattern: PatternId,
+  hook: string,
+  confidence: Confidence,
+  exact: boolean,
+  reason: string,
+  node: Node
+): Finding => ({ pattern, hook, confidence, exact, reason, node });

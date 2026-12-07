@@ -3,25 +3,26 @@ import type * as ESTree from "estree";
 import {
   findAll,
   globalCallName,
-  isFunctionNode,
+  makeFinding,
   methodCalls,
+  nearestFunction,
   type Node,
   referenceKey,
   rootName,
   walk,
 } from "../ast.ts";
-import type { Finding } from "./types.ts";
+import type { Detector, Finding } from "./types.ts";
 
 /** Methods that subscribe to a `MediaQueryList`, the current and the deprecated one. */
 const SUBSCRIBE_METHODS = ["addEventListener", "addListener"];
 
 /**
- * Finds the variables that hold the result of `matchMedia(...)`.
+ * Finds the variables and refs that hold the result of `matchMedia(...)`.
  *
  * @param program - The parsed file.
  * @returns The names they start with, such as `query` for `const query = ...`
- *   and `media` for `media.current = ...`, so the event listener pattern leaves
- *   these subscriptions to the `matchMedia` one.
+ *   and `media` for `media.current = ...`. The event listener detector uses it
+ *   to leave these subscriptions to {@link matchMediaListener}.
  */
 export const matchMediaNames = (program: Node): Set<string> => {
   const names = new Set<string>();
@@ -63,16 +64,17 @@ const isChangeSubscription = (call: ESTree.CallExpression): boolean => {
  *
  * @param scope - The code to look in.
  * @param key - How the code refers to it, such as `query` or `media.current`.
- * @returns `true` when it subscribes to `change` events on it, or assigns
- *   `onchange`.
+ * @param changeOnly - Only count subscriptions to `change` events.
+ * @returns `true` when it calls `addEventListener` or `addListener` on it, or
+ *   assigns `onchange`.
  */
-const subscribesTo = (scope: Node, key: string): boolean =>
+const subscribesTo = (scope: Node, key: string, changeOnly: boolean): boolean =>
   SUBSCRIBE_METHODS.some((method) =>
     methodCalls(scope, method).some(
       (call) =>
         call.callee.type === "MemberExpression" &&
         referenceKey(call.callee.object) === key &&
-        isChangeSubscription(call)
+        (!changeOnly || isChangeSubscription(call))
     )
   ) ||
   findAll(
@@ -85,57 +87,64 @@ const subscribesTo = (scope: Node, key: string): boolean =>
       node.left.property.name === "onchange"
   ).length > 0;
 
-/**
- * Finds a `matchMedia` query that is subscribed to by hand.
- *
- * @param program - The parsed file.
- * @returns The findings.
- */
-export const matchMediaListeners = (program: Node): Finding[] => {
-  const findings: Finding[] = [];
-  walk(program, (node, ancestors) => {
-    if (
-      node.type !== "CallExpression" ||
-      globalCallName(node) !== "matchMedia"
-    ) {
-      return;
-    }
-    const parent = ancestors.at(-1);
-    let subscribes = false;
+/** The hand-written `matchMedia` subscription that `useMediaQuery` replaces. */
+export const matchMediaListener: Detector = {
+  pattern: "match-media-listener",
+  hooks: ["useMediaQuery"],
+  detect: (program) => {
+    const findings: Finding[] = [];
 
-    if (parent?.type === "MemberExpression" && parent.object === node) {
-      const grandparent = ancestors.at(-2);
-      subscribes =
-        !parent.computed &&
-        parent.property.type === "Identifier" &&
-        SUBSCRIBE_METHODS.includes(parent.property.name) &&
-        grandparent?.type === "CallExpression" &&
-        isChangeSubscription(grandparent);
-    } else {
-      let key: string | undefined;
+    walk(program, (node, ancestors) => {
       if (
-        parent?.type === "VariableDeclarator" &&
-        parent.id.type === "Identifier"
+        node.type !== "CallExpression" ||
+        globalCallName(node) !== "matchMedia"
       ) {
-        key = parent.id.name;
-      } else if (parent?.type === "AssignmentExpression") {
-        key = referenceKey(parent.left);
+        return;
       }
-      if (key !== undefined) {
-        const scope = ancestors.findLast(isFunctionNode) ?? program;
-        subscribes = subscribesTo(scope, key);
-      }
-    }
+      const parent = ancestors.at(-1);
+      let subscribes = false;
+      let exact = false;
 
-    if (subscribes) {
-      findings.push({
-        node,
-        pattern: "match-media-listener",
-        hook: "useMediaQuery",
-        reason:
-          "Subscribes to a matchMedia query by hand; useMediaQuery returns whether it matches, updates on change and is safe to hydrate.",
-      });
-    }
-  });
-  return findings;
+      if (parent?.type === "MemberExpression" && parent.object === node) {
+        const grandparent = ancestors.at(-2);
+        subscribes =
+          !parent.computed &&
+          parent.property.type === "Identifier" &&
+          SUBSCRIBE_METHODS.includes(parent.property.name);
+        exact =
+          subscribes &&
+          grandparent?.type === "CallExpression" &&
+          isChangeSubscription(grandparent);
+      } else {
+        let key: string | undefined;
+        if (
+          parent?.type === "VariableDeclarator" &&
+          parent.id.type === "Identifier"
+        ) {
+          key = parent.id.name;
+        } else if (parent?.type === "AssignmentExpression") {
+          key = referenceKey(parent.left);
+        }
+        if (key !== undefined) {
+          const scope = nearestFunction(ancestors) ?? program;
+          subscribes = subscribesTo(scope, key, false);
+          exact = subscribes && subscribesTo(scope, key, true);
+        }
+      }
+
+      if (subscribes) {
+        findings.push(
+          makeFinding(
+            "match-media-listener",
+            "useMediaQuery",
+            "high",
+            exact,
+            "Subscribes to a matchMedia query by hand; useMediaQuery returns whether it matches, updates on change and is safe to hydrate.",
+            node
+          )
+        );
+      }
+    });
+    return findings;
+  },
 };

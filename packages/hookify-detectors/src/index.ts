@@ -1,4 +1,8 @@
 export {
+  type Confidence,
+  type DetectOptions,
+  type Detector,
+  DETECTORS,
   detectPatterns,
   type Finding,
   type PatternId,
