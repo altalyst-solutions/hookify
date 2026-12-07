@@ -1,4 +1,4 @@
-import type { CallExpression } from "@babel/types";
+import type * as ESTree from "estree";
 
 import {
   type FunctionNode,
@@ -10,7 +10,7 @@ import {
   walk,
 } from "../ast.ts";
 import { effectsOf } from "../effects.ts";
-import type { Detector, Finding } from "../types.ts";
+import type { Detector, Finding } from "./types.ts";
 
 /**
  * Finds the state a function declares with `useState`.
@@ -21,8 +21,8 @@ import type { Detector, Finding } from "../types.ts";
  */
 const stateOf = (
   fn: FunctionNode
-): { calls: CallExpression[]; names: Set<string> } => {
-  const calls: CallExpression[] = [];
+): { calls: ESTree.CallExpression[]; names: Set<string> } => {
+  const calls: ESTree.CallExpression[] = [];
   const names = new Set<string>();
   walk(fn, (node, ancestors) => {
     if (node !== fn && isFunctionNode(node)) return false;
@@ -81,6 +81,7 @@ export const storageMirroredState: Detector = {
             "storage-mirrored-state",
             "usePersistedState",
             readsStorage ? "high" : "medium",
+            false,
             "Copies state to web storage in an effect and reads it back by hand; usePersistedState does both, copes with blocked or full storage and syncs other tabs.",
             effect.call
           )

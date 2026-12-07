@@ -21,7 +21,7 @@ docs-site/docs/hooks/         one .mdx page per hook
 docs-site/src/hook-examples/use-x/   live demo components (App.tsx plus one file per demo)
 packages/hookify-mcp/         @altalyst/hookify-mcp, the MCP server for AI agents; see its README
 packages/eslint-plugin-hookify/ @altalyst/eslint-plugin-hookify, ESLint rules for hookify; see its README
-packages/hookify-detectors/   private, never published: the detectors for hand-written code that `prefer-hookify` runs; bundled into the plugin
+packages/hookify-detectors/   private, never published: the detectors for hand-written code, shared by `prefer-hookify` and the MCP `suggest_hooks` tool and bundled into both
 .changeset/                   release notes, one file per user-visible change
 ```
 
@@ -40,6 +40,7 @@ pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint p
 pnpm coverage       # vitest with per-file coverage thresholds
 pnpm coverage:mcp   # the MCP server's tests, with its per-file thresholds (lines, statements, functions >= 90%, branches >= 80%)
 pnpm coverage:eslint-plugin # the same for the ESLint plugin
+pnpm coverage:detectors # runs the MCP detector spec and the rule spec, and checks the shared detectors' per-file coverage
 pnpm build          # typecheck + vite build, then the MCP server and the ESLint plugin
 pnpm check:package  # after a build: publint and attw on the packed packages
 pnpm size           # after a build: gzipped size of the bundle, the testing entry and each hook against packages/hookify/size-budgets.json

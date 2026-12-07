@@ -30,7 +30,7 @@ packages/hookify-mcp/ # MCP server that gives AI agents the hooks' docs
   scripts/build-data.ts # builds its hook data from the library's types and the docs pages
   src/detect/       # finds hand-written code that a hook could replace (parses with @babel/parser)
 packages/eslint-plugin-hookify/ # @altalyst/eslint-plugin-hookify, ESLint rules for hookify
-packages/hookify-detectors/ # private detectors for hand-written code, bundled into the ESLint plugin
+packages/hookify-detectors/ # private detectors for hand-written code, bundled into the ESLint plugin and the MCP server
   scripts/build-deprecations.ts # builds its deprecation map from the docs pages and the library's types
   src/rules/        # One file per rule; tests/ uses ESLint's RuleTester
 docs-site/          # Docusaurus documentation site (private workspace package)
@@ -127,6 +127,7 @@ pnpm test           # run the test suite (vitest, watch mode)
 pnpm coverage       # run tests with coverage
 pnpm coverage:mcp   # MCP server tests with coverage thresholds
 pnpm coverage:eslint-plugin # ESLint plugin tests with coverage thresholds
+pnpm coverage:detectors # coverage of the shared detectors, from the MCP and rule specs
 pnpm lint           # eslint
 pnpm typecheck      # tsc -b (src and tests)
 pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint plugin, docs site and e2e/consumers fixtures

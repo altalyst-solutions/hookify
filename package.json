@@ -14,6 +14,7 @@
     "typecheck:all": "pnpm build && pnpm -F @altalyst/hookify-mcp typecheck && pnpm -F @altalyst/hookify-detectors typecheck && pnpm -F @altalyst/eslint-plugin-hookify typecheck && pnpm -F docs-site typecheck && node e2e/consumers/run.mjs --script=typecheck",
     "test": "pnpm -F @altalyst/hookify test",
     "coverage": "pnpm -F @altalyst/hookify coverage",
+    "coverage:detectors": "pnpm -F @altalyst/hookify-detectors coverage",
     "coverage:mcp": "pnpm -F @altalyst/hookify-mcp coverage",
     "coverage:eslint-plugin": "pnpm -F @altalyst/eslint-plugin-hookify coverage",
     "test:mcp": "pnpm -F @altalyst/hookify-mcp test",

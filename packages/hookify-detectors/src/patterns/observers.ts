@@ -1,8 +1,14 @@
 import type * as ESTree from "estree";
 
-import { globalCallName, methodCalls, walk } from "../ast.ts";
-import { type Effect, noteOtherWork } from "../effects.ts";
-import type { Finding } from "./types.ts";
+import {
+  globalCallName,
+  makeFinding,
+  methodCalls,
+  type Node,
+  walk,
+} from "../ast.ts";
+import { type Effect, findEffects, noteOtherWork } from "../effects.ts";
+import type { Detector, Finding, PatternId } from "./types.ts";
 
 /** Array methods whose callbacks run once for each item. */
 const ITERATION_METHODS = new Set([
@@ -24,10 +30,21 @@ const LOOPS = new Set([
   "DoWhileStatement",
 ]);
 
+/** Names that suggest a resize callback reads the element's size. */
+const SIZE_NAMES = new Set([
+  "contentRect",
+  "borderBoxSize",
+  "contentBoxSize",
+  "inlineSize",
+  "blockSize",
+  "width",
+  "height",
+]);
+
 /**
  * Finds the `observe` calls on a variable that are made once, not for every
- * item of a collection. The hook watches one element, so an observer that
- * watches many elements isn't something it replaces.
+ * item of a collection. The hooks watch one element, so an observer that
+ * watches many elements isn't something they replace.
  *
  * @param effect - The effect.
  * @param name - The observer variable's name.
@@ -63,45 +80,112 @@ const singleObserveCalls = (
 };
 
 /**
- * Finds an effect that creates an `IntersectionObserver` for one element and
- * disconnects it in the cleanup.
+ * Checks whether an observer's callback reads the observed element's size.
  *
- * @param effects - Every effect in the file.
- * @returns The findings.
+ * @param callback - The first argument given to `new ResizeObserver`.
+ * @returns `true` when it mentions a size, such as `contentRect.width`.
  */
-export const intersectionObservers = (effects: Effect[]): Finding[] => {
-  const findings: Finding[] = [];
-  for (const effect of effects) {
-    walk(effect.callback, (node, ancestors) => {
-      if (
-        node.type !== "NewExpression" ||
-        globalCallName(node) !== "IntersectionObserver"
-      ) {
-        return;
-      }
-      const parent = ancestors.at(-1);
-      if (
-        parent?.type !== "VariableDeclarator" ||
-        parent.id.type !== "Identifier"
-      ) {
-        return;
-      }
-      if (singleObserveCalls(effect, parent.id.name).length === 0) return;
-      const cleanedUp =
-        methodCalls(effect.callback, "disconnect").length > 0 ||
-        methodCalls(effect.callback, "unobserve").length > 0;
-      if (!cleanedUp) return;
-
-      findings.push({
-        node: effect.call,
-        pattern: "intersection-observer-in-effect",
-        hook: "useIntersectionObserver",
-        reason: noteOtherWork(
-          "Creates an IntersectionObserver in an effect and disconnects it in the cleanup; useIntersectionObserver does the same and handles the element ref.",
-          effect
-        ),
-      });
-    });
-  }
-  return findings;
+const readsSize = (callback: Node | undefined): boolean => {
+  if (!callback) return false;
+  let reads = false;
+  walk(callback, (node) => {
+    if (
+      (node.type === "Identifier" && SIZE_NAMES.has(node.name)) ||
+      (node.type === "MemberExpression" &&
+        !node.computed &&
+        node.property.type === "Identifier" &&
+        SIZE_NAMES.has(node.property.name))
+    ) {
+      reads = true;
+    }
+  });
+  return reads;
 };
+
+/**
+ * Builds a detector for an observer constructed in an effect.
+ *
+ * @param pattern - The pattern id.
+ * @param constructorName - `IntersectionObserver` or `ResizeObserver`.
+ * @param hooks - Every hook the detector can suggest.
+ * @param suggest - Picks the hook for one `new` expression.
+ * @returns The detector.
+ */
+const observerDetector = (
+  pattern: PatternId,
+  constructorName: string,
+  hooks: readonly string[],
+  suggest: (construction: Node) => string
+): Detector => ({
+  pattern,
+  hooks,
+  detect: (ast) => {
+    const findings: Finding[] = [];
+
+    for (const effect of findEffects(ast)) {
+      walk(effect.callback, (node, ancestors) => {
+        if (
+          node.type !== "NewExpression" ||
+          globalCallName(node) !== constructorName
+        ) {
+          return;
+        }
+        const parent = ancestors.at(-1);
+        if (
+          parent?.type !== "VariableDeclarator" ||
+          parent.id.type !== "Identifier"
+        ) {
+          return;
+        }
+        const { name } = parent.id;
+        if (singleObserveCalls(effect, name).length === 0) return;
+
+        const cleanedUp =
+          methodCalls(effect.callback, "disconnect").length > 0 ||
+          methodCalls(effect.callback, "unobserve").length > 0;
+        const hook = suggest(node);
+
+        findings.push(
+          makeFinding(
+            pattern,
+            hook,
+            cleanedUp ? "high" : "medium",
+            cleanedUp,
+            noteOtherWork(
+              cleanedUp
+                ? `Creates a ${constructorName} in an effect and disconnects it in the cleanup; ${hook} does the same and handles the element ref.`
+                : `Creates a ${constructorName} in an effect and never disconnects it; ${hook} disconnects on unmount and handles the element ref.`,
+              effect
+            ),
+            effect.call
+          )
+        );
+      });
+    }
+    return findings;
+  },
+});
+
+/** The hand-written `IntersectionObserver` that `useIntersectionObserver` replaces. */
+export const intersectionObserverInEffect = observerDetector(
+  "intersection-observer-in-effect",
+  "IntersectionObserver",
+  ["useIntersectionObserver"],
+  () => "useIntersectionObserver"
+);
+
+/**
+ * The hand-written `ResizeObserver` that `useElementSize` or
+ * `useResizeObserver` replaces: `useElementSize` when the callback reads the
+ * element's size, `useResizeObserver` when it doesn't.
+ */
+export const resizeObserverInEffect = observerDetector(
+  "resize-observer-in-effect",
+  "ResizeObserver",
+  ["useElementSize", "useResizeObserver"],
+  (construction) =>
+    construction.type === "NewExpression" &&
+    readsSize(construction.arguments[0])
+      ? "useElementSize"
+      : "useResizeObserver"
+);

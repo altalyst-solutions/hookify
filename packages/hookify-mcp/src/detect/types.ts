@@ -1,12 +1,6 @@
-import type { File } from "@babel/types";
+import type { Confidence, PatternId } from "@altalyst/hookify-detectors";
 
-/**
- * How sure a detector is that a hook fits the code it found.
- *
- * - `high`: the whole hand-written pattern is there, including its cleanup.
- * - `medium`: part of it is there, or the hook is one of several that could fit.
- */
-export type Confidence = "high" | "medium";
+export type { Confidence, PatternId };
 
 /** A position in the source. Both numbers start at 1. */
 export interface SourcePosition {
@@ -24,21 +18,6 @@ export interface SourceRange {
   end: SourcePosition;
 }
 
-/** The hand-written patterns the detectors know, one id per detector. */
-export type PatternId =
-  | "event-listener-in-effect"
-  | "interval-in-effect"
-  | "intersection-observer-in-effect"
-  | "resize-observer-in-effect"
-  | "match-media-listener"
-  | "storage-mirrored-state"
-  | "debounced-value-in-effect"
-  | "debounced-callback"
-  | "timeout-flag-reset"
-  | "throttled-callback"
-  | "previous-value-ref"
-  | "mounted-ref";
-
 /** One place where a hookify hook could replace hand-written code. */
 export interface Finding {
   /** The hook that could replace the code, such as `useInterval`. */
@@ -51,21 +30,6 @@ export interface Finding {
   reason: string;
   /** The code that the hook would replace. */
   range: SourceRange;
-}
-
-/** Finds one kind of hand-written pattern in a parsed file. */
-export interface Detector {
-  /** The pattern it finds. */
-  pattern: PatternId;
-  /** Every hook it can suggest, which tests check against the hook data. */
-  hooks: readonly string[];
-  /**
-   * Finds the pattern.
-   *
-   * @param ast - The parsed file.
-   * @returns One finding for each place the pattern appears.
-   */
-  detect(ast: File): Finding[];
 }
 
 /** What {@link detectPatterns} returns. */

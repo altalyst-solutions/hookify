@@ -42,7 +42,7 @@ export const preferHookify: Rule.RuleModule = {
   create(context) {
     return {
       Program(program: ESTree.Program) {
-        for (const finding of detectPatterns(program)) {
+        for (const finding of detectPatterns(program, { onlyExact: true })) {
           context.report({
             node: finding.node,
             messageId: "preferHook",
