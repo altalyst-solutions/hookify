@@ -1,5 +1,15 @@
 # @altalyst/eslint-plugin-hookify
 
+## 0.1.2
+
+### Patch Changes
+
+- [#171](https://github.com/altalyst-solutions/hookify/pull/171) [`dcd1687`](https://github.com/altalyst-solutions/hookify/commit/dcd168780ea81ad4890d4a743ea27360f237d0bf) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - `hookify/prefer-hookify` is more accurate on real code. A `matchMedia` query kept in a ref (`media.current = window.matchMedia(...)`) is now suggested as `useMediaQuery` instead of as a plain event listener, and an effect that waits with a conditional delay, such as `status === "submitted" ? delay : 0`, is no longer suggested as `useDebouncedValue`, since that hook always waits.
+
+  A flag that resets itself after a delay (`clearTimeout` then `setTimeout(() => setCopied(false), 2000)`) is now suggested as `useTimeout` instead of `useDebouncedCallback`. When a hook would replace only part of an effect, for example because the effect also calls the handler once up front, the message now says the effect also does other work.
+
+- [#177](https://github.com/altalyst-solutions/hookify/pull/177) [`1c859ad`](https://github.com/altalyst-solutions/hookify/commit/1c859adc4181527adc77f90f53d60d693c42ad1e) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - `hookify/prefer-hookify` messages for an event listener now name the event, for example `Adds a "resize" event listener in an effect and removes it in the cleanup`. The rule now shares its detectors with the `@altalyst/hookify-mcp` server, so the two stay in step. What the rule reports is unchanged.
+
 ## 0.1.1
 
 ### Patch Changes
