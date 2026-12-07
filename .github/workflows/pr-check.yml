@@ -61,6 +61,11 @@ jobs:
         env:
           CI: true
 
+      - name: Measure detector coverage
+        run: pnpm coverage:detectors
+        env:
+          CI: true
+
       - name: Type-check ESLint plugin
         run: pnpm -F @altalyst/eslint-plugin-hookify typecheck
 
