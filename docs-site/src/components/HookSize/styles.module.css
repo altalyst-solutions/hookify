@@ -2,14 +2,22 @@
   display: inline-block;
   margin-bottom: 0.5rem;
   padding: 0.1rem 0.6rem;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--hookify-border);
   border-radius: 999px;
-  color: var(--ifm-color-emphasis-700);
-  font-size: 0.8rem;
+  background-color: var(--hookify-surface-muted);
+  color: var(--ifm-font-color-secondary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
 .text {
-  color: var(--ifm-color-emphasis-700);
-  font-size: 0.8rem;
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: 999px;
+  background-color: var(--hookify-surface-muted);
+  color: var(--ifm-font-color-secondary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.75rem;
 }
