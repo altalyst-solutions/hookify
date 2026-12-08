@@ -402,3 +402,22 @@ div[class*="codeBlockContent_"] button[class*="copyButton"] {
     transform: none;
   }
 }
+
+/* Heading anchors: shown on hover, in the left margin */
+.hash-link {
+  margin-left: -1.1em;
+  padding-right: 0.3em;
+  text-decoration: none;
+}
+
+.hash-link::before {
+  color: var(--ifm-font-color-secondary);
+  content: "#" !important;
+  font-weight: 400;
+}
+
+@media (max-width: 996px) {
+  .hash-link {
+    display: none;
+  }
+}

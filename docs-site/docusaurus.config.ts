@@ -5,6 +5,7 @@ import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
+import { readHookCatalog } from "./src/hook-catalog";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
 const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
@@ -113,6 +114,15 @@ const config: Config = {
             ? JSON.parse(fs.readFileSync(file, "utf8"))
             : { hooks: {} }
         );
+      },
+    }),
+    // Exposes each hook's name, description and category for the homepage.
+    () => ({
+      name: "hookify-hook-catalog",
+      async contentLoaded({ actions }) {
+        actions.setGlobalData({
+          hooks: readHookCatalog(path.resolve(__dirname, "docs/hooks")),
+        });
       },
     }),
     () => ({
