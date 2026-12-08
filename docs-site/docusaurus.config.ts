@@ -178,6 +178,10 @@ const config: Config = {
         searchBarShortcutHint: true,
         searchBarPosition: "right",
         explicitSearchResultPath: true,
+        // The next channel is hidden from search engines with a robots
+        // noindex tag, which the plugin would otherwise honour and skip
+        // every page, leaving the site search empty.
+        forceIgnoreNoIndex: true,
       },
     ],
   ],
