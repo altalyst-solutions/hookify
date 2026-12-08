@@ -286,3 +286,119 @@ div[class*="announcementBar_"] {
     transition: none;
   }
 }
+
+/* Content: prose, tables, admonitions and tabs */
+.markdown > h2 {
+  border-top: 1px solid var(--hookify-border);
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+}
+
+.markdown > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.markdown code {
+  border: 1px solid var(--hookify-border);
+  font-size: 0.85em;
+  padding: 0.1rem 0.35rem;
+}
+
+.markdown table {
+  border-collapse: separate;
+  border-radius: var(--ifm-global-radius);
+  border-spacing: 0;
+  display: table;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--hookify-border);
+}
+
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+.markdown table tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table thead tr {
+  background-color: var(--hookify-surface-muted);
+  border: 0;
+}
+
+.alert {
+  background-color: var(--ifm-background-surface-color);
+  border: 1px solid var(--hookify-border);
+  border-left-width: 3px;
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+}
+
+.tabs {
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+.tabs__item {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.tabs__item--active {
+  border-bottom-color: var(--ifm-color-primary);
+}
+
+/* Code blocks */
+div[class*="codeBlockContainer_"] {
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+}
+
+div[class*="codeBlockTitle_"] {
+  background-color: var(--hookify-surface-muted);
+  border-bottom: 1px solid var(--hookify-border);
+  color: var(--ifm-font-color-secondary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8125rem;
+}
+
+div[class*="codeBlockContent_"] button[class*="copyButton"] {
+  background: var(--ifm-background-color);
+  border: 1px solid var(--hookify-border);
+  border-radius: calc(var(--ifm-global-radius) - 2px);
+  color: var(--ifm-font-color-secondary);
+}
+
+/* Cards (hooks index and category pages) */
+.card {
+  background-color: var(--ifm-background-surface-color);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--ifm-global-shadow-md);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

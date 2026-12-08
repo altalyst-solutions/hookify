@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import type TypedocPlugin from "docusaurus-plugin-typedoc";
+
+import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
 const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
   entryPoints: ["../packages/hookify/src/index.ts"],
@@ -267,8 +268,8 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Altalyst Solutions. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: lightCodeTheme,
+      darkTheme: darkCodeTheme,
     },
   } satisfies Preset.ThemeConfig,
 };

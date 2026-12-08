@@ -1,6 +1,8 @@
 .wrapper {
   margin-bottom: 1.5rem;
-  border-radius: var(--ifm-code-border-radius);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: var(--ifm-global-shadow-lw);
   overflow: hidden;
 }
 
@@ -9,7 +11,7 @@
   align-items: center;
   justify-content: center;
   height: 400px;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: var(--ifm-code-border-radius);
-  color: var(--ifm-color-emphasis-600);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  color: var(--ifm-font-color-secondary);
 }
