@@ -162,6 +162,26 @@ const config: Config = {
     locales: ["en"],
   },
 
+  themes: [
+    [
+      "@easyops-cn/docusaurus-search-local",
+      {
+        // Hashed file names let browsers cache the index until it changes.
+        hashed: true,
+        // The docs are served from the site root (see `routeBasePath`).
+        docsRouteBasePath: "/",
+        indexDocs: true,
+        indexBlog: false,
+        indexPages: true,
+        language: "en",
+        highlightSearchTermsOnTargetPage: true,
+        searchBarShortcutHint: true,
+        searchBarPosition: "right",
+        explicitSearchResultPath: true,
+      },
+    ],
+  ],
+
   presets: [
     [
       "classic",
