@@ -75,7 +75,7 @@ const main = () => {
     schemaVersion: 1,
     label: "gzipped, all hooks",
     message: formatSize(bundle),
-    color: "3ECC5F",
+    color: "4F46E5",
   });
 
   console.log(

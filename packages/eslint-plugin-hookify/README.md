@@ -6,8 +6,8 @@
   <p><strong>Migrate off deprecated <a href="https://www.npmjs.com/package/@altalyst/hookify">hookify</a> hooks with <code>eslint --fix</code>, and get a nudge when a hook already does the job.</strong></p>
 
   <p>
-    <a href="https://www.npmjs.com/package/@altalyst/eslint-plugin-hookify"><img src="https://img.shields.io/npm/v/@altalyst/eslint-plugin-hookify.svg?color=3ECC5F" alt="npm version" /></a>
-    <a href="https://www.npmjs.com/package/@altalyst/eslint-plugin-hookify"><img src="https://img.shields.io/npm/dm/@altalyst/eslint-plugin-hookify.svg?color=3ECC5F" alt="npm downloads" /></a>
+    <a href="https://www.npmjs.com/package/@altalyst/eslint-plugin-hookify"><img src="https://img.shields.io/npm/v/@altalyst/eslint-plugin-hookify.svg?color=4F46E5" alt="npm version" /></a>
+    <a href="https://www.npmjs.com/package/@altalyst/eslint-plugin-hookify"><img src="https://img.shields.io/npm/dm/@altalyst/eslint-plugin-hookify.svg?color=4F46E5" alt="npm downloads" /></a>
     <img src="https://img.shields.io/node/v/@altalyst/eslint-plugin-hookify.svg?color=339933" alt="Node.js version" />
     <img src="https://img.shields.io/badge/ESLint-9-4B32C3.svg" alt="ESLint 9 flat config" />
     <a href="https://github.com/altalyst-solutions/hookify/actions/workflows/pr-check.yml"><img src="https://github.com/altalyst-solutions/hookify/actions/workflows/pr-check.yml/badge.svg" alt="PR Check status" /></a>
