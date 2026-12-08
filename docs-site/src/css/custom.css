@@ -432,3 +432,25 @@ div[class*="codeBlockContent_"] button[class*="copyButton"] {
   outline: 2px solid var(--ifm-color-primary);
   outline-offset: 2px;
 }
+
+/* Search (local search plugin): match the neutral theme */
+:root {
+  --search-local-highlight-color: var(--ifm-color-primary);
+  --search-local-input-active-border-color: var(--ifm-color-primary);
+  --search-local-modal-background: var(--ifm-background-color);
+  --search-local-input-background: var(--hookify-surface-muted);
+  --search-local-hit-background: var(--ifm-background-surface-color);
+  /* Text on the selected row, which the plugin fills with the accent colour */
+  --search-local-hit-active-color: #ffffff;
+  --search-local-muted-color: var(--ifm-font-color-secondary);
+  --search-local-icon-color: var(--ifm-font-color-secondary);
+  --search-local-modal-shadow: var(--ifm-global-shadow-tl);
+  --search-local-hit-shadow: none;
+  --search-local-hit-height: auto;
+}
+
+[data-theme="dark"] {
+  --search-local-hit-active-color: #000000;
+  --search-local-modal-background: #0a0a0a;
+  --search-local-hit-background: #111111;
+}
