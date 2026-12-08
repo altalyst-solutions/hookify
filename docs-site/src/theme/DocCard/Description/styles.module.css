@@ -1,0 +1,22 @@
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0;
+}
+
+.category {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid
+    color-mix(in srgb, var(--ifm-color-primary) 40%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 10%,
+    transparent
+  );
+  color: var(--ifm-color-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
