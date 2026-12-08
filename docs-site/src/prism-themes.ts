@@ -6,7 +6,7 @@ export const lightCodeTheme: PrismTheme = {
   styles: [
     {
       types: ["comment", "prolog", "doctype", "cdata"],
-      style: { color: "#6e7781", fontStyle: "italic" },
+      style: { color: "#636c76", fontStyle: "italic" },
     },
     { types: ["punctuation", "operator"], style: { color: "#24292f" } },
     {

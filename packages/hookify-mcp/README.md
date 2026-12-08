@@ -6,8 +6,8 @@
   <p><strong>Accurate, version-matched docs for every <a href="https://www.npmjs.com/package/@altalyst/hookify">hookify</a> hook, right inside your AI coding agent.</strong></p>
 
   <p>
-    <a href="https://www.npmjs.com/package/@altalyst/hookify-mcp"><img src="https://img.shields.io/npm/v/@altalyst/hookify-mcp.svg?color=3ECC5F" alt="npm version" /></a>
-    <a href="https://www.npmjs.com/package/@altalyst/hookify-mcp"><img src="https://img.shields.io/npm/dm/@altalyst/hookify-mcp.svg?color=3ECC5F" alt="npm downloads" /></a>
+    <a href="https://www.npmjs.com/package/@altalyst/hookify-mcp"><img src="https://img.shields.io/npm/v/@altalyst/hookify-mcp.svg?color=4F46E5" alt="npm version" /></a>
+    <a href="https://www.npmjs.com/package/@altalyst/hookify-mcp"><img src="https://img.shields.io/npm/dm/@altalyst/hookify-mcp.svg?color=4F46E5" alt="npm downloads" /></a>
     <img src="https://img.shields.io/node/v/@altalyst/hookify-mcp.svg?color=339933" alt="Node.js version" />
     <a href="https://registry.modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-registry-6E56CF.svg" alt="Listed on the MCP Registry" /></a>
     <a href="https://github.com/altalyst-solutions/hookify/actions/workflows/pr-check.yml"><img src="https://github.com/altalyst-solutions/hookify/actions/workflows/pr-check.yml/badge.svg" alt="PR Check status" /></a>
