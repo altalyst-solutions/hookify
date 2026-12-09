@@ -193,6 +193,7 @@ const config: Config = {
         docs: {
           sidebarPath: "./sidebars.ts",
           routeBasePath: "/",
+          breadcrumbs: false,
           editUrl:
             "https://github.com/altalyst-solutions/hookify/tree/main/docs-site/",
         },
