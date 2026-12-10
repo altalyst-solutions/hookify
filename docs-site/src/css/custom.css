@@ -508,3 +508,67 @@ div[class*="codeBlockContent_"] button[class*="copyButton"] {
     transition: none;
   }
 }
+
+/* Wider layout: more room for demos, a slimmer sidebar and table of contents */
+:root {
+  --ifm-container-width: 1400px;
+  --ifm-container-width-xl: 1480px;
+  --doc-sidebar-width: 272px;
+}
+
+@media (min-width: 997px) {
+  /* Let the article take the space the table of contents does not need */
+  [class*="docItemCol_"] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* The generated index pages (such as the hooks list) use the width too,
+     with three cards per row once there is room */
+  [class*="generatedIndexPage_"] .row > [class*="docCardListItem_"] {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+
+  [class*="docItemCol_"] + .col--3 {
+    flex: 0 0 15rem;
+    max-width: 15rem;
+  }
+
+  /* Keep text lines readable while demos, tables and code use the full width */
+  .markdown > p,
+  .markdown > ul,
+  .markdown > ol {
+    max-width: 50rem;
+  }
+}
+
+/* Cards on the generated index pages: two per row on tablets, one on phones */
+@media (max-width: 1280px) {
+  [class*="generatedIndexPage_"] .row > [class*="docCardListItem_"] {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (max-width: 600px) {
+  [class*="generatedIndexPage_"] .row > [class*="docCardListItem_"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/*
+ * The theme caps the article and the generated index pages at 75% with
+ * !important, and its styles sit in a cascade layer (the future.v4 flag). For
+ * !important, a layered rule beats an unlayered one, so these overrides must
+ * be in the same layer, with a more specific selector.
+ */
+@layer docusaurus.theme-classic {
+  @media (min-width: 997px) {
+    main [class*="docItemCol_"],
+    main [class*="generatedIndexPage_"] {
+      max-width: none !important;
+    }
+  }
+}
