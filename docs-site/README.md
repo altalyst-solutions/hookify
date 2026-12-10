@@ -33,6 +33,10 @@ With `HOOKIFY_LOCAL=1`, `docusaurus.config.ts` aliases `@hookify-local-source` t
 
 `docs-site/tsconfig.json` maps `@altalyst/hookify` to the local `../dist/index.d.ts`, so example components (and `npm run typecheck`) see the current API, including unreleased hooks, instead of the npm release's types. Run `npm run build` in the repository root first (or keep `npm run watch` running); without `dist/` the import can't be resolved. This only affects type-checking, not the Docusaurus bundle or the demos.
 
+### Hook page layout
+
+Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `src/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
+
 ## Build
 
 ```bash
