@@ -16,6 +16,23 @@ const ORDERS: { order: SortOrder; label: string }[] = [
   { order: "size", label: "Size" },
 ];
 
+/** One entry of a sidebar, as the card list receives it. */
+type CardItem = NonNullable<
+  ComponentProps<typeof DocCardListType>["items"]
+>[number];
+
+/**
+ * Lists the links inside nested sidebar categories, so the hooks index shows
+ * every hook even though the sidebar groups them by category.
+ *
+ * @param items - The sidebar items, possibly containing categories.
+ * @returns The items with every category replaced by what it contains.
+ */
+const flatten = (items: CardItem[]): CardItem[] =>
+  items.flatMap((entry) =>
+    entry.type === "category" && !entry.href ? flatten(entry.items) : [entry]
+  );
+
 /**
  * Wraps the card list to let people sort the hooks index by name or by
  * gzipped size. Lists of anything other than hooks are unchanged.
@@ -28,7 +45,7 @@ export default function DocCardListWrapper(
 ): ReactNode {
   const sizes = useHookSizes();
   const [order, setOrder] = useState<SortOrder>("default");
-  const { items } = props;
+  const items = props.items === undefined ? undefined : flatten(props.items);
 
   const isHookIndex =
     items !== undefined &&
