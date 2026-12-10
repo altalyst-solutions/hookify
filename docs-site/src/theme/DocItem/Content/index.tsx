@@ -3,13 +3,15 @@ import Content from "@theme-original/DocItem/Content";
 import type { ComponentProps, ReactNode } from "react";
 
 import { HookMeta } from "@site/src/components/HookMeta";
+import { RelatedHooks } from "@site/src/components/RelatedHooks";
 
 /**
  * Wraps the docs page content to show a hook's category, size and links above
- * its title. Pages outside `/hooks` are unchanged.
+ * its title and cards for the related hooks below it. Pages outside `/hooks` are unchanged.
  *
  * @param props - The props of the original component.
- * @returns The original content, preceded by the header row on hook pages.
+ * @returns The original content, with the header row above and the related
+ *   hooks below on hook pages.
  */
 export default function ContentWrapper(
   props: ComponentProps<typeof ContentType>
@@ -18,6 +20,7 @@ export default function ContentWrapper(
     <>
       <HookMeta />
       <Content {...props} />
+      <RelatedHooks />
     </>
   );
 }
