@@ -37,6 +37,10 @@ With `HOOKIFY_LOCAL=1`, `docusaurus.config.ts` aliases `@hookify-local-source` t
 
 Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `src/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
 
+### API reference
+
+The pages under `/api` are generated from the TypeScript source by `docusaurus-plugin-typedoc` into `docs/api` (gitignored, never edit it). The typedoc options in `docusaurus.config.ts` render parameters and properties as tables and signatures as code blocks, link each symbol to its line on GitHub at the commit the docs are built from, and title each page with just the symbol name. `sidebar-items-generator.ts` tidies the sidebar labels, and the `remarkTableAnchors` plugin turns the `<a id="...">` anchors in the tables into a component that registers the id with Docusaurus, so links to a property (such as `UseFrecencyOptions.halfLifeMs`) pass the broken anchor check.
+
 ## Build
 
 ```bash
