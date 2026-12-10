@@ -6,6 +6,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
 import { readHookCatalog } from "./src/hook-catalog";
+import { remarkDemoFirst } from "./src/remark-demo-first";
 import { sidebarItemsGenerator } from "./src/sidebar-items-generator";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
@@ -193,6 +194,8 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./sidebars.ts",
+          // Shows each hook's demo right after its introduction.
+          beforeDefaultRemarkPlugins: [remarkDemoFirst],
           sidebarItemsGenerator,
           routeBasePath: "/",
           breadcrumbs: false,
