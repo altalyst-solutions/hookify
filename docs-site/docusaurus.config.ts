@@ -6,6 +6,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
 import { readHookCatalog } from "./src/hook-catalog";
+import { sidebarItemsGenerator } from "./src/sidebar-items-generator";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
 const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
@@ -192,6 +193,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./sidebars.ts",
+          sidebarItemsGenerator,
           routeBasePath: "/",
           breadcrumbs: false,
           editUrl:
