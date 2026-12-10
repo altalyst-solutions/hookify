@@ -7,6 +7,7 @@ import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
 import { readHookCatalog } from "./src/hook-catalog";
 import { remarkDemoFirst } from "./src/remark-demo-first";
+import { remarkTableAnchors } from "./src/remark-table-anchors";
 import { sidebarItemsGenerator } from "./src/sidebar-items-generator";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
@@ -28,6 +29,16 @@ const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
   excludePrivate: true,
   excludeProtected: true,
   hidePageHeader: true,
+  useCodeBlocks: true,
+  parametersFormat: "table",
+  interfacePropertiesFormat: "table",
+  classPropertiesFormat: "table",
+  typeDeclarationFormat: "table",
+  propertyMembersFormat: "table",
+  tableColumnSettings: { hideSources: true, leftAlignHeaders: true },
+  textContentMappings: { "title.memberPage": "{name}" },
+  sourceLinkTemplate:
+    "https://github.com/altalyst-solutions/hookify/blob/{gitRevision}/{path}#L{line}",
 };
 
 /**
@@ -195,12 +206,16 @@ const config: Config = {
         docs: {
           sidebarPath: "./sidebars.ts",
           // Shows each hook's demo right after its introduction.
-          beforeDefaultRemarkPlugins: [remarkDemoFirst],
+          beforeDefaultRemarkPlugins: [remarkDemoFirst, remarkTableAnchors],
           sidebarItemsGenerator,
           routeBasePath: "/",
           breadcrumbs: false,
-          editUrl:
-            "https://github.com/altalyst-solutions/hookify/tree/main/docs-site/",
+          // The API pages are generated from the source, so there is nothing
+          // to edit on GitHub for them.
+          editUrl: ({ docPath }) =>
+            docPath.startsWith("api/")
+              ? undefined
+              : `https://github.com/altalyst-solutions/hookify/tree/main/docs-site/docs/${docPath}`,
         },
         blog: false,
         theme: {

@@ -19,6 +19,55 @@ const CATEGORY_LABELS: Record<string, string> = {
 /** The label of the group that holds deprecated hooks, shown last. */
 const DEPRECATED_LABEL = "Deprecated";
 
+/** The labels of the folders typedoc puts the API pages in. */
+const API_FOLDER_LABELS: Record<string, string> = {
+  classes: "Classes",
+  functions: "Functions",
+  interfaces: "Interfaces",
+  "type-aliases": "Type aliases",
+  variables: "Variables",
+};
+
+/** One entry of a generated sidebar. */
+type GeneratedItem = Awaited<ReturnType<SidebarItemsGenerator>>[number];
+
+/**
+ * Cleans the labels of the generated API sidebar: the page titles keep the
+ * markdown backslash escapes and the type parameters of the symbol, such as
+ * `Foo<T>`, which look noisy in a narrow sidebar, and the folders are named
+ * after the directories.
+ * Deprecated symbols, whose title is struck through, get the class the sidebar
+ * styles for deprecated items.
+ *
+ * @param items - The sidebar items the default generator built.
+ * @param titles - The page title of each doc, by doc id.
+ * @returns The same items with tidier labels.
+ */
+const tidyApiLabels = (
+  items: GeneratedItem[],
+  titles: Map<string, string>
+): GeneratedItem[] =>
+  items.map((entry) => {
+    if (entry.type === "category") {
+      return {
+        ...entry,
+        label: API_FOLDER_LABELS[entry.label] ?? entry.label,
+        items: tidyApiLabels(entry.items as GeneratedItem[], titles),
+      };
+    }
+    const title = entry.type === "doc" ? titles.get(entry.id) : undefined;
+    if (entry.type === "doc" && title) {
+      return {
+        ...entry,
+        label: title.replace(/~~/g, "").replace(/\\/g, "").replace(/<.*>$/, ""),
+        ...(title.startsWith("~~") && {
+          className: "typedoc-sidebar-item-deprecated",
+        }),
+      };
+    }
+    return entry;
+  });
+
 /**
  * Builds the sidebar from the pages' front matter instead of one flat list of
  * hooks: the pages in `docs/hooks` are grouped by `category`, and deprecated
@@ -35,6 +84,13 @@ export const sidebarItemsGenerator: SidebarItemsGenerator = async ({
   item,
   ...rest
 }) => {
+  if (item.dirName === "api") {
+    return tidyApiLabels(
+      await defaultSidebarItemsGenerator({ docs, item, ...rest }),
+      new Map(docs.map((doc) => [doc.id, doc.title]))
+    );
+  }
+
   if (item.dirName !== "hooks") {
     return defaultSidebarItemsGenerator({ docs, item, ...rest });
   }
