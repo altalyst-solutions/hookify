@@ -1,0 +1,24 @@
+.kind {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: 999px;
+  background-color: var(--hookify-surface-muted);
+  color: var(--ifm-font-color-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.banner {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ifm-color-warning-dark);
+  border-left-width: 3px;
+  border-radius: var(--ifm-global-radius);
+  background-color: color-mix(
+    in srgb,
+    var(--ifm-color-warning) 10%,
+    transparent
+  );
+  font-size: 0.9375rem;
+}
