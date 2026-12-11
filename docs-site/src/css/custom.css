@@ -115,7 +115,17 @@ h4 {
 }
 
 .markdown a:not(.button) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--ifm-link-color) 40%,
+    transparent
+  );
   text-underline-offset: 0.2em;
+}
+
+.markdown a:not(.button):hover {
+  text-decoration-color: currentColor;
 }
 
 /*
@@ -283,7 +293,6 @@ div[class*="announcementBar_"] {
 
 .footer__copyright {
   font-size: 0.8125rem;
-  opacity: 0.8;
 }
 
 /* Mobile drawer */
@@ -329,6 +338,24 @@ div[class*="announcementBar_"] {
   overflow: hidden;
   width: 100%;
   border: 1px solid var(--hookify-border);
+}
+
+/* A wide table (such as an API properties table) scrolls inside its own box
+   on narrow screens instead of widening the whole page. */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  /* Keep the last column (usually the description) wide enough to read, so the
+     table scrolls sideways instead of squeezing it into a thin strip. */
+  .markdown table th:last-child,
+  .markdown table td:last-child {
+    min-width: 16rem;
+  }
 }
 
 .markdown table th,
