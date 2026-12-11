@@ -31,7 +31,12 @@ const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
   hidePageHeader: true,
   // Adds the kind, source link and deprecation text of each symbol to the front
   // matter of its page, for the API page header.
-  plugin: ["./src/typedoc-plugin-api-meta.mjs"],
+  plugin: [
+    "./src/typedoc-plugin-api-meta.mjs",
+    "./src/typedoc-theme-signatures.mjs",
+  ],
+  // Draws signatures with links to the types they mention.
+  theme: "hookify",
   useCodeBlocks: true,
   parametersFormat: "table",
   interfacePropertiesFormat: "table",
