@@ -29,6 +29,9 @@ const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
   excludePrivate: true,
   excludeProtected: true,
   hidePageHeader: true,
+  // Adds the kind, source link and deprecation text of each symbol to the front
+  // matter of its page, for the API page header.
+  plugin: ["./src/typedoc-plugin-api-meta.mjs"],
   useCodeBlocks: true,
   parametersFormat: "table",
   interfacePropertiesFormat: "table",
