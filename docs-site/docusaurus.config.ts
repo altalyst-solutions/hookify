@@ -183,6 +183,9 @@ const config: Config = {
     locales: ["en"],
   },
 
+  // Fixes for the navbar search on touch devices (see the file for details).
+  clientModules: [require.resolve("./src/client-modules/mobile-search.ts")],
+
   themes: [
     [
       "@easyops-cn/docusaurus-search-local",

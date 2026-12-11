@@ -41,6 +41,18 @@ Write each hook page in the order the contributor guide describes (introduction,
 
 The pages under `/api` are generated from the TypeScript source by `docusaurus-plugin-typedoc` into `docs/api` (gitignored, never edit it). The typedoc options in `docusaurus.config.ts` render parameters and properties as tables and signatures as code blocks, link each symbol to its line on GitHub at the commit the docs are built from, and title each page with just the symbol name. `sidebar-items-generator.ts` tidies the sidebar labels, and the typedoc plugin `src/typedoc-plugin-api-meta.mjs` writes the kind, source link and `@deprecated` text of each symbol into the front matter of its page, which the `ApiMeta` header (kind, category and guide link, source link and a deprecation banner) reads the same way `HookMeta` reads a hook page. The guide link comes from the file the symbol is defined in. `src/typedoc-theme-signatures.mjs` registers a typedoc theme (the `theme: "hookify"` option) that draws the signature of a function, constant or type alias with the `ApiSignature` component, so the types in it link to their own API pages and long parameter lists go one per line; a signature it cannot describe keeps the default code block. The `remarkTableAnchors` plugin turns the `<a id="...">` anchors in the tables into a component that registers the id with Docusaurus, so links to a property (such as `UseFrecencyOptions.halfLifeMs`) pass the broken anchor check.
 
+### Search on phones
+
+Search is the `@easyops-cn/docusaurus-search-local` plugin. Below 577 px it shows only an icon until it is tapped, and a few things are changed for touch devices (all in `src/css/custom.css`, under "Search on touch devices", plus `src/client-modules/mobile-search.ts`):
+
+- The field uses 16 px text on tablets and phones, because iOS Safari zooms into any focused field under 16 px.
+- While it is focused on a phone, the field takes the whole navbar row (the logo and menu button are hidden), the results panel uses the same width, and the page behind is dimmed.
+- The results panel scrolls inside itself and its height follows the visible area, which the client module publishes as `--visual-viewport-height`, because the iOS keyboard covers the page without changing `100vh`.
+- Tapping the page outside the search closes it, since iOS Safari keeps a field focused when a non-interactive part of the page is tapped.
+- The hidden text-measuring `pre` that the autocomplete library adds is hidden, because it made the page scroll sideways after the field collapsed with text in it.
+
+The search index only exists in a production build, so search does not work under `pnpm docs:dev`.
+
 ## Build
 
 ```bash
