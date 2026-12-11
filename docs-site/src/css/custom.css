@@ -615,3 +615,80 @@ div[class*="codeBlockContent_"] button[class*="copyButton"] {
     }
   }
 }
+
+/* Search on touch devices */
+
+/* The autocomplete library keeps a hidden copy of the typed text (to measure
+   it for a hint the plugin does not use). It sits where the field is, so when
+   the field collapses to its icon at the right edge of the navbar with text
+   still in it, the copy sticks out and the page scrolls sideways. */
+[class*="searchBar_"] > pre {
+  display: none;
+}
+
+/* iOS Safari zooms into any focused text field under 16px, so the search field
+   keeps the browser's default size on tablets and phones. */
+@media (max-width: 996px) {
+  .navbar__search-input {
+    font-size: 1rem;
+  }
+}
+
+/* On phones the search takes the whole navbar row while it is focused, and its
+   results use the same width. Below 577px the plugin shows only a search icon
+   until it is tapped. */
+@media (max-width: 576px) {
+  :root {
+    --search-local-modal-width-sm: 100%;
+  }
+
+  .navbar:has(.navbar__search-input:focus) .theme-layout-navbar-left {
+    display: none;
+  }
+
+  .navbar:has(.navbar__search-input:focus) .theme-layout-navbar-right {
+    flex: 1 1 100%;
+  }
+
+  /* Docusaurus positions the search container absolutely on phones, so it is
+     put back in the row, and the wrapper the autocomplete puts around the field
+     (an inline-block that shrinks to the field) is made as wide as the row. */
+  .navbar:has(.navbar__search-input:focus) [class*="navbarSearchContainer_"] {
+    position: static;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .navbar:has(.navbar__search-input:focus) [class*="searchBarContainer_"] {
+    margin-left: 0;
+  }
+
+  .navbar:has(.navbar__search-input:focus) [class*="searchBar_"] {
+    display: block;
+    width: 100%;
+  }
+
+  .navbar__search-input:focus {
+    width: 100%;
+  }
+
+  /* The results scroll inside their own panel, which stops above the keyboard
+     (the height comes from src/client-modules/mobile-search.ts). */
+  .navbar [class*="searchBarContainer_"] [class*="dropdownMenu_"] {
+    max-height: calc(var(--visual-viewport-height, 100dvh) - 8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Dims the page behind the results. It sits under the navbar background, so
+     the navbar and the panel stay bright. */
+  .navbar:has(.navbar__search-input:focus)::after {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-color: rgba(0, 0, 0, 0.45);
+    content: "";
+    pointer-events: none;
+  }
+}
