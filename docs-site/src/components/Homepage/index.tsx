@@ -1,7 +1,7 @@
 import Link from "@docusaurus/Link";
-import { usePluginData } from "@docusaurus/useGlobalData";
-import { formatSize } from "@site/src/components/HookSize";
-import type { CatalogHook } from "@site/src/lib/hook-data";
+import { useHookCatalog, useHookData } from "@site/src/data/hook-data";
+import { CATEGORIES } from "@site/src/lib/categories.mjs";
+import { formatSize } from "@site/src/lib/format-size";
 import CodeBlock from "@theme/CodeBlock";
 import Heading from "@theme/Heading";
 import { type ReactNode, useState } from "react";
@@ -86,17 +86,6 @@ const FEATURES = [
   },
 ];
 
-/** The order and labels of the category tabs. */
-const CATEGORIES: { id: string; label: string }[] = [
-  { id: "state", label: "State" },
-  { id: "timing", label: "Timing" },
-  { id: "async", label: "Async" },
-  { id: "dom", label: "DOM" },
-  { id: "browser", label: "Browser" },
-  { id: "lifecycle", label: "Lifecycle" },
-  { id: "refs", label: "Refs" },
-];
-
 /**
  * The headline, the install command and a code sample.
  *
@@ -164,11 +153,8 @@ export const Hero = (): ReactNode => {
  * @returns The stats strip.
  */
 export const Stats = (): ReactNode => {
-  const catalog = usePluginData("hookify-hook-catalog") as
-    { hooks: CatalogHook[] } | undefined;
-  const sizes = usePluginData("hookify-hook-sizes") as
-    { bundle?: number } | undefined;
-  const count = catalog?.hooks.length ?? 0;
+  const { bundle } = useHookData();
+  const count = useHookCatalog().length;
 
   if (count === 0) {
     return null;
@@ -176,8 +162,8 @@ export const Stats = (): ReactNode => {
 
   const stats = [
     { value: String(count), label: "hooks" },
-    ...(sizes?.bundle
-      ? [{ value: formatSize(sizes.bundle), label: "gzipped, whole package" }]
+    ...(bundle
+      ? [{ value: formatSize(bundle), label: "gzipped, whole package" }]
       : []),
     { value: "0", label: "runtime dependencies" },
   ];
@@ -225,9 +211,7 @@ export const Features = (): ReactNode => (
  * @returns The category browser.
  */
 export const CategoryBrowser = (): ReactNode => {
-  const catalog = usePluginData("hookify-hook-catalog") as
-    { hooks: CatalogHook[] } | undefined;
-  const hooks = catalog?.hooks ?? [];
+  const hooks = useHookCatalog();
   const categories = CATEGORIES.filter(({ id }) =>
     hooks.some((hook) => hook.category === id)
   );

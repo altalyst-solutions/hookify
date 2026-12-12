@@ -1,42 +1,8 @@
-import { usePluginData } from "@docusaurus/useGlobalData";
-import type { HookSizeData } from "@site/src/lib/hook-data";
+import { useHookSizes } from "@site/src/data/hook-data";
+import { formatSize } from "@site/src/lib/format-size";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
-
-/**
- * Formats a size in bytes.
- *
- * @param size - The size in bytes.
- * @returns The size such as `126 B` or `1.04 kB`.
- */
-export const formatSize = (size: number): string =>
-  size < 1000 ? `${size} B` : `${parseFloat((size / 1000).toFixed(2))} kB`;
-
-/**
- * Converts a hook name to the id of its docs page.
- *
- * @param name - The hook name, such as `useDebouncedValue`.
- * @returns The doc id, such as `hooks/use-debounced-value`.
- */
-const toDocId = (name: string): string =>
-  `hooks/${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`;
-
-/**
- * Reads the generated hook sizes.
- *
- * @returns A map from doc id, such as `hooks/use-toggle-state`, to the hook's
- *   gzipped size in bytes. It is empty when the sizes weren't generated.
- */
-export const useHookSizes = (): Record<string, number> => {
-  const data = usePluginData("hookify-hook-sizes") as HookSizeData | undefined;
-  return Object.fromEntries(
-    Object.entries(data?.hooks ?? {}).map(([name, size]) => [
-      toDocId(name),
-      size,
-    ])
-  );
-};
 
 /** Props for {@link HookSize}. */
 interface HookSizeProps {

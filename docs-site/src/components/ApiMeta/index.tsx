@@ -1,8 +1,12 @@
 import Link from "@docusaurus/Link";
 import { useAllDocsData, useDoc } from "@docusaurus/plugin-content-docs/client";
-import { usePluginData } from "@docusaurus/useGlobalData";
 import hookStyles from "@site/src/components/HookMeta/styles.module.css";
-import type { CatalogHook } from "@site/src/lib/hook-data";
+import { useDocFrontMatter, useHookCatalog } from "@site/src/data/hook-data";
+import {
+  guideIdFromSource,
+  hookNameCandidates,
+  toHookDocId,
+} from "@site/src/lib/hook-names";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
@@ -14,44 +18,6 @@ const KIND_LABELS: Record<string, string> = {
   "type-alias": "Type alias",
   variable: "Variable",
   class: "Class",
-};
-
-/**
- * Converts a hook name to the id of its guide page.
- *
- * @param name - The hook name, such as `useDebouncedValue`.
- * @returns The doc id, such as `hooks/use-debounced-value`.
- */
-const toGuideId = (name: string): string =>
-  `hooks/${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`;
-
-/**
- * Finds the guide page a symbol belongs to from the file it is defined in: a
- * symbol defined in `hooks/use-api.ts` belongs to the `useApi` guide, whatever
- * its name is (`ApiError`, `UseApiOptions`, ...).
- *
- * @param sourceUrl - The link to the source line, from the front matter.
- * @returns The id of the guide page, such as `hooks/use-api`, or `undefined`.
- */
-const guideIdFromSource = (sourceUrl: string): string | undefined => {
-  const file = /\/hooks\/(use-[a-z0-9-]+)\.ts(?:#|$)/.exec(sourceUrl)?.[1];
-  return file ? `hooks/${file}` : undefined;
-};
-
-/**
- * Lists the hook names an API symbol could belong to: `UseCooldownOptions` and
- * `UseCooldownReturn` belong to `useCooldown`, and `UseEventListener` to
- * `useEventListener`.
- *
- * @param symbol - The name of the symbol, such as `UseCooldownOptions`.
- * @returns The candidate hook names, most specific first.
- */
-const hookNameCandidates = (symbol: string): string[] => {
-  const stripped = /^Use(.+?)(Options|Return|Result|Controls)$/.exec(symbol);
-  return [
-    ...(stripped ? [`use${stripped[1]}`] : []),
-    `${symbol.charAt(0).toLowerCase()}${symbol.slice(1)}`,
-  ].filter((name) => /^use[A-Z]/.test(name));
 };
 
 /**
@@ -96,34 +62,33 @@ const DeprecationText = ({
  * @returns The header, or nothing outside the generated API pages.
  */
 export const ApiMeta = (): ReactNode => {
-  const { metadata, frontMatter } = useDoc();
+  const { metadata } = useDoc();
+  const {
+    apiKind: kind,
+    apiSource: source = "",
+    apiDeprecated: deprecated = "",
+  } = useDocFrontMatter();
   const docs = useAllDocsData().default?.versions[0]?.docs ?? [];
-  const catalog = usePluginData("hookify-hook-catalog") as
-    { hooks: CatalogHook[] } | undefined;
+  const catalog = useHookCatalog();
 
-  const extra = frontMatter as Record<string, unknown>;
-  const kind = typeof extra.apiKind === "string" ? extra.apiKind : undefined;
   if (!metadata.id.startsWith("api/") || !kind) {
     return null;
   }
 
   const guidePath = (name: string): string | undefined =>
-    docs.find((doc) => doc.id === toGuideId(name))?.path;
+    docs.find((doc) => doc.id === toHookDocId(name))?.path;
 
-  const source = typeof extra.apiSource === "string" ? extra.apiSource : "";
   const symbol = metadata.id.split("/").pop() ?? "";
   const guideDoc = [
     guideIdFromSource(source),
-    ...hookNameCandidates(symbol).map(toGuideId),
+    ...hookNameCandidates(symbol).map(toHookDocId),
   ]
     .map((id) => docs.find((doc) => doc.id === id))
     .find((doc) => doc !== undefined);
   const guide = guideDoc?.path;
-  const category = catalog?.hooks.find(
+  const category = catalog.find(
     (hook) => hook.docId === guideDoc?.id
   )?.category;
-  const deprecated =
-    typeof extra.apiDeprecated === "string" ? extra.apiDeprecated : "";
 
   return (
     <>

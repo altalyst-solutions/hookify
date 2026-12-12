@@ -5,161 +5,176 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  hookCatalogPlugin,
-  hookSizesPlugin,
-  readHookCatalog,
+  buildHookData,
+  type DocLike,
+  hookDataPlugin,
 } from "../../plugins/hook-data";
 
-let dir: string;
-
-beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-catalog-"));
+/**
+ * Builds a fake doc.
+ *
+ * @param id - The doc id, such as `hooks/use-a`.
+ * @param title - The page title.
+ * @param frontMatter - The page's front matter.
+ * @returns The doc.
+ */
+const doc = (
+  id: string,
+  title: string,
+  frontMatter: Record<string, unknown> = {
+    description: `Does ${title}.`,
+    category: "state",
+  }
+): DocLike => ({
+  id,
+  title,
+  sourceDirName: id.split("/").slice(0, -1).join("/"),
+  frontMatter,
 });
 
-afterEach(() => {
-  fs.rmSync(dir, { recursive: true, force: true });
-});
+describe("buildHookData", () => {
+  it("lists the hooks with their front matter, sorted by name", () => {
+    const data = buildHookData([
+      doc("hooks/use-b", "useB", { description: "B.", category: "dom" }),
+      doc("hooks/use-a", "useA", { description: "A.", category: "state" }),
+    ]);
 
-/**
- * Runs a plugin's `contentLoaded` step with a fake site folder.
- *
- * @param plugin - The plugin factory.
- * @returns What the plugin passed to `setGlobalData`.
- */
-const globalDataOf = async (
-  plugin: typeof hookCatalogPlugin
-): Promise<unknown> => {
-  const setGlobalData = vi.fn();
-  await plugin({ siteDir: dir } as never).contentLoaded?.({
-    actions: { setGlobalData },
-  } as never);
-  return setGlobalData.mock.calls[0][0];
-};
-
-/**
- * Writes a hook page.
- *
- * @param file - The file name.
- * @param frontMatter - The lines between the `---` lines.
- */
-const page = (file: string, frontMatter: string): void => {
-  fs.writeFileSync(
-    path.join(dir, file),
-    `---\n${frontMatter}\n---\n\n# Body\n`
-  );
-};
-
-describe("readHookCatalog", () => {
-  it("reads the name, description and category of each page", () => {
-    page(
-      "use-toggle-state.mdx",
-      [
-        "title: useToggleState",
-        "description: Toggles a boolean.",
-        "category: state",
-      ].join("\n")
-    );
-
-    expect(readHookCatalog(dir)).toEqual([
+    expect(data.hooks).toEqual([
       {
-        name: "useToggleState",
-        docId: "hooks/use-toggle-state",
-        description: "Toggles a boolean.",
+        name: "useA",
+        docId: "hooks/use-a",
+        description: "A.",
         category: "state",
+        deprecated: false,
+      },
+      {
+        name: "useB",
+        docId: "hooks/use-b",
+        description: "B.",
+        category: "dom",
+        deprecated: false,
       },
     ]);
   });
 
-  it("removes the quotes around a quoted value", () => {
-    page(
-      "use-a.mdx",
-      [
-        "title: useA",
-        'description: "Does a thing: with a colon."',
-        "category: 'timing'",
-      ].join("\n")
+  it("adds the size of each hook and of the whole package", () => {
+    const data = buildHookData(
+      [doc("hooks/use-a", "useA"), doc("hooks/use-b", "useB")],
+      { bundle: 8700, hooks: { useA: 126 } }
     );
 
-    const [hook] = readHookCatalog(dir);
-
-    expect(hook.description).toBe("Does a thing: with a colon.");
-    expect(hook.category).toBe("timing");
+    expect(data.bundle).toBe(8700);
+    expect(data.hooks[0].size).toBe(126);
+    expect(data.hooks[1]).not.toHaveProperty("size");
   });
 
-  it("sorts the hooks by name", () => {
-    for (const name of ["useB", "useA", "useC"]) {
-      page(
-        `${name}.mdx`,
-        `title: ${name}\ndescription: Does ${name}.\ncategory: state`
-      );
-    }
+  it("leaves sizes out when they were not generated", () => {
+    const data = buildHookData([doc("hooks/use-a", "useA")]);
 
-    expect(readHookCatalog(dir).map((hook) => hook.name)).toEqual([
-      "useA",
-      "useB",
-      "useC",
+    expect(data).not.toHaveProperty("bundle");
+    expect(data.hooks[0]).not.toHaveProperty("size");
+  });
+
+  it("keeps deprecated hooks and marks them", () => {
+    const data = buildHookData([
+      doc("hooks/use-old", "useOld", {
+        description: "Old.",
+        category: "timing",
+        deprecated: true,
+      }),
+      doc("hooks/use-new", "useNew", {
+        description: "New.",
+        category: "timing",
+        deprecated: false,
+      }),
+    ]);
+
+    expect(data.hooks.map((hook) => [hook.name, hook.deprecated])).toEqual([
+      ["useNew", false],
+      ["useOld", true],
     ]);
   });
 
-  it("skips deprecated pages, pages missing a field and other files", () => {
-    page(
-      "use-old.mdx",
-      "title: useOld\ndescription: Old.\ncategory: state\ndeprecated: true"
-    );
-    page("use-no-category.mdx", "title: useNoCategory\ndescription: Text.");
-    page("use-no-title.mdx", "description: Text.\ncategory: state");
-    fs.writeFileSync(path.join(dir, "notes.md"), "---\ntitle: x\n---\n");
-    fs.writeFileSync(path.join(dir, "use-bare.mdx"), "# No front matter\n");
+  it("skips pages outside docs/hooks and pages without a description or category", () => {
+    const data = buildHookData([
+      doc("testing", "Testing"),
+      doc("api/functions/useA", "useA"),
+      doc("hooks/use-no-category", "useNoCategory", { description: "x." }),
+      doc("hooks/use-no-description", "useNoDescription", {
+        category: "state",
+      }),
+      doc("hooks/use-bad", "useBad", { description: 1, category: ["state"] }),
+    ]);
 
-    expect(readHookCatalog(dir)).toEqual([]);
-  });
-
-  it("keeps a page whose deprecated flag is false", () => {
-    page(
-      "use-new.mdx",
-      "title: useNew\ndescription: New.\ncategory: dom\ndeprecated: false"
-    );
-
-    expect(readHookCatalog(dir)).toHaveLength(1);
+    expect(data.hooks).toEqual([]);
   });
 });
 
-describe("hookCatalogPlugin", () => {
-  it("exposes the catalog of the site's docs/hooks folder", async () => {
-    fs.mkdirSync(path.join(dir, "docs/hooks"), { recursive: true });
+describe("hookDataPlugin", () => {
+  let siteDir: string;
+
+  beforeEach(() => {
+    siteDir = fs.mkdtempSync(path.join(os.tmpdir(), "hook-data-"));
+  });
+
+  afterEach(() => {
+    fs.rmSync(siteDir, { recursive: true, force: true });
+  });
+
+  /**
+   * Runs the plugin's `allContentLoaded` step.
+   *
+   * @param docs - The docs of the docs plugin, or `undefined` for a site where
+   *   that plugin loaded nothing.
+   * @returns What the plugin passed to `setGlobalData`.
+   */
+  const publish = async (docs?: DocLike[]): Promise<unknown> => {
+    const setGlobalData = vi.fn();
+    await hookDataPlugin({ siteDir } as never).allContentLoaded?.({
+      allContent: docs
+        ? {
+            "docusaurus-plugin-content-docs": {
+              default: { loadedVersions: [{ docs }] },
+            },
+          }
+        : {},
+      actions: { setGlobalData },
+    } as never);
+    return setGlobalData.mock.calls[0][0];
+  };
+
+  it("publishes the hooks of the docs plugin with the generated sizes", async () => {
+    fs.mkdirSync(path.join(siteDir, "src/data"), { recursive: true });
     fs.writeFileSync(
-      path.join(dir, "docs/hooks/use-a.mdx"),
-      "---\ntitle: useA\ndescription: Does a.\ncategory: state\n---\n"
+      path.join(siteDir, "src/data/hook-sizes.json"),
+      JSON.stringify({ bundle: 8700, hooks: { useA: 126 } })
     );
 
-    expect(await globalDataOf(hookCatalogPlugin)).toEqual({
+    expect(await publish([doc("hooks/use-a", "useA")])).toEqual({
+      bundle: 8700,
       hooks: [
         {
           name: "useA",
           docId: "hooks/use-a",
-          description: "Does a.",
+          description: "Does useA.",
           category: "state",
+          deprecated: false,
+          size: 126,
         },
       ],
     });
   });
-});
 
-describe("hookSizesPlugin", () => {
-  it("exposes the generated sizes", async () => {
-    fs.mkdirSync(path.join(dir, "src/data"), { recursive: true });
-    fs.writeFileSync(
-      path.join(dir, "src/data/hook-sizes.json"),
-      JSON.stringify({ bundle: 8700, hooks: { useA: 126 } })
-    );
+  it("publishes the hooks without sizes when none were generated", async () => {
+    const data = (await publish([doc("hooks/use-a", "useA")])) as {
+      hooks: unknown[];
+    };
 
-    expect(await globalDataOf(hookSizesPlugin)).toEqual({
-      bundle: 8700,
-      hooks: { useA: 126 },
-    });
+    expect(data.hooks).toHaveLength(1);
+    expect(data).not.toHaveProperty("bundle");
   });
 
-  it("exposes no sizes when they were not generated", async () => {
-    expect(await globalDataOf(hookSizesPlugin)).toEqual({ hooks: {} });
+  it("publishes no hooks when the docs plugin loaded nothing", async () => {
+    expect(await publish()).toEqual({ hooks: [] });
   });
 });

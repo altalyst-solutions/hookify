@@ -1,6 +1,7 @@
 import Link from "@docusaurus/Link";
 import { useAllDocsData, useDoc } from "@docusaurus/plugin-content-docs/client";
 import { HookSize } from "@site/src/components/HookSize";
+import { useDocFrontMatter } from "@site/src/data/hook-data";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
@@ -23,7 +24,8 @@ const API_KINDS = ["functions", "variables"];
  * @returns The header row, or nothing outside the hook pages.
  */
 export const HookMeta = (): ReactNode => {
-  const { metadata, frontMatter } = useDoc();
+  const { metadata } = useDoc();
+  const { category = "", deprecated } = useDocFrontMatter();
   const docs = useAllDocsData().default?.versions[0]?.docs ?? [];
 
   if (!metadata.id.startsWith("hooks/")) {
@@ -31,9 +33,6 @@ export const HookMeta = (): ReactNode => {
   }
 
   const file = metadata.id.replace("hooks/", "");
-  const extra = frontMatter as Record<string, unknown>;
-  const category = typeof extra.category === "string" ? extra.category : "";
-  const deprecated = extra.deprecated === true;
   // Hooks written as `const` arrow functions are documented as variables, so
   // look the page up instead of assuming the folder.
   const apiPath = API_KINDS.map((kind) => `api/${kind}/${metadata.title}`)

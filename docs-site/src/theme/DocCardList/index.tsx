@@ -1,12 +1,10 @@
-import { useHookSizes } from "@site/src/components/HookSize";
+import { useHookSizes } from "@site/src/data/hook-data";
+import { sortHooks, type SortOrder } from "@site/src/lib/sort-hooks";
 import type DocCardListType from "@theme/DocCardList";
 import DocCardList from "@theme-original/DocCardList";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
 import styles from "./styles.module.css";
-
-/** How the hooks on the index can be ordered. */
-type SortOrder = "default" | "name" | "size";
 
 /** The sort buttons, in order. */
 const ORDERS: { order: SortOrder; label: string }[] = [
@@ -61,14 +59,7 @@ export default function DocCardListWrapper(
     item.type === "link" && item.docId ? sizes[item.docId] : 0;
   const labelOf = (item: (typeof items)[number]): string =>
     "label" in item ? item.label : "";
-  const sorted =
-    order === "default"
-      ? items
-      : [...items].sort((a, b) =>
-          order === "size"
-            ? sizeOf(a) - sizeOf(b) || labelOf(a).localeCompare(labelOf(b))
-            : labelOf(a).localeCompare(labelOf(b))
-        );
+  const sorted = sortHooks(items, order, sizeOf, labelOf);
 
   return (
     <>

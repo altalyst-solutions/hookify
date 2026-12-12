@@ -1,7 +1,6 @@
 import Link from "@docusaurus/Link";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
-import { usePluginData } from "@docusaurus/useGlobalData";
-import type { CatalogHook } from "@site/src/lib/hook-data";
+import { useDocFrontMatter, useHookCatalog } from "@site/src/data/hook-data";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
@@ -14,17 +13,16 @@ import styles from "./styles.module.css";
  * @returns The related hooks section, or nothing when the page has none.
  */
 export const RelatedHooks = (): ReactNode => {
-  const { metadata, frontMatter } = useDoc();
-  const catalog = usePluginData("hookify-hook-catalog") as
-    { hooks: CatalogHook[] } | undefined;
+  const { metadata } = useDoc();
+  const { related: names } = useDocFrontMatter();
+  const catalog = useHookCatalog();
 
-  const names = (frontMatter as Record<string, unknown>).related;
-  if (!metadata.id.startsWith("hooks/") || !Array.isArray(names)) {
+  if (!metadata.id.startsWith("hooks/") || !names) {
     return null;
   }
 
   const related = names.flatMap((name) => {
-    const hook = catalog?.hooks.find((entry) => entry.name === name);
+    const hook = catalog.find((entry) => entry.name === name);
     return hook ? [hook] : [];
   });
 
