@@ -46,6 +46,7 @@ pnpm check:package  # after a build: publint and attw on the packed packages
 pnpm size           # after a build: gzipped size of the bundle, the testing entry and each hook against packages/hookify/size-budgets.json
 pnpm size:update    # after a build: add budgets for new hooks, drop deleted ones; name a hook to raise its budget
 pnpm test:eslint-plugin --run # builds, then runs the ESLint plugin's tests (rules use RuleTester)
+pnpm test:docs --run # the docs site's tests (its build-time plugins and plain logic; components are covered by the docs build)
 pnpm test:consumers # after a build: install the packed library into the e2e/consumers fixtures
 pnpm setup:consumers # once, after a build: install the fixtures' dependencies in place, linked to the library, so editors resolve their imports
 ```
