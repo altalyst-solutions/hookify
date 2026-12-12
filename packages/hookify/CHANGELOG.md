@@ -18,6 +18,12 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.15.1
+
+### Patch Changes
+
+- [#199](https://github.com/altalyst-solutions/hookify/pull/199) [`bd693bd`](https://github.com/altalyst-solutions/hookify/commit/bd693bd017e1d7173b626a015b16add4c96cbca3) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - The README shown on the npm pages now uses the indigo badge colour of the redesigned documentation site. There are no code changes.
+
 ## 0.15.0
 
 ### Minor Changes
