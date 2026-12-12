@@ -119,6 +119,9 @@ const config: Config = {
   projectName: "hookify",
 
   onBrokenLinks: "throw",
+  // Links to a property in the API tables rely on anchors that are registered
+  // by TableAnchor, so a missing one must fail the build.
+  onBrokenAnchors: "throw",
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
