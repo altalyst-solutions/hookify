@@ -1,5 +1,9 @@
 import Link from "@docusaurus/Link";
-import type { ReactNode } from "react";
+import { translate } from "@docusaurus/Translate";
+import Button from "@theme/CodeBlock/Buttons/Button";
+import IconCopy from "@theme/Icon/Copy";
+import IconSuccess from "@theme/Icon/Success";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import styles from "./styles.module.css";
 
@@ -25,6 +29,75 @@ interface SignatureData {
   /** The value a constant is set to, when it is a plain reference. */
   value?: string;
 }
+
+/** How long, in milliseconds, the button shows that the text was copied. */
+const COPIED_DURATION = 1000;
+
+/**
+ * A button that copies the text of a signature, written like the copy button of
+ * the other code blocks. It copies what is shown, read from the rendered
+ * element, so the clipboard cannot differ from the screen.
+ *
+ * @param props - The element that holds the signature text.
+ * @returns The button.
+ */
+const CopyButton = ({
+  target,
+}: {
+  /** A ref to the element whose text is copied. */
+  target: React.RefObject<HTMLElement | null>;
+}): ReactNode => {
+  const [copied, setCopied] = useState(false);
+  const timeout = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timeout.current), []);
+
+  const copy = async (): Promise<void> => {
+    // The clipboard API only exists in secure contexts. The docs are served over
+    // HTTPS (and from localhost in development), so there is no fallback; where
+    // it is missing nothing is copied and "Copied" is not shown.
+    if (!navigator.clipboard) {
+      return;
+    }
+    await navigator.clipboard.writeText(target.current?.textContent ?? "");
+    setCopied(true);
+    window.clearTimeout(timeout.current);
+    timeout.current = window.setTimeout(
+      () => setCopied(false),
+      COPIED_DURATION
+    );
+  };
+
+  return (
+    <Button
+      aria-label={
+        copied
+          ? translate({
+              id: "theme.CodeBlock.copied",
+              message: "Copied",
+              description: "The copied button label on code blocks",
+            })
+          : translate({
+              id: "theme.CodeBlock.copyButtonAriaLabel",
+              message: "Copy code to clipboard",
+              description: "The ARIA label for copy code blocks button",
+            })
+      }
+      title={translate({
+        id: "theme.CodeBlock.copy",
+        message: "Copy",
+        description: "The copy button label on code blocks",
+      })}
+      className={`${styles.copy} ${copied ? styles.copied : ""}`}
+      onClick={() => void copy()}
+    >
+      <span className={styles.icons} aria-hidden="true">
+        <IconCopy className={styles.icon} />
+        <IconSuccess className={styles.successIcon} />
+      </span>
+    </Button>
+  );
+};
 
 /** The longest line, in characters, before the parameters are broken up. */
 const MAX_LINE_LENGTH = 80;
@@ -90,6 +163,7 @@ const List = ({
  * @returns The signature.
  */
 export const ApiSignature = ({ data }: { data: SignatureData }): ReactNode => {
+  const code = useRef<HTMLElement>(null);
   const typeParameters = data.typeParameters.length > 0 && (
     <>
       {"<"}
@@ -169,8 +243,11 @@ export const ApiSignature = ({ data }: { data: SignatureData }): ReactNode => {
   }
 
   return (
-    <pre className={styles.signature}>
-      <code>{body}</code>
-    </pre>
+    <div className={styles.wrapper}>
+      <pre className={styles.signature}>
+        <code ref={code}>{body}</code>
+      </pre>
+      <CopyButton target={code} />
+    </div>
   );
 };
