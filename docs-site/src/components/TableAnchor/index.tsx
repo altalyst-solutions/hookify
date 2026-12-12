@@ -1,5 +1,5 @@
-import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import { useAnchorTargetClassName } from "@docusaurus/theme-common";
+import useBrokenLinks from "@docusaurus/useBrokenLinks";
 import type { ReactNode } from "react";
 
 /** Props for {@link TableAnchor}. */
@@ -20,5 +20,6 @@ interface TableAnchorProps {
 export const TableAnchor = ({ id }: TableAnchorProps): ReactNode => {
   useBrokenLinks().collectAnchor(id);
   const className = useAnchorTargetClassName(id);
+  // eslint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/anchor-is-valid -- an empty anchor is the link target itself, not a link
   return <a id={id} className={className} />;
 };

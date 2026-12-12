@@ -1,8 +1,8 @@
+import "./styles.css";
+
 import { useAutofillSubmit } from "@altalyst/hookify";
 import type { SubmitEvent } from "react";
 import { useRef, useState } from "react";
-
-import "./styles.css";
 
 export default function App() {
   const formRef = useRef<HTMLFormElement>(null);

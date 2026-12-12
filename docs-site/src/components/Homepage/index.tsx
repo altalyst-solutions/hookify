@@ -1,11 +1,10 @@
 import Link from "@docusaurus/Link";
 import { usePluginData } from "@docusaurus/useGlobalData";
+import { formatSize } from "@site/src/components/HookSize";
+import type { CatalogHook } from "@site/src/hook-catalog";
 import CodeBlock from "@theme/CodeBlock";
 import Heading from "@theme/Heading";
 import { type ReactNode, useState } from "react";
-
-import { formatSize } from "@site/src/components/HookSize";
-import type { CatalogHook } from "@site/src/hook-catalog";
 
 import styles from "./styles.module.css";
 

@@ -1,7 +1,4 @@
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import Layout from "@theme/Layout";
-import type { ReactNode } from "react";
-
 import {
   CategoryBrowser,
   Extras,
@@ -9,6 +6,8 @@ import {
   Hero,
   Stats,
 } from "@site/src/components/Homepage";
+import Layout from "@theme/Layout";
+import type { ReactNode } from "react";
 
 export default function Home(): ReactNode {
   const { siteConfig } = useDocusaurusContext();

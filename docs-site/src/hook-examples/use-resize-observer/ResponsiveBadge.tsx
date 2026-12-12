@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { useResizeObserver } from "@altalyst/hookify";
+import { useState } from "react";
 
 // A custom hook built on top: any consumer can wrap the primitive like this.
 const useWidth = <T extends Element>() => {

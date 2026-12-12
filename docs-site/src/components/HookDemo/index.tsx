@@ -7,8 +7,8 @@ import {
   SandpackProvider,
 } from "@codesandbox/sandpack-react";
 import BrowserOnly from "@docusaurus/BrowserOnly";
-import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useColorMode } from "@docusaurus/theme-common";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import React, { useEffect, useMemo, useRef } from "react";
 
 import localHookifySource from "!!raw-loader!@hookify-local-source";

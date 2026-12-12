@@ -1,8 +1,7 @@
+import { useHookSizes } from "@site/src/components/HookSize";
 import type DocCardListType from "@theme/DocCardList";
 import DocCardList from "@theme-original/DocCardList";
 import { type ComponentProps, type ReactNode, useState } from "react";
-
-import { useHookSizes } from "@site/src/components/HookSize";
 
 import styles from "./styles.module.css";
 

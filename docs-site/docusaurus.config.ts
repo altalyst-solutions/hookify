@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import type { Config } from "@docusaurus/types";
 import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
 import { readHookCatalog } from "./src/hook-catalog";
+import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 import { remarkDemoFirst } from "./src/remark-demo-first";
 import { remarkTableAnchors } from "./src/remark-table-anchors";
 import { sidebarItemsGenerator } from "./src/sidebar-items-generator";
-import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
 const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
   entryPoints: ["../packages/hookify/src/index.ts"],
@@ -119,6 +119,9 @@ const config: Config = {
   projectName: "hookify",
 
   onBrokenLinks: "throw",
+  // Links to a property in the API tables rely on anchors that are registered
+  // by TableAnchor, so a missing one must fail the build.
+  onBrokenAnchors: "throw",
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
