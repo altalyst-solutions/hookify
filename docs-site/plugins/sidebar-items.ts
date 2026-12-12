@@ -1,20 +1,11 @@
 import type { PluginOptions } from "@docusaurus/plugin-content-docs";
 
+import { CATEGORIES } from "../src/lib/categories.mjs";
+
 /** The sidebar generator type the docs plugin accepts. */
 type SidebarItemsGenerator = NonNullable<
   PluginOptions["sidebarItemsGenerator"]
 >;
-
-/** The hook categories, in the order the sidebar shows them. */
-const CATEGORY_LABELS: Record<string, string> = {
-  state: "State",
-  timing: "Timing",
-  async: "Async",
-  dom: "DOM",
-  browser: "Browser",
-  lifecycle: "Lifecycle",
-  refs: "Refs",
-};
 
 /** The label of the group that holds deprecated hooks, shown last. */
 const DEPRECATED_LABEL = "Deprecated";
@@ -110,16 +101,14 @@ export const sidebarItemsGenerator: SidebarItemsGenerator = async ({
   const isDeprecated = (doc: (typeof hooks)[number]): boolean =>
     doc.frontMatter.deprecated === true;
 
-  const groups = Object.entries(CATEGORY_LABELS)
-    .map(([id, label]) =>
-      group(
-        label,
-        hooks.filter(
-          (doc) => !isDeprecated(doc) && doc.frontMatter.category === id
-        )
+  const groups = CATEGORIES.map(({ id, label }) =>
+    group(
+      label,
+      hooks.filter(
+        (doc) => !isDeprecated(doc) && doc.frontMatter.category === id
       )
     )
-    .filter((entry) => entry.items.length > 0);
+  ).filter((entry) => entry.items.length > 0);
 
   const deprecated = hooks.filter(isDeprecated);
 
