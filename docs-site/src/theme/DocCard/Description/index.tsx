@@ -1,10 +1,9 @@
-import type DescriptionType from "@theme/DocCard/Description";
 import { usePluginData } from "@docusaurus/useGlobalData";
-import Description from "@theme-original/DocCard/Description";
-import type { ComponentProps, ReactNode } from "react";
-
 import { HookSize } from "@site/src/components/HookSize";
 import type { CatalogHook } from "@site/src/hook-catalog";
+import type DescriptionType from "@theme/DocCard/Description";
+import Description from "@theme-original/DocCard/Description";
+import type { ComponentProps, ReactNode } from "react";
 
 import styles from "./styles.module.css";
 

@@ -1,9 +1,8 @@
 import Link from "@docusaurus/Link";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
 import { usePluginData } from "@docusaurus/useGlobalData";
-import type { ReactNode } from "react";
-
 import type { CatalogHook } from "@site/src/hook-catalog";
+import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
 

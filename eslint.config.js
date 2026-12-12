@@ -15,7 +15,9 @@ export default tseslint.config(
     ignores: [
       "**/dist",
       "**/coverage",
-      "docs-site",
+      "docs-site/build",
+      "docs-site/.docusaurus",
+      "docs-site/docs/api",
       "e2e",
       // Sample projects with deliberate mistakes, linted by the plugin's tests.
       "packages/*/tests/fixtures",
@@ -50,6 +52,26 @@ export default tseslint.config(
       ],
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
+    },
+  },
+  {
+    // The docs site and its demos use the automatic JSX runtime, so React
+    // does not need to be in scope.
+    ...react.configs.flat["jsx-runtime"],
+    files: ["docs-site/**/*.{ts,tsx}"],
+  },
+  {
+    // The demos are teaching code that is shown to readers and run in a
+    // sandbox. Some read refs or the clock during render on purpose to show
+    // what a hook does, and they favour readable text over escaped entities,
+    // so these rules would force worse examples.
+    files: ["docs-site/src/hook-examples/**/*.tsx"],
+    rules: {
+      "react-hooks/purity": "off",
+      "react-hooks/refs": "off",
+      "react/no-unescaped-entities": "off",
+      "react/display-name": "off",
+      "jsx-a11y/media-has-caption": "off",
     },
   },
   {

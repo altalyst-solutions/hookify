@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
 import { useResizeObserver } from "@altalyst/hookify";
+import { useRef, useState } from "react";
 
 export const ResizeLog = () => {
   const [enabled, setEnabled] = useState(true);

@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { useIntersectionObserver } from "@altalyst/hookify";
+import { useState } from "react";
 
 export const ScrollTracker = () => {
   // The scroll container is the observer's root, so visibility is measured

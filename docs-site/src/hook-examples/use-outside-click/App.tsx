@@ -1,8 +1,8 @@
+import "./styles.css";
+
 import { useOutsideClick } from "@altalyst/hookify";
 import type { MouseEvent, RefObject } from "react";
 import { useRef, useState } from "react";
-
-import "./styles.css";
 
 export default function App() {
   const [isOpen, setIsOpen] = useState(false);
