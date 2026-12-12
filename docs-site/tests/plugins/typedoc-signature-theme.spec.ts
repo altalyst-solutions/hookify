@@ -1,7 +1,7 @@
 import { ReflectionKind } from "typedoc";
 import { describe, expect, it } from "vitest";
 
-import { typeTokens } from "../src/typedoc-theme-signatures.mjs";
+import { typeTokens } from "../../plugins/typedoc/signature-theme.mjs";
 
 /** A piece of a signature: text, or text that links to an API page. */
 type Token = string | { t: string; h: string };

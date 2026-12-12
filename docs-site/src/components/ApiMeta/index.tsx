@@ -2,7 +2,7 @@ import Link from "@docusaurus/Link";
 import { useAllDocsData, useDoc } from "@docusaurus/plugin-content-docs/client";
 import { usePluginData } from "@docusaurus/useGlobalData";
 import hookStyles from "@site/src/components/HookMeta/styles.module.css";
-import type { CatalogHook } from "@site/src/hook-catalog";
+import type { CatalogHook } from "@site/src/lib/hook-data";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";

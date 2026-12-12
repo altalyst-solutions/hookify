@@ -2,9 +2,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { readHookCatalog } from "../src/hook-catalog";
+import {
+  hookCatalogPlugin,
+  hookSizesPlugin,
+  readHookCatalog,
+} from "../../plugins/hook-data";
 
 let dir: string;
 
@@ -15,6 +19,22 @@ beforeEach(() => {
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+/**
+ * Runs a plugin's `contentLoaded` step with a fake site folder.
+ *
+ * @param plugin - The plugin factory.
+ * @returns What the plugin passed to `setGlobalData`.
+ */
+const globalDataOf = async (
+  plugin: typeof hookCatalogPlugin
+): Promise<unknown> => {
+  const setGlobalData = vi.fn();
+  await plugin({ siteDir: dir } as never).contentLoaded?.({
+    actions: { setGlobalData },
+  } as never);
+  return setGlobalData.mock.calls[0][0];
+};
 
 /**
  * Writes a hook page.
@@ -101,5 +121,45 @@ describe("readHookCatalog", () => {
     );
 
     expect(readHookCatalog(dir)).toHaveLength(1);
+  });
+});
+
+describe("hookCatalogPlugin", () => {
+  it("exposes the catalog of the site's docs/hooks folder", async () => {
+    fs.mkdirSync(path.join(dir, "docs/hooks"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "docs/hooks/use-a.mdx"),
+      "---\ntitle: useA\ndescription: Does a.\ncategory: state\n---\n"
+    );
+
+    expect(await globalDataOf(hookCatalogPlugin)).toEqual({
+      hooks: [
+        {
+          name: "useA",
+          docId: "hooks/use-a",
+          description: "Does a.",
+          category: "state",
+        },
+      ],
+    });
+  });
+});
+
+describe("hookSizesPlugin", () => {
+  it("exposes the generated sizes", async () => {
+    fs.mkdirSync(path.join(dir, "src/data"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "src/data/hook-sizes.json"),
+      JSON.stringify({ bundle: 8700, hooks: { useA: 126 } })
+    );
+
+    expect(await globalDataOf(hookSizesPlugin)).toEqual({
+      bundle: 8700,
+      hooks: { useA: 126 },
+    });
+  });
+
+  it("exposes no sizes when they were not generated", async () => {
+    expect(await globalDataOf(hookSizesPlugin)).toEqual({ hooks: {} });
   });
 });

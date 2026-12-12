@@ -1,17 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** One hook as shown in the homepage category browser. */
-export interface CatalogHook {
-  /** The hook name, such as `useToggleState`. */
-  name: string;
-  /** The id of its docs page, such as `hooks/use-toggle-state`. */
-  docId: string;
-  /** The one-sentence description from the page's front matter. */
-  description: string;
-  /** The category from the page's front matter, such as `state`. */
-  category: string;
-}
+import type { LoadContext, Plugin } from "@docusaurus/types";
+
+import type { CatalogHook, HookSizeData } from "../src/lib/hook-data";
 
 /**
  * Reads a single-line scalar from a page's front matter.
@@ -60,3 +52,40 @@ export const readHookCatalog = (hooksDir: string): CatalogHook[] =>
       ];
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * Exposes each hook's name, description and category, read from the hook
+ * pages' front matter, to the browser as global data. The homepage, the
+ * related hooks, the API page header and the hooks index read it.
+ *
+ * @param context - The site context, which gives the site folder.
+ * @returns The plugin.
+ */
+export const hookCatalogPlugin = (context: LoadContext): Plugin => ({
+  name: "hookify-hook-catalog",
+  async contentLoaded({ actions }) {
+    actions.setGlobalData({
+      hooks: readHookCatalog(path.join(context.siteDir, "docs/hooks")),
+    });
+  },
+});
+
+/**
+ * Exposes the gzipped sizes written by `.github/scripts/generate-hook-sizes.mjs`
+ * (run by `pnpm docs:build`) to the browser as global data. When the file is
+ * missing, for example in plain `docs:dev` or a build of an older release, the
+ * data is empty and the site simply shows no sizes.
+ *
+ * @param context - The site context, which gives the site folder.
+ * @returns The plugin.
+ */
+export const hookSizesPlugin = (context: LoadContext): Plugin => ({
+  name: "hookify-hook-sizes",
+  async contentLoaded({ actions }) {
+    const file = path.join(context.siteDir, "src/data/hook-sizes.json");
+    const data: HookSizeData = fs.existsSync(file)
+      ? JSON.parse(fs.readFileSync(file, "utf8"))
+      : { hooks: {} };
+    actions.setGlobalData(data);
+  },
+});

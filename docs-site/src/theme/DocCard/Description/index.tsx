@@ -1,6 +1,6 @@
 import { usePluginData } from "@docusaurus/useGlobalData";
 import { HookSize } from "@site/src/components/HookSize";
-import type { CatalogHook } from "@site/src/hook-catalog";
+import type { CatalogHook } from "@site/src/lib/hook-data";
 import type DescriptionType from "@theme/DocCard/Description";
 import Description from "@theme-original/DocCard/Description";
 import type { ComponentProps, ReactNode } from "react";

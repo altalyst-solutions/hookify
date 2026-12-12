@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { sidebarItemsGenerator } from "../src/sidebar-items-generator";
+import { sidebarItemsGenerator } from "../../plugins/sidebar-items";
 
 /** The arguments of the generator, reduced to what this site reads. */
 type Args = Parameters<typeof sidebarItemsGenerator>[0];
