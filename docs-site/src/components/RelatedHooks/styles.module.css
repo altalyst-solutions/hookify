@@ -21,8 +21,8 @@
   background-color: var(--ifm-background-surface-color);
   color: inherit;
   transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
+    border-color var(--hookify-duration) ease,
+    transform var(--hookify-duration) ease;
 }
 
 .card code {
@@ -34,22 +34,12 @@
 .card p {
   margin: 0;
   color: var(--ifm-font-color-secondary);
-  font-size: 0.875rem;
+  font-size: var(--hookify-text-md);
 }
 
 .card:hover {
   border-color: var(--ifm-color-primary);
   color: inherit;
   text-decoration: none;
-  transform: translateY(-2px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-  }
-
-  .card:hover {
-    transform: none;
-  }
+  transform: translateY(var(--hookify-lift));
 }

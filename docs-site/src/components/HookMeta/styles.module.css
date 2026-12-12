@@ -22,16 +22,11 @@
 
 .category {
   padding: 0.1rem 0.6rem;
-  border: 1px solid
-    color-mix(in srgb, var(--ifm-color-primary) 40%, transparent);
-  border-radius: 999px;
-  background-color: color-mix(
-    in srgb,
-    var(--ifm-color-primary) 10%,
-    transparent
-  );
+  border: 1px solid var(--hookify-accent-border);
+  border-radius: var(--hookify-radius-pill);
+  background-color: var(--hookify-accent-bg);
   color: var(--ifm-color-primary);
-  font-size: 0.75rem;
+  font-size: var(--hookify-text-xs);
   font-weight: 500;
   line-height: 1.5;
   text-transform: capitalize;
@@ -40,9 +35,9 @@
 .deprecated {
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--ifm-color-warning-dark);
-  border-radius: 999px;
+  border-radius: var(--hookify-radius-pill);
   color: var(--ifm-color-warning-darkest);
-  font-size: 0.75rem;
+  font-size: var(--hookify-text-xs);
   font-weight: 500;
   line-height: 1.5;
 }
@@ -54,24 +49,18 @@
 .links a {
   padding: 0.2rem 0.65rem;
   border: 1px solid var(--hookify-border);
-  border-radius: calc(var(--ifm-global-radius) - 2px);
+  border-radius: var(--hookify-radius-sm);
   color: var(--ifm-font-color-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--hookify-text-sm);
   font-weight: 500;
   text-decoration: none;
   transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+    border-color var(--hookify-duration) ease,
+    color var(--hookify-duration) ease;
 }
 
 .links a:hover {
   border-color: var(--ifm-color-primary);
   color: var(--ifm-heading-color);
   text-decoration: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .links a {
-    transition: none;
-  }
 }

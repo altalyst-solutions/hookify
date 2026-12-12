@@ -7,16 +7,11 @@
 
 .category {
   padding: 0.05rem 0.5rem;
-  border: 1px solid
-    color-mix(in srgb, var(--ifm-color-primary) 40%, transparent);
-  border-radius: 999px;
-  background-color: color-mix(
-    in srgb,
-    var(--ifm-color-primary) 10%,
-    transparent
-  );
+  border: 1px solid var(--hookify-accent-border);
+  border-radius: var(--hookify-radius-pill);
+  background-color: var(--hookify-accent-bg);
   color: var(--ifm-color-primary);
-  font-size: 0.75rem;
+  font-size: var(--hookify-text-xs);
   font-weight: 500;
   text-transform: capitalize;
 }
