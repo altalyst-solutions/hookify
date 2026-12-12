@@ -49,7 +49,7 @@ The code editor, tabs, buttons and console around a demo use Sandpack's own ligh
 
 ### Search on phones
 
-Search is the `@easyops-cn/docusaurus-search-local` plugin. Below 577 px it shows only an icon until it is tapped, and a few things are changed for touch devices (all in `src/css/custom.css`, under "Search on touch devices", plus `src/client-modules/mobile-search.ts`):
+Search is the `@easyops-cn/docusaurus-search-local` plugin. Below 577 px it shows only an icon until it is tapped, and a few things are changed for touch devices (all in `src/css/search.css`, plus `src/client-modules/mobile-search.ts`):
 
 - The field uses 16 px text on tablets and phones, because iOS Safari zooms into any focused field under 16 px.
 - While it is focused on a phone, the field takes the whole navbar row (the logo and menu button are hidden), the results panel uses the same width, and the page behind is dimmed.
@@ -66,6 +66,17 @@ Code that runs in Node while the site is built is kept apart from code that runs
 - `plugins/` holds the build-time code: the Docusaurus plugins (`hook-data.ts`, `demo-source/`), the remark plugins, the sidebar generator and the typedoc options and plugins (`typedoc/`). Nothing in `src/` imports from it, and none of it is bundled for the browser.
 - `src/` holds the browser code: components, theme wrappers, styles and the demos in `hook-examples/`. `src/lib/` holds types and plain logic that both sides can import (the hook categories in `categories.mjs`, name and size helpers, the index sorting). `src/data/hook-data.ts` is the only place components read what the `hook-data` plugin publishes (each hook's description, category and gzipped size) and the typed front matter of the current page, so components do not cast `usePluginData` or `frontMatter` themselves.
 - `tests/` holds the unit tests for the build-time code (`pnpm test:docs`). Components are not rendered in tests; `pnpm docs:build` is their integration test.
+
+### Styles
+
+Components are styled with CSS Modules (`styles.module.css` next to the component, imported only by it), on top of Infima, and the global styles are in `src/css/`, listed in this order in `docusaurus.config.ts` because later files win ties:
+
+- `tokens.css` holds every variable: Infima's own overrides, and the site's `--hookify-*` tokens (border and surface colours, the accent as a tinted fill and border, the small radius and the pill radius, three small text sizes, the signature colours, and the motion tokens). Use a token instead of repeating its value in a module.
+- `base.css` (document defaults, headings, links and focus), `chrome.css` (navbar, sidebar, table of contents, footer and the page links), `content.css` (prose, tables, tabs, code blocks and cards), `layout.css` (the wide layout) and `search.css` (the search plugin's theme and the fixes for touch devices).
+
+Motion is switched off in one place: under `prefers-reduced-motion`, `tokens.css` sets `--hookify-duration` to `0s` and `--hookify-lift` to `0px`, so a transition uses `var(--hookify-duration)` and a hover lift uses `var(--hookify-lift)`, and no component needs its own reduced-motion media query. Both light and dark colours go through the tokens, so a component should never hard-code a colour that only works in one mode.
+
+Docusaurus renders its own markup with generated class names such as `docItemCol_x7hL`, and a few rules in `layout.css`, `chrome.css`, `content.css` and `search.css` match them with `[class*="..."]` where the theme has no stable class. Check those after a Docusaurus upgrade.
 
 ## Build
 

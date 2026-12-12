@@ -4,8 +4,6 @@
 }
 
 .signature {
-  --signature-keyword: #cf222e;
-  --signature-name: #8250df;
   margin-bottom: 0;
   /* Room on the right so a long line does not run under the copy button */
   padding: 0.75rem 3rem 0.75rem 1rem;
@@ -13,13 +11,8 @@
   border: 1px solid var(--hookify-border);
   border-radius: var(--ifm-global-radius);
   background-color: var(--ifm-pre-background);
-  font-size: 0.8125rem;
+  font-size: var(--hookify-text-sm);
   line-height: 1.6;
-}
-
-[data-theme="dark"] .signature {
-  --signature-keyword: #ff6166;
-  --signature-name: #c472fb;
 }
 
 .signature code {
@@ -32,21 +25,17 @@
 }
 
 .keyword {
-  color: var(--signature-keyword);
+  color: var(--hookify-code-keyword);
 }
 
 .name {
-  color: var(--signature-name);
+  color: var(--hookify-code-name);
 }
 
 .link {
   color: var(--ifm-color-primary);
   text-decoration: underline;
-  text-decoration-color: color-mix(
-    in srgb,
-    var(--ifm-color-primary) 40%,
-    transparent
-  );
+  text-decoration-color: var(--hookify-accent-border);
   text-underline-offset: 0.2em;
 }
 

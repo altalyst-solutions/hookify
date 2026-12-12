@@ -1,0 +1,150 @@
+/**
+ * Design tokens. The classic preset bundles Infima; the variables below
+ * override its own to give the site a neutral, Vercel/shadcn-style look: grey
+ * surfaces, thin borders, one indigo accent and Geist type. The `--hookify-*`
+ * variables are the site's own tokens, shared by the global styles and every
+ * component's CSS module.
+ */
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Light mode tokens */
+:root {
+  /* Accent (indigo) */
+  --ifm-color-primary: #4f46e5;
+  --ifm-color-primary-dark: #4338ca;
+  --ifm-color-primary-darker: #3f36c0;
+  --ifm-color-primary-darkest: #342da0;
+  --ifm-color-primary-light: #6159ea;
+  --ifm-color-primary-lighter: #6c65ec;
+  --ifm-color-primary-lightest: #8b86f1;
+
+  /* Neutral surfaces and text */
+  --ifm-background-color: #ffffff;
+  --ifm-background-surface-color: #fafafa;
+  --ifm-font-color-base: #171717;
+  --ifm-font-color-secondary: #666666;
+  --ifm-color-content-secondary: #666666;
+  --ifm-heading-color: #0a0a0a;
+  --ifm-link-color: var(--ifm-color-primary);
+  --ifm-hr-border-color: var(--hookify-border);
+  --ifm-toc-border-color: var(--hookify-border);
+
+  /* Typography */
+  --ifm-font-family-base:
+    "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ifm-font-family-monospace:
+    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --ifm-font-size-base: 100%;
+  --ifm-line-height-base: 1.7;
+  --ifm-code-font-size: 90%;
+  --ifm-heading-font-weight: 600;
+  --ifm-h1-font-size: 2.5rem;
+  --ifm-h2-font-size: 1.75rem;
+  --ifm-h3-font-size: 1.35rem;
+  --ifm-heading-line-height: 1.2;
+
+  /* Shape and depth */
+  --ifm-global-radius: 0.5rem;
+  --ifm-button-border-radius: 0.5rem;
+  --ifm-code-border-radius: 0.375rem;
+  --ifm-global-shadow-lw: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --ifm-global-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+  --ifm-global-shadow-tl: 0 8px 24px rgba(0, 0, 0, 0.08);
+
+  /* Components */
+  --ifm-navbar-background-color: rgba(255, 255, 255, 0.8);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: 3.75rem;
+  --ifm-menu-color-background-active: #f4f4f5;
+  --ifm-menu-color-background-hover: #f4f4f5;
+  --ifm-code-background: #f4f4f5;
+  --ifm-table-stripe-background: #fafafa;
+  --ifm-table-border-color: var(--hookify-border);
+  --ifm-pre-background: #fafafa;
+  --docusaurus-highlighted-code-line-bg: rgba(79, 70, 229, 0.08);
+
+  /* Wider layout: more room for demos, a slimmer sidebar and table of contents */
+  --ifm-container-width: 1400px;
+  --ifm-container-width-xl: 1480px;
+  --doc-sidebar-width: 272px;
+
+  /* Site tokens: surfaces and lines */
+  --hookify-border: #e5e5e5;
+  --hookify-surface-muted: #f4f4f5;
+
+  /* Site tokens: the accent as a tinted fill and border, for pills and chips */
+  --hookify-accent-bg: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 10%,
+    transparent
+  );
+  --hookify-accent-border: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 40%,
+    transparent
+  );
+
+  /* Site tokens: shape */
+  --hookify-radius-sm: calc(var(--ifm-global-radius) - 2px);
+  --hookify-radius-pill: 999px;
+
+  /* Site tokens: small text sizes */
+  --hookify-text-xs: 0.75rem;
+  --hookify-text-sm: 0.8125rem;
+  --hookify-text-md: 0.875rem;
+
+  /* Site tokens: motion. Both are switched off under reduced motion below, so
+     a component only uses them and never needs its own media query. */
+  --hookify-duration: 0.15s;
+  --hookify-lift: -2px;
+
+  /* Site tokens: the colours of keywords and names in a signature. The code
+     themes in src/prism-themes.ts use the same two colours. */
+  --hookify-code-keyword: #cf222e;
+  --hookify-code-name: #8250df;
+}
+
+/* Dark mode tokens: near-black surfaces, lighter indigo for contrast */
+[data-theme="dark"] {
+  --ifm-color-primary: #818cf8;
+  --ifm-color-primary-dark: #6a77f6;
+  --ifm-color-primary-darker: #5d6bf5;
+  --ifm-color-primary-darkest: #2f40f0;
+  --ifm-color-primary-light: #98a1fa;
+  --ifm-color-primary-lighter: #a5adfb;
+  --ifm-color-primary-lightest: #cdd1fd;
+
+  --ifm-background-color: #000000;
+  --ifm-background-surface-color: #0a0a0a;
+  --ifm-font-color-base: #ededed;
+  --ifm-font-color-secondary: #a1a1a1;
+  --ifm-color-content-secondary: #a1a1a1;
+  --ifm-heading-color: #ffffff;
+
+  --ifm-navbar-background-color: rgba(0, 0, 0, 0.8);
+  --ifm-menu-color-background-active: #1a1a1a;
+  --ifm-menu-color-background-hover: #1a1a1a;
+  --ifm-code-background: #1a1a1a;
+  --ifm-table-stripe-background: #0a0a0a;
+  --ifm-pre-background: #0a0a0a;
+  --ifm-global-shadow-lw: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ifm-global-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --ifm-global-shadow-tl: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --docusaurus-highlighted-code-line-bg: rgba(129, 140, 248, 0.15);
+
+  --hookify-border: #262626;
+  --hookify-surface-muted: #1a1a1a;
+
+  --hookify-code-keyword: #ff6166;
+  --hookify-code-name: #c472fb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hookify-duration: 0s;
+    --hookify-lift: 0px;
+  }
+}

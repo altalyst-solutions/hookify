@@ -143,7 +143,15 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: "./src/css/custom.css",
+          // Order matters: later files win ties. See each file's header.
+          customCss: [
+            "./src/css/tokens.css",
+            "./src/css/base.css",
+            "./src/css/chrome.css",
+            "./src/css/content.css",
+            "./src/css/layout.css",
+            "./src/css/search.css",
+          ],
         },
       } satisfies Preset.Options,
     ],

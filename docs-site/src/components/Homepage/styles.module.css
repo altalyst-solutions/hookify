@@ -33,10 +33,10 @@
   margin-bottom: 1.25rem;
   padding: 0.2rem 0.75rem;
   border: 1px solid var(--hookify-border);
-  border-radius: 999px;
+  border-radius: var(--hookify-radius-pill);
   background-color: var(--ifm-background-color);
   color: var(--ifm-font-color-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--hookify-text-sm);
 }
 
 .title {
@@ -68,7 +68,7 @@
   border: 1px solid var(--hookify-border);
   border-radius: var(--ifm-global-radius);
   background-color: var(--ifm-background-color);
-  font-size: 0.875rem;
+  font-size: var(--hookify-text-md);
 }
 
 .install code {
@@ -80,11 +80,11 @@
 .copy {
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--hookify-border);
-  border-radius: calc(var(--ifm-global-radius) - 2px);
+  border-radius: var(--hookify-radius-sm);
   background-color: var(--hookify-surface-muted);
   color: var(--ifm-font-color-base);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: var(--hookify-text-sm);
 }
 
 .copy:hover {
@@ -93,7 +93,7 @@
 
 .heroCode {
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: var(--hookify-text-md);
 }
 
 .stats {
@@ -123,7 +123,7 @@
 
 .statLabel {
   color: var(--ifm-font-color-secondary);
-  font-size: 0.875rem;
+  font-size: var(--hookify-text-md);
 }
 
 .section {
@@ -166,9 +166,9 @@
 .hookCard {
   display: block;
   transition:
-    border-color 0.15s ease,
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--hookify-duration) ease,
+    transform var(--hookify-duration) ease,
+    box-shadow var(--hookify-duration) ease;
 }
 
 .hookCard code {
@@ -182,7 +182,7 @@
   box-shadow: var(--ifm-global-shadow-md);
   color: inherit;
   text-decoration: none;
-  transform: translateY(-2px);
+  transform: translateY(var(--hookify-lift));
 }
 
 .tabs {
@@ -196,11 +196,11 @@
 .tab {
   padding: 0.35rem 1rem;
   border: 1px solid var(--hookify-border);
-  border-radius: 999px;
+  border-radius: var(--hookify-radius-pill);
   background: none;
   color: var(--ifm-font-color-secondary);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--hookify-text-md);
   font-weight: 500;
 }
 
@@ -221,15 +221,5 @@
 
   .heroInner {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hookCard {
-    transition: none;
-  }
-
-  .hookCard:hover {
-    transform: none;
   }
 }
