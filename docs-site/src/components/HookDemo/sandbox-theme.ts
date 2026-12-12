@@ -1,5 +1,56 @@
+import type { SandpackProviderProps } from "@codesandbox/sandpack-react";
+
 /** The colour mode of the site, which the preview follows. */
 export type SandboxMode = "light" | "dark";
+
+/** A Sandpack theme, which may be partial: it is merged over the default. */
+type EditorTheme = Exclude<SandpackProviderProps["theme"], string | undefined>;
+
+/**
+ * The colours of the code editor, tabs and buttons around a demo. They start
+ * from Sandpack's own light and dark themes and change only what is below 4.5
+ * to 1 contrast on its surface: the line numbers (`disabled`), the inactive
+ * tabs and the icons (`clickable`), the active tab (`accent`), error messages
+ * (`error`) and some syntax colours (the `tag` colour is also used by the
+ * console). Sandpack picks
+ * light or dark from `surface1`, so it is set here too, to the value of its own
+ * theme. Defined once, because a new object on each render makes it restyle.
+ */
+const EDITOR_THEMES: Record<SandboxMode, EditorTheme> = {
+  light: {
+    colors: {
+      surface1: "#ffffff",
+      accent: "#3570dd",
+      clickable: "#666666",
+      disabled: "#6e6e6e",
+      error: "#c62828",
+    },
+    syntax: {
+      comment: { color: "#6b6b6b", fontStyle: "italic" },
+      definition: "#566b00",
+      tag: "#0b66d6",
+    },
+  },
+  dark: {
+    colors: {
+      surface1: "#151515",
+      disabled: "#8c8c8c",
+    },
+    syntax: {
+      comment: { color: "#8c8c8c", fontStyle: "italic" },
+      static: "#ec7a73",
+    },
+  },
+};
+
+/**
+ * Gets the theme of the editor around a demo.
+ *
+ * @param mode - The colour mode of the site.
+ * @returns The Sandpack theme to pass to the provider.
+ */
+export const getEditorTheme = (mode: SandboxMode): EditorTheme =>
+  EDITOR_THEMES[mode];
 
 /** The path of the hidden stylesheet that holds the sandbox theme. */
 const THEME_PATH = "/hookify-theme.css";
