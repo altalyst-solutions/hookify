@@ -1,10 +1,10 @@
 .kind {
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--hookify-border);
-  border-radius: 999px;
+  border-radius: var(--hookify-radius-pill);
   background-color: var(--hookify-surface-muted);
   color: var(--ifm-font-color-secondary);
-  font-size: 0.75rem;
+  font-size: var(--hookify-text-xs);
   font-weight: 500;
   line-height: 1.5;
 }

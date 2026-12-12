@@ -1,0 +1,143 @@
+/* Content: prose, tables, admonitions, tabs, code blocks and cards */
+
+.markdown > h2 {
+  border-top: 1px solid var(--hookify-border);
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+}
+
+.markdown > h2:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.markdown code {
+  border: 1px solid var(--hookify-border);
+  font-size: 0.85em;
+  padding: 0.1rem 0.35rem;
+}
+
+.markdown table {
+  border-collapse: separate;
+  border-radius: var(--ifm-global-radius);
+  border-spacing: 0;
+  display: table;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--hookify-border);
+}
+
+/* A wide table (such as an API properties table) scrolls inside its own box
+   on narrow screens instead of widening the whole page. */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  /* Keep the last column (usually the description) wide enough to read, so the
+     table scrolls sideways instead of squeezing it into a thin strip. */
+  .markdown table th:last-child,
+  .markdown table td:last-child {
+    min-width: 16rem;
+  }
+}
+
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+.markdown table tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table thead tr {
+  background-color: var(--hookify-surface-muted);
+  border: 0;
+}
+
+.alert {
+  background-color: var(--ifm-background-surface-color);
+  border: 1px solid var(--hookify-border);
+  border-left-width: 3px;
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+}
+
+.tabs {
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+.tabs__item {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font-size: var(--hookify-text-md);
+  font-weight: 500;
+}
+
+.tabs__item--active {
+  border-bottom-color: var(--ifm-color-primary);
+}
+
+/* Code blocks */
+div[class*="codeBlockContainer_"] {
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+}
+
+div[class*="codeBlockTitle_"] {
+  background-color: var(--hookify-surface-muted);
+  border-bottom: 1px solid var(--hookify-border);
+  color: var(--ifm-font-color-secondary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: var(--hookify-text-sm);
+}
+
+div[class*="codeBlockContent_"] button[class*="copyButton"] {
+  background: var(--ifm-background-color);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--hookify-radius-sm);
+  color: var(--ifm-font-color-secondary);
+}
+
+/* Cards (hooks index and category pages) */
+.card {
+  background-color: var(--ifm-background-surface-color);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: none;
+  transition:
+    border-color var(--hookify-duration) ease,
+    transform var(--hookify-duration) ease,
+    box-shadow var(--hookify-duration) ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--ifm-global-shadow-md);
+  transform: translateY(var(--hookify-lift));
+}
+
+/* Heading anchors: shown on hover, in the left margin */
+.hash-link {
+  margin-left: -1.1em;
+  padding-right: 0.3em;
+  text-decoration: none;
+}
+
+.hash-link::before {
+  color: var(--ifm-font-color-secondary);
+  content: "#" !important;
+  font-weight: 400;
+}
+
+@media (max-width: 996px) {
+  .hash-link {
+    display: none;
+  }
+}
