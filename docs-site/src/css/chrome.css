@@ -1,0 +1,228 @@
+/*
+ * Chrome: the navbar, announcement bar, sidebar, table of contents, footer,
+ * mobile drawer and the previous and next page links around the content.
+ */
+
+/*
+ * Navbar: translucent, blurred, with a hairline border.
+ *
+ * The blur sits on a pseudo-element behind the navbar content. A backdrop-filter
+ * on the navbar itself would make it the containing block of the mobile menu,
+ * which is position: fixed inside it, so the menu would shrink to the height of
+ * the navbar (Safari and iOS do this).
+ */
+.navbar {
+  background-color: transparent;
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+.navbar::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ifm-navbar-background-color);
+  backdrop-filter: saturate(180%) blur(12px);
+  content: "";
+  pointer-events: none;
+}
+
+.navbar__title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.navbar__link {
+  color: var(--ifm-font-color-secondary);
+  font-size: var(--hookify-text-md);
+  font-weight: 500;
+  transition: color var(--hookify-duration) ease;
+}
+
+.navbar__link:hover,
+.navbar__link--active {
+  color: var(--ifm-heading-color);
+}
+
+.navbar__search-input {
+  background-color: var(--hookify-surface-muted);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  font-size: var(--hookify-text-md);
+  transition:
+    border-color var(--hookify-duration) ease,
+    box-shadow var(--hookify-duration) ease;
+}
+
+.navbar__search-input:focus {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px var(--docusaurus-highlighted-code-line-bg);
+}
+
+.dropdown__menu {
+  background-color: var(--ifm-background-color);
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: var(--ifm-global-shadow-md);
+  padding: 0.25rem;
+}
+
+.dropdown__link {
+  border-radius: var(--hookify-radius-sm);
+}
+
+.dropdown__link--active,
+.dropdown__link:hover {
+  background-color: var(--hookify-surface-muted);
+  color: var(--ifm-heading-color);
+}
+
+/* Announcement bar (unreleased docs notice) */
+div[class*="announcementBar_"] {
+  background-color: var(--hookify-surface-muted);
+  border-bottom: 1px solid var(--hookify-border);
+  color: var(--ifm-font-color-base);
+  --site-announcement-bar-height: 2.5rem;
+}
+
+/* Sidebar: pill-shaped items, quiet borders */
+@media (min-width: 997px) {
+  .theme-doc-sidebar-container {
+    border-right: 1px solid var(--hookify-border) !important;
+  }
+}
+
+.menu {
+  padding: 0.75rem !important;
+}
+
+.menu__link {
+  border-radius: var(--hookify-radius-sm);
+  color: var(--ifm-font-color-secondary);
+  font-size: var(--hookify-text-md);
+  padding: 0.35rem 0.75rem;
+  transition:
+    background-color var(--hookify-duration) ease,
+    color var(--hookify-duration) ease;
+}
+
+.menu__link:hover {
+  color: var(--ifm-heading-color);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  background-color: var(--ifm-menu-color-background-active);
+  color: var(--ifm-heading-color);
+  font-weight: 500;
+}
+
+.menu__link--sublist-caret::after {
+  opacity: 0.5;
+}
+
+.typedoc-sidebar-item-deprecated .menu__link {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* Table of contents: thin rail with an accent marker on the active item */
+.table-of-contents {
+  border-left: 1px solid var(--hookify-border);
+  font-size: var(--hookify-text-sm);
+  padding-left: 0;
+}
+
+.table-of-contents__link {
+  color: var(--ifm-font-color-secondary);
+}
+
+.table-of-contents__link--active {
+  color: var(--ifm-heading-color);
+  font-weight: 500;
+}
+
+.table-of-contents li {
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+}
+
+/* Footer: follows the colour mode instead of a fixed dark block */
+.footer {
+  --ifm-footer-background-color: var(--ifm-background-surface-color);
+  --ifm-footer-color: var(--ifm-font-color-secondary);
+  --ifm-footer-link-color: var(--ifm-font-color-secondary);
+  --ifm-footer-title-color: var(--ifm-heading-color);
+  border-top: 1px solid var(--hookify-border);
+  font-size: var(--hookify-text-md);
+  padding: 2.5rem var(--ifm-spacing-horizontal);
+}
+
+.footer__title {
+  font-size: var(--hookify-text-md);
+  font-weight: 600;
+}
+
+.footer__link-item:hover {
+  color: var(--ifm-heading-color);
+  text-decoration: none;
+}
+
+.footer__copyright {
+  font-size: var(--hookify-text-sm);
+}
+
+/* Mobile drawer */
+.navbar-sidebar {
+  background-color: var(--ifm-background-color);
+}
+
+.navbar-sidebar__brand {
+  border-bottom: 1px solid var(--hookify-border);
+}
+
+/* Previous and next page: two bordered cards */
+.pagination-nav {
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.pagination-nav__link {
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  padding: 1rem 1.25rem;
+  transition:
+    border-color var(--hookify-duration) ease,
+    box-shadow var(--hookify-duration) ease;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--ifm-global-shadow-md);
+}
+
+.pagination-nav__sublabel {
+  color: var(--ifm-font-color-secondary);
+  font-size: var(--hookify-text-sm);
+  font-weight: 400;
+}
+
+.pagination-nav__label {
+  color: var(--ifm-heading-color);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Page footer: a quiet "Edit this page" row under a hairline */
+.theme-doc-footer {
+  border-top: 1px solid var(--hookify-border);
+  margin-top: 3rem;
+  padding-top: 1rem;
+}
+
+.theme-edit-this-page {
+  color: var(--ifm-font-color-secondary);
+  font-size: var(--hookify-text-md);
+}
+
+.theme-edit-this-page:hover {
+  color: var(--ifm-heading-color);
+}
