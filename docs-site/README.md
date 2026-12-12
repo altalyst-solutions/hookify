@@ -64,7 +64,7 @@ The search index only exists in a production build, so search does not work unde
 Code that runs in Node while the site is built is kept apart from code that runs in the browser:
 
 - `plugins/` holds the build-time code: the Docusaurus plugins (`hook-data.ts`, `demo-source/`), the remark plugins, the sidebar generator and the typedoc options and plugins (`typedoc/`). Nothing in `src/` imports from it, and none of it is bundled for the browser.
-- `src/` holds the browser code: components, theme wrappers, styles and the demos in `hook-examples/`. `src/lib/` holds types and plain logic that both sides can import.
+- `src/` holds the browser code: components, theme wrappers, styles and the demos in `hook-examples/`. `src/lib/` holds types and plain logic that both sides can import (the hook categories in `categories.mjs`, name and size helpers, the index sorting). `src/data/hook-data.ts` is the only place components read what the `hook-data` plugin publishes (each hook's description, category and gzipped size) and the typed front matter of the current page, so components do not cast `usePluginData` or `frontMatter` themselves.
 - `tests/` holds the unit tests for the build-time code (`pnpm test:docs`). Components are not rendered in tests; `pnpm docs:build` is their integration test.
 
 ## Build
