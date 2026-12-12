@@ -2,7 +2,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 
 import { demoSourcePlugin } from "./plugins/demo-source";
-import { hookCatalogPlugin, hookSizesPlugin } from "./plugins/hook-data";
+import { hookDataPlugin } from "./plugins/hook-data";
 import { remarkDemoFirst } from "./plugins/remark-demo-first";
 import { remarkTableAnchors } from "./plugins/remark-table-anchors";
 import { sidebarItemsGenerator } from "./plugins/sidebar-items";
@@ -85,10 +85,8 @@ const config: Config = {
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
-    // Exposes the gzipped hook sizes to the browser (see the plugin).
-    hookSizesPlugin,
-    // Exposes each hook's name, description and category for the homepage.
-    hookCatalogPlugin,
+    // Exposes each hook's metadata and gzipped size to the browser.
+    hookDataPlugin,
     // Picks the library build the live demos run.
     demoSourcePlugin({ useLocal: useLocalHookify }),
   ],

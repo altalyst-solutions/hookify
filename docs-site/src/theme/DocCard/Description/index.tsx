@@ -1,6 +1,5 @@
-import { usePluginData } from "@docusaurus/useGlobalData";
 import { HookSize } from "@site/src/components/HookSize";
-import type { CatalogHook } from "@site/src/lib/hook-data";
+import { useHookCatalog } from "@site/src/data/hook-data";
 import type DescriptionType from "@theme/DocCard/Description";
 import Description from "@theme-original/DocCard/Description";
 import type { ComponentProps, ReactNode } from "react";
@@ -20,11 +19,8 @@ export default function DescriptionWrapper(
 ): ReactNode {
   const { item } = props;
   const docId = item.type === "link" ? item.docId : undefined;
-  const catalog = usePluginData("hookify-hook-catalog") as
-    { hooks: CatalogHook[] } | undefined;
-  const category = catalog?.hooks.find(
-    (hook) => hook.docId === docId
-  )?.category;
+  const catalog = useHookCatalog();
+  const category = catalog.find((hook) => hook.docId === docId)?.category;
 
   return (
     <>

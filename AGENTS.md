@@ -225,7 +225,9 @@ Adding or changing a hook means all of the following, in the same PR:
      characters, ending with a period; quote it if it contains `: `),
      `keywords` (2 to 8 lowercase search terms not already in the name),
      `category` (`state`, `timing`, `async`, `dom`, `browser`, `lifecycle` or
-     `refs`), optional `related` (other hook names) and `browserApis` (web
+     `refs`; the list lives in `docs-site/src/lib/categories.mjs`, which the
+     sidebar, the homepage and `pnpm docs:check` all read), optional `related`
+     (other hook names) and `browserApis` (web
      features the hook relies on, such as `IntersectionObserver`; `[]` for
      none; not timers or `AbortController`) and `testing` (the helpers from
      `@altalyst/hookify/testing` that fake those APIs in a test, such as

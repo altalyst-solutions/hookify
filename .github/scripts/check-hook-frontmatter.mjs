@@ -38,6 +38,8 @@ import { basename, resolve } from "node:path";
 
 import { parse } from "yaml";
 
+import { CATEGORIES as SHARED_CATEGORIES } from "../../docs-site/src/lib/categories.mjs";
+
 /** Absolute path of the repository root (two levels above this script). */
 const ROOT = resolve(import.meta.dirname, "../..");
 
@@ -51,20 +53,14 @@ const HOOKS_INDEX = resolve(ROOT, "packages/hookify/src/hooks/index.ts");
 const TESTING_DIR = resolve(ROOT, "packages/hookify/src/testing");
 
 /**
- * Allowed values for `category`, with what belongs in each.
+ * Allowed values for `category`, with what belongs in each. The list is shared
+ * with the docs site (its sidebar and homepage), which reads the same module.
  *
  * @type {Record<string, string>}
  */
-const CATEGORIES = {
-  state: "Local, controlled, toggled, persisted or historical state",
-  timing: "Debouncing, throttling, timers, intervals, rate limits and clocks",
-  async: "Fetching data and running async work",
-  dom: "Elements, events, sizes, visibility and scrolling",
-  browser:
-    "Browser features: clipboard, media queries, tabs, locks, page visibility",
-  lifecycle: "Mount state and effect timing",
-  refs: "Stable callbacks and latest-value refs",
-};
+const CATEGORIES = Object.fromEntries(
+  SHARED_CATEGORIES.map(({ id, description }) => [id, description])
+);
 
 /** Front matter keys Docusaurus uses that this script allows but doesn't check. */
 const DOCUSAURUS_KEYS = new Set(["title", "sidebar_label", "sidebar_position"]);
