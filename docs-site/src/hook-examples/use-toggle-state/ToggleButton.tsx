@@ -8,7 +8,7 @@ export const ToggleButton = () => {
       <h2>Controlled Component: Toggle Button</h2>
       <button
         onClick={toggleActive}
-        style={{ background: isActive ? "green" : "red" }}
+        style={{ background: isActive ? "#2e7d32" : "#c62828", color: "white" }}
       >
         {isActive ? "Active" : "Inactive"}
       </button>

@@ -30,7 +30,13 @@ export const VideoPlayer = () => {
   }, [isVisible]);
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>Auto-Pause Video Player</h2>
       <p>
         This video automatically pauses when you switch tabs and resumes when
@@ -61,7 +67,9 @@ export const VideoPlayer = () => {
         <div
           style={{
             padding: "10px",
-            background: isVisible ? "#e8f5e9" : "#fff3e0",
+            background: isVisible
+              ? "rgba(76, 175, 80, 0.15)"
+              : "rgba(255, 152, 0, 0.15)",
             borderRadius: "4px",
             textAlign: "center",
           }}
@@ -69,7 +77,7 @@ export const VideoPlayer = () => {
           <strong>Tab Status:</strong> {isVisible ? "👁️ Visible" : "🙈 Hidden"}
         </div>
       </div>
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "10px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "10px" }}>
         💡 Try switching to another tab and coming back. Check the console for
         logs!
       </p>

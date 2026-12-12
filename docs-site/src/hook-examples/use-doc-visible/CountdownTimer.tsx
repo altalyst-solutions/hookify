@@ -53,7 +53,13 @@ export const CountdownTimer = () => {
   };
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>Smart Countdown Timer</h2>
       <p>
         This timer automatically pauses when you switch tabs, ensuring accurate
@@ -72,7 +78,10 @@ export const CountdownTimer = () => {
           style={{
             fontSize: "64px",
             fontWeight: "bold",
-            color: seconds === 0 ? "#f44336" : "#2196f3",
+            color:
+              seconds === 0
+                ? "light-dark(#b71c1c, #ef9a9a)"
+                : "light-dark(#1259b0, #64b5f6)",
             fontFamily: "monospace",
           }}
         >
@@ -81,19 +90,28 @@ export const CountdownTimer = () => {
         <div
           style={{
             padding: "10px 20px",
-            background: !isVisible && isRunning ? "#fff3e0" : "#f5f5f5",
+            background:
+              !isVisible && isRunning
+                ? "rgba(255, 152, 0, 0.15)"
+                : "rgba(128, 128, 128, 0.12)",
             borderRadius: "4px",
             fontSize: "14px",
           }}
         >
           {!isVisible && isRunning ? (
-            <span style={{ color: "#ff9800" }}>⏸️ Paused (tab hidden)</span>
+            <span style={{ color: "light-dark(#a34700, #ffb74d)" }}>
+              ⏸️ Paused (tab hidden)
+            </span>
           ) : isRunning ? (
-            <span style={{ color: "#4caf50" }}>▶️ Running</span>
+            <span style={{ color: "light-dark(#256b29, #81c784)" }}>
+              ▶️ Running
+            </span>
           ) : seconds === 0 ? (
-            <span style={{ color: "#f44336" }}>⏰ Time's up!</span>
+            <span style={{ color: "light-dark(#b71c1c, #ef9a9a)" }}>
+              ⏰ Time's up!
+            </span>
           ) : (
-            <span style={{ color: "#999" }}>⏹️ Stopped</span>
+            <span style={{ opacity: 0.7 }}>⏹️ Stopped</span>
           )}
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
@@ -126,7 +144,7 @@ export const CountdownTimer = () => {
           </button>
         </div>
       </div>
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "15px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "15px" }}>
         💡 Start the timer and switch tabs. The timer will automatically pause
         and resume!
       </p>

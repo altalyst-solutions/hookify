@@ -38,7 +38,7 @@ export const RepeatedViews = () => {
             margin: "0 8px",
             padding: 8,
             borderRadius: 4,
-            background: "steelblue",
+            background: "#3b6e99",
             color: "white",
           }}
         >

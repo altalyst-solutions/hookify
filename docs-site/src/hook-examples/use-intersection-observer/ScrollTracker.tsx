@@ -50,7 +50,7 @@ export const ScrollTracker = () => {
             margin: "0 8px",
             padding: 8,
             borderRadius: 4,
-            background: isIntersecting ? "seagreen" : "gray",
+            background: isIntersecting ? "#2e7d32" : "#5a5a5a",
             color: "white",
           }}
         >
