@@ -1,3 +1,4 @@
+// @ts-check
 import { Comment, ReflectionKind } from "typedoc";
 import { MarkdownPageEvent } from "typedoc-plugin-markdown";
 
@@ -72,16 +73,21 @@ const toFrontMatter = (values) => {
  */
 export const load = (app) => {
   app.renderer.on(MarkdownPageEvent.END, (page) => {
-    const kind = KIND_NAMES[page.model?.kind];
-    if (!kind || page.contents.startsWith("---")) {
+    const model =
+      /** @type {import("typedoc").DeclarationReflection | undefined} */ (
+        page.model
+      );
+    const contents = page.contents ?? "";
+    const kind = model && KIND_NAMES[model.kind];
+    if (!model || !kind || contents.startsWith("---")) {
       return;
     }
 
     page.contents =
       toFrontMatter({
         apiKind: kind,
-        apiSource: findSourceUrl(page.model),
-        apiDeprecated: findDeprecation(page.model),
-      }) + page.contents;
+        apiSource: findSourceUrl(model),
+        apiDeprecated: findDeprecation(model),
+      }) + contents;
   });
 };

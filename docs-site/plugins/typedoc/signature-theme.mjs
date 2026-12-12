@@ -1,3 +1,4 @@
+// @ts-check
 import { ReflectionKind } from "typedoc";
 import { MarkdownTheme, MarkdownThemeContext } from "typedoc-plugin-markdown";
 
@@ -98,7 +99,7 @@ export const typeTokens = (type) => {
       return join(type.types.map(typeTokens), " & ");
     case "tuple":
       return ["[", ...join(type.elements.map(typeTokens), ", "), "]"];
-    case "named-tuple-member":
+    case "namedTupleMember":
       return [
         `${type.name}${type.isOptional ? "?" : ""}: `,
         ...typeTokens(type.element),
@@ -180,7 +181,8 @@ class HookifyThemeContext extends MarkdownThemeContext {
   /**
    * Creates the context and replaces the two signature partials.
    *
-   * @param {...any} args - The arguments of the default context.
+   * @param {ConstructorParameters<typeof MarkdownThemeContext>} args - The
+   *   arguments of the default context.
    */
   constructor(...args) {
     super(...args);
@@ -264,7 +266,8 @@ class HookifyTheme extends MarkdownTheme {
   /**
    * Creates the context for a page.
    *
-   * @param {import("typedoc").PageEvent} page - The page being rendered.
+   * @param {import("typedoc-plugin-markdown").MarkdownPageEvent<import("typedoc").Reflection>} page
+   *   - The page being rendered.
    * @returns {HookifyThemeContext} The context.
    */
   getRenderContext(page) {

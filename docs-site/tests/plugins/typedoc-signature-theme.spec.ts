@@ -107,7 +107,7 @@ describe("typeTokens", () => {
     expect(
       text(
         tokens({
-          type: "named-tuple-member",
+          type: "namedTupleMember",
           name: "label",
           isOptional: true,
           element: string,
