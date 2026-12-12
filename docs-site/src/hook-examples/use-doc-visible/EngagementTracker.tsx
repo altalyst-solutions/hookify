@@ -59,7 +59,13 @@ export const EngagementTracker = () => {
       : "0.0";
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>User Engagement Tracker</h2>
       <p>
         Track how much time users actually spend viewing your page versus having
@@ -75,68 +81,84 @@ export const EngagementTracker = () => {
       >
         <div
           style={{
-            background: "#e3f2fd",
+            background: "rgba(33, 150, 243, 0.15)",
             padding: "15px",
             borderRadius: "8px",
             textAlign: "center",
           }}
         >
-          <div style={{ fontSize: "12px", color: "#666", marginBottom: "5px" }}>
+          <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "5px" }}>
             Total Time
           </div>
           <div
-            style={{ fontSize: "24px", fontWeight: "bold", color: "#1976d2" }}
+            style={{
+              fontSize: "24px",
+              fontWeight: "bold",
+              color: "light-dark(#1259b0, #64b5f6)",
+            }}
           >
             {formatTime(stats.totalTime)}
           </div>
         </div>
         <div
           style={{
-            background: "#e8f5e9",
+            background: "rgba(76, 175, 80, 0.15)",
             padding: "15px",
             borderRadius: "8px",
             textAlign: "center",
           }}
         >
-          <div style={{ fontSize: "12px", color: "#666", marginBottom: "5px" }}>
+          <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "5px" }}>
             Visible Time
           </div>
           <div
-            style={{ fontSize: "24px", fontWeight: "bold", color: "#388e3c" }}
+            style={{
+              fontSize: "24px",
+              fontWeight: "bold",
+              color: "light-dark(#256b29, #81c784)",
+            }}
           >
             {formatTime(stats.visibleTime)}
           </div>
         </div>
         <div
           style={{
-            background: "#fff3e0",
+            background: "rgba(255, 152, 0, 0.15)",
             padding: "15px",
             borderRadius: "8px",
             textAlign: "center",
           }}
         >
-          <div style={{ fontSize: "12px", color: "#666", marginBottom: "5px" }}>
+          <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "5px" }}>
             Hidden Time
           </div>
           <div
-            style={{ fontSize: "24px", fontWeight: "bold", color: "#f57c00" }}
+            style={{
+              fontSize: "24px",
+              fontWeight: "bold",
+              color: "light-dark(#a34700, #ffb74d)",
+            }}
           >
             {formatTime(stats.hiddenTime)}
           </div>
         </div>
         <div
           style={{
-            background: "#f3e5f5",
+            background: "rgba(156, 39, 176, 0.15)",
             padding: "15px",
             borderRadius: "8px",
             textAlign: "center",
           }}
         >
-          <div style={{ fontSize: "12px", color: "#666", marginBottom: "5px" }}>
+          <div style={{ fontSize: "12px", opacity: 0.7, marginBottom: "5px" }}>
             Tab Switches
           </div>
           <div
-            style={{ fontSize: "24px", fontWeight: "bold", color: "#7b1fa2" }}
+            style={{
+              fontSize: "24px",
+              fontWeight: "bold",
+              color: "light-dark(#7b1fa2, #ce93d8)",
+            }}
           >
             {stats.tabSwitches}
           </div>
@@ -146,7 +168,9 @@ export const EngagementTracker = () => {
         style={{
           marginTop: "15px",
           padding: "15px",
-          background: isVisible ? "#e8f5e9" : "#ffebee",
+          background: isVisible
+            ? "rgba(76, 175, 80, 0.15)"
+            : "rgba(244, 67, 54, 0.15)",
           borderRadius: "8px",
         }}
       >
@@ -165,14 +189,16 @@ export const EngagementTracker = () => {
             style={{
               fontSize: "20px",
               fontWeight: "bold",
-              color: isVisible ? "#4caf50" : "#f44336",
+              color: isVisible
+                ? "light-dark(#256b29, #81c784)"
+                : "light-dark(#b71c1c, #ef9a9a)",
             }}
           >
             {engagementRate}% engaged
           </span>
         </div>
       </div>
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "10px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "10px" }}>
         💡 This is useful for analytics to understand real user engagement vs.
         just page loads.
       </p>

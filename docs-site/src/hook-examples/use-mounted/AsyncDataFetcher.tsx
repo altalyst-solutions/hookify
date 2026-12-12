@@ -35,7 +35,13 @@ export const AsyncDataFetcher = () => {
   };
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>Async Data Fetcher</h2>
       <p>
         This example prevents state updates after unmounting by checking{" "}
@@ -49,7 +55,7 @@ export const AsyncDataFetcher = () => {
           <strong>User:</strong> {user.name}
         </div>
       )}
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "10px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "10px" }}>
         Try clicking "Fetch User" and quickly navigating away. No memory leaks!
       </p>
     </div>

@@ -241,7 +241,11 @@ Adding or changing a hook means all of the following, in the same PR:
    each in its own file as a named arrow-function `export const`. Demos
    import from `@altalyst/hookify`, are self-contained, and show the
    options that matter. They run the **published** package, so they only show a
-   new hook after release or with `pnpm docs:dev:local`.
+   new hook after release or with `pnpm docs:dev:local`. The preview follows the
+   site's light or dark mode through hidden theme files, so style plain
+   elements and never hard-code light-only colours: use system colours
+   (`Canvas`, `CanvasText`), `opacity` for muted text, translucent tints, or
+   `light-dark()` for accents, and keep text at 4.5:1 contrast in both modes.
 3. A changeset (below).
 4. A size budget for the hook (see [Size budgets](#size-budgets) below).
 

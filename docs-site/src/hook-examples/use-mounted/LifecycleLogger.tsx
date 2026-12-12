@@ -54,7 +54,13 @@ export const LifecycleLogger = () => {
   const [componentCount, setComponentCount] = useState(1);
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>Lifecycle Logger</h2>
       <p>
         This example uses <code>onMount</code> and <code>onUnmount</code>{" "}
@@ -80,7 +86,7 @@ export const LifecycleLogger = () => {
       <div style={{ marginTop: "10px" }}>
         {showComponent && <ComponentWithLifecycle id={componentCount} />}
       </div>
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "10px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "10px" }}>
         💡 Open the browser console to see mount/unmount logs and cleanup
         actions.
       </p>

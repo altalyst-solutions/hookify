@@ -9,10 +9,11 @@ import {
 import BrowserOnly from "@docusaurus/BrowserOnly";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useColorMode } from "@docusaurus/theme-common";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 
 import localHookifySource from "!!raw-loader!@hookify-local-source";
 
+import { getSandboxThemeFiles } from "./sandbox-theme";
 import styles from "./styles.module.css";
 
 // Pinned to a version inside the library's supported peer range (react/react-dom ^18.0.0 || ^19.0.0)
@@ -109,6 +110,18 @@ export default function HookDemo({
     siteConfig.customFields?.hookifyDemoVersion ?? "latest"
   );
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const mode = colorMode === "dark" ? "dark" : "light";
+  // The preview is a cross-origin iframe the site's CSS cannot reach, so it
+  // gets the colour mode through hidden files (see sandbox-theme.ts). The demo's
+  // own files come last, so they can still override them.
+  const sandboxFiles = useMemo(
+    () => ({
+      ...LOCAL_HOOKIFY_FILES,
+      ...getSandboxThemeFiles(mode, "/styles.css" in files),
+      ...files,
+    }),
+    [files, mode]
+  );
   const resolvedActiveFile = activeFile ?? Object.keys(files)[0];
 
   return (
@@ -119,8 +132,8 @@ export default function HookDemo({
         <div className={styles.wrapper} ref={wrapperRef}>
           <SandpackProvider
             template="react-ts"
-            theme={colorMode === "dark" ? "dark" : "light"}
-            files={{ ...LOCAL_HOOKIFY_FILES, ...files }}
+            theme={mode}
+            files={sandboxFiles}
             options={{
               activeFile: resolvedActiveFile,
               visibleFiles: Object.keys(files),

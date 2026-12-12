@@ -43,7 +43,13 @@ export const ApiPoller = () => {
   }, [isVisible]);
 
   return (
-    <div style={{ padding: "20px", border: "1px solid #ccc", margin: "10px" }}>
+    <div
+      style={{
+        padding: "20px",
+        border: "1px solid rgba(128, 128, 128, 0.5)",
+        margin: "10px",
+      }}
+    >
       <h2>Smart API Polling</h2>
       <p>
         This component polls an API every 2 seconds, but automatically pauses
@@ -60,7 +66,9 @@ export const ApiPoller = () => {
         <div
           style={{
             padding: "10px",
-            background: isVisible ? "#e8f5e9" : "#ffebee",
+            background: isVisible
+              ? "rgba(76, 175, 80, 0.15)"
+              : "rgba(244, 67, 54, 0.15)",
             borderRadius: "4px",
             display: "flex",
             justifyContent: "space-between",
@@ -71,13 +79,13 @@ export const ApiPoller = () => {
             <strong>Polling Status:</strong>{" "}
             {isVisible ? "🟢 Active" : "🔴 Paused"}
           </span>
-          <span style={{ fontSize: "12px", color: "#666" }}>
+          <span style={{ fontSize: "12px", opacity: 0.7 }}>
             Total polls: {pollCount}
           </span>
         </div>
         <div
           style={{
-            background: "#f5f5f5",
+            background: "rgba(128, 128, 128, 0.12)",
             padding: "15px",
             borderRadius: "8px",
             maxHeight: "300px",
@@ -86,7 +94,7 @@ export const ApiPoller = () => {
         >
           <h3 style={{ marginTop: 0 }}>Recent Data Points:</h3>
           {data.length === 0 ? (
-            <p style={{ color: "#999" }}>No data yet...</p>
+            <p style={{ opacity: 0.7 }}>No data yet...</p>
           ) : (
             <ul style={{ listStyle: "none", padding: 0 }}>
               {data.map((point, index) => (
@@ -94,15 +102,20 @@ export const ApiPoller = () => {
                   key={index}
                   style={{
                     padding: "8px",
-                    background: "white",
+                    background: "Canvas",
                     marginBottom: "5px",
                     borderRadius: "4px",
                     display: "flex",
                     justifyContent: "space-between",
                   }}
                 >
-                  <span style={{ color: "#666" }}>{point.timestamp}</span>
-                  <span style={{ fontWeight: "bold", color: "#2196f3" }}>
+                  <span style={{ opacity: 0.7 }}>{point.timestamp}</span>
+                  <span
+                    style={{
+                      fontWeight: "bold",
+                      color: "light-dark(#1259b0, #64b5f6)",
+                    }}
+                  >
                     {point.value}
                   </span>
                 </li>
@@ -111,7 +124,7 @@ export const ApiPoller = () => {
           )}
         </div>
       </div>
-      <p style={{ fontSize: "12px", color: "#666", marginTop: "10px" }}>
+      <p style={{ fontSize: "12px", opacity: 0.7, marginTop: "10px" }}>
         💡 Switch tabs to see polling pause automatically. Watch the total poll
         count!
       </p>
