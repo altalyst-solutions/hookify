@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { remarkTableAnchors } from "../src/remark-table-anchors";
+import { remarkTableAnchors } from "../../plugins/remark-table-anchors";
 
 /** The shape the plugin reads and changes. */
 interface Node {

@@ -1,15 +1,8 @@
 import { usePluginData } from "@docusaurus/useGlobalData";
+import type { HookSizeData } from "@site/src/lib/hook-data";
 import type { ReactNode } from "react";
 
 import styles from "./styles.module.css";
-
-/** The data written by `.github/scripts/generate-hook-sizes.mjs`. */
-interface HookSizeData {
-  /** Gzipped size of the whole package, in bytes. */
-  bundle?: number;
-  /** Gzipped size of each hook imported on its own, in bytes, by hook name. */
-  hooks: Record<string, number>;
-}
 
 /**
  * Formats a size in bytes.

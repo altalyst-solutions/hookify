@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { remarkDemoFirst } from "../src/remark-demo-first";
+import { remarkDemoFirst } from "../../plugins/remark-demo-first";
 
 /** The shape the plugin reads. */
 interface Node {

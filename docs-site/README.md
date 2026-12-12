@@ -27,7 +27,7 @@ npm run docs:dev:local   # builds the library, then starts the docs with HOOKIFY
 npm run watch            # optional, in another terminal: rebuild on changes
 ```
 
-With `HOOKIFY_LOCAL=1`, `docusaurus.config.ts` aliases `@hookify-local-source` to `../dist/hookify.js`, and `HookDemo` injects it into the sandbox as a virtual `@altalyst/hookify` package. Without it the alias points to an empty file and the npm version is used. Edits to `src/` reach the demos only while `npm run watch` is running. The build cache is kept separately for each demo source, so switching between `docs:dev` and `docs:dev:local` never serves the other mode's demos.
+With `HOOKIFY_LOCAL=1`, the `plugins/demo-source` plugin aliases `@hookify-local-source` to `../packages/hookify/dist/hookify.js`, and `HookDemo` injects it into the sandbox as a virtual `@altalyst/hookify` package. Without it the alias points to an empty file and the npm version is used. Edits to `src/` reach the demos only while `npm run watch` is running. The build cache is kept separately for each demo source, so switching between `docs:dev` and `docs:dev:local` never serves the other mode's demos.
 
 ### Editor types for `@altalyst/hookify`
 
@@ -35,11 +35,11 @@ With `HOOKIFY_LOCAL=1`, `docusaurus.config.ts` aliases `@hookify-local-source` t
 
 ### Hook page layout
 
-Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `src/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
+Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `plugins/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
 
 ### API reference
 
-The pages under `/api` are generated from the TypeScript source by `docusaurus-plugin-typedoc` into `docs/api` (gitignored, never edit it). The typedoc options in `docusaurus.config.ts` render parameters and properties as tables and signatures as code blocks, link each symbol to its line on GitHub at the commit the docs are built from, and title each page with just the symbol name. `sidebar-items-generator.ts` tidies the sidebar labels, and the typedoc plugin `src/typedoc-plugin-api-meta.mjs` writes the kind, source link and `@deprecated` text of each symbol into the front matter of its page, which the `ApiMeta` header (kind, category and guide link, source link and a deprecation banner) reads the same way `HookMeta` reads a hook page. The guide link comes from the file the symbol is defined in. `src/typedoc-theme-signatures.mjs` registers a typedoc theme (the `theme: "hookify"` option) that draws the signature of a function, constant or type alias with the `ApiSignature` component, so the types in it link to their own API pages and long parameter lists go one per line, with a copy button that copies the text as shown (it needs the browser clipboard API, which exists on HTTPS and localhost, so there is no fallback); a signature it cannot describe keeps the default code block. The `remarkTableAnchors` plugin turns the `<a id="...">` anchors in the tables into a component that registers the id with Docusaurus, so links to a property (such as `UseFrecencyOptions.halfLifeMs`) pass the broken anchor check.
+The pages under `/api` are generated from the TypeScript source by `docusaurus-plugin-typedoc` into `docs/api` (gitignored, never edit it). The typedoc options in `plugins/typedoc/options.ts` render parameters and properties as tables and signatures as code blocks, link each symbol to its line on GitHub at the commit the docs are built from, and title each page with just the symbol name. `plugins/sidebar-items.ts` tidies the sidebar labels, and the typedoc plugin `plugins/typedoc/api-meta.mjs` writes the kind, source link and `@deprecated` text of each symbol into the front matter of its page, which the `ApiMeta` header (kind, category and guide link, source link and a deprecation banner) reads the same way `HookMeta` reads a hook page. The guide link comes from the file the symbol is defined in. `plugins/typedoc/signature-theme.mjs` registers a typedoc theme (the `theme: "hookify"` option) that draws the signature of a function, constant or type alias with the `ApiSignature` component, so the types in it link to their own API pages and long parameter lists go one per line, with a copy button that copies the text as shown (it needs the browser clipboard API, which exists on HTTPS and localhost, so there is no fallback); a signature it cannot describe keeps the default code block. The `remarkTableAnchors` plugin turns the `<a id="...">` anchors in the tables into a component that registers the id with Docusaurus, so links to a property (such as `UseFrecencyOptions.halfLifeMs`) pass the broken anchor check.
 
 ### Live demo theme
 
@@ -58,6 +58,14 @@ Search is the `@easyops-cn/docusaurus-search-local` plugin. Below 577 px it show
 - The hidden text-measuring `pre` that the autocomplete library adds is hidden, because it made the page scroll sideways after the field collapsed with text in it.
 
 The search index only exists in a production build, so search does not work under `pnpm docs:dev`.
+
+## Project layout
+
+Code that runs in Node while the site is built is kept apart from code that runs in the browser:
+
+- `plugins/` holds the build-time code: the Docusaurus plugins (`hook-data.ts`, `demo-source/`), the remark plugins, the sidebar generator and the typedoc options and plugins (`typedoc/`). Nothing in `src/` imports from it, and none of it is bundled for the browser.
+- `src/` holds the browser code: components, theme wrappers, styles and the demos in `hook-examples/`. `src/lib/` holds types and plain logic that both sides can import.
+- `tests/` holds the unit tests for the build-time code (`pnpm test:docs`). Components are not rendered in tests; `pnpm docs:build` is their integration test.
 
 ## Build
 

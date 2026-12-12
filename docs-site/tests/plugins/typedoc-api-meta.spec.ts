@@ -2,7 +2,7 @@ import { Comment, ReflectionKind } from "typedoc";
 import { MarkdownPageEvent } from "typedoc-plugin-markdown";
 import { describe, expect, it } from "vitest";
 
-import { load } from "../src/typedoc-plugin-api-meta.mjs";
+import { load } from "../../plugins/typedoc/api-meta.mjs";
 
 /** A page being finished, reduced to what the plugin reads. */
 interface Page {

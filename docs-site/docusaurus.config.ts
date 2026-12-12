@@ -1,53 +1,13 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
-import type TypedocPlugin from "docusaurus-plugin-typedoc";
 
-import { readHookCatalog } from "./src/hook-catalog";
+import { demoSourcePlugin } from "./plugins/demo-source";
+import { hookCatalogPlugin, hookSizesPlugin } from "./plugins/hook-data";
+import { remarkDemoFirst } from "./plugins/remark-demo-first";
+import { remarkTableAnchors } from "./plugins/remark-table-anchors";
+import { sidebarItemsGenerator } from "./plugins/sidebar-items";
+import { typedocOptions } from "./plugins/typedoc/options";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
-import { remarkDemoFirst } from "./src/remark-demo-first";
-import { remarkTableAnchors } from "./src/remark-table-anchors";
-import { sidebarItemsGenerator } from "./src/sidebar-items-generator";
-
-const typedocOptions: Parameters<typeof TypedocPlugin>[1] = {
-  entryPoints: ["../packages/hookify/src/index.ts"],
-  tsconfig: "../packages/hookify/tsconfig.app.json",
-  compilerOptions: {
-    types: ["node"],
-  },
-  out: "docs/api",
-  readme: "none",
-  sidebar: {
-    autoConfiguration: true,
-    pretty: true,
-    typescript: false,
-    deprecatedItemClassName: "typedoc-sidebar-item-deprecated",
-  },
-  excludeExternals: true,
-  excludePrivate: true,
-  excludeProtected: true,
-  hidePageHeader: true,
-  // Adds the kind, source link and deprecation text of each symbol to the front
-  // matter of its page, for the API page header.
-  plugin: [
-    "./src/typedoc-plugin-api-meta.mjs",
-    "./src/typedoc-theme-signatures.mjs",
-  ],
-  // Draws signatures with links to the types they mention.
-  theme: "hookify",
-  useCodeBlocks: true,
-  parametersFormat: "table",
-  interfacePropertiesFormat: "table",
-  classPropertiesFormat: "table",
-  typeDeclarationFormat: "table",
-  propertyMembersFormat: "table",
-  tableColumnSettings: { hideSources: true, leftAlignHeaders: true },
-  textContentMappings: { "title.memberPage": "{name}" },
-  sourceLinkTemplate:
-    "https://github.com/altalyst-solutions/hookify/blob/{gitRevision}/{path}#L{line}",
-};
 
 /**
  * The docs are published as two channels on one GitHub Pages site:
@@ -125,60 +85,12 @@ const config: Config = {
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
-    // Exposes the gzipped sizes written by .github/scripts/generate-hook-sizes.mjs
-    // (run by `pnpm docs:build`). When the file is missing, for example in
-    // plain `docs:dev` or a build of an older release, the data is empty and
-    // the site simply shows no sizes.
-    () => ({
-      name: "hookify-hook-sizes",
-      async contentLoaded({ actions }) {
-        const file = path.resolve(__dirname, "src/data/hook-sizes.json");
-        actions.setGlobalData(
-          fs.existsSync(file)
-            ? JSON.parse(fs.readFileSync(file, "utf8"))
-            : { hooks: {} }
-        );
-      },
-    }),
+    // Exposes the gzipped hook sizes to the browser (see the plugin).
+    hookSizesPlugin,
     // Exposes each hook's name, description and category for the homepage.
-    () => ({
-      name: "hookify-hook-catalog",
-      async contentLoaded({ actions }) {
-        actions.setGlobalData({
-          hooks: readHookCatalog(path.resolve(__dirname, "docs/hooks")),
-        });
-      },
-    }),
-    () => ({
-      name: "hookify-local-demo-source",
-      configureWebpack: (config) => {
-        // Docusaurus's persistent cache version ignores plugin aliases, so a
-        // cache warmed by one demo source would keep serving it after
-        // switching (for example `docs:dev` then `docs:dev:local`, or the
-        // stable and next builds). Key the cache by the demo source too.
-        const demoSource = useLocalHookify ? "local" : "npm";
-        const caches = [
-          config.cache,
-          (config.experiments as { cache?: unknown } | undefined)?.cache,
-        ];
-        for (const cache of caches) {
-          if (cache && typeof cache === "object" && "version" in cache) {
-            cache.version = `${String(cache.version)}-demo-${demoSource}`;
-          }
-        }
-
-        return {
-          resolve: {
-            alias: {
-              // Resolved by HookDemo; empty source means "use the npm version".
-              "@hookify-local-source": useLocalHookify
-                ? path.resolve(__dirname, "../packages/hookify/dist/hookify.js")
-                : path.resolve(__dirname, "src/components/HookDemo/empty.js"),
-            },
-          },
-        };
-      },
-    }),
+    hookCatalogPlugin,
+    // Picks the library build the live demos run.
+    demoSourcePlugin({ useLocal: useLocalHookify }),
   ],
 
   i18n: {
