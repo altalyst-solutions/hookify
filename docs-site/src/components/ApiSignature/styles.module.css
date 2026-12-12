@@ -1,8 +1,14 @@
+.wrapper {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
 .signature {
   --signature-keyword: #cf222e;
   --signature-name: #8250df;
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
+  margin-bottom: 0;
+  /* Room on the right so a long line does not run under the copy button */
+  padding: 0.75rem 3rem 0.75rem 1rem;
   overflow-x: auto;
   border: 1px solid var(--hookify-border);
   border-radius: var(--ifm-global-radius);
@@ -46,4 +52,84 @@
 
 .link:hover {
   text-decoration-color: currentColor;
+}
+
+/* The copy button follows the one the theme puts on other code blocks: hidden
+   until the block is hovered or focused, then dimmed, then full on hover. */
+.copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0.4rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-pre-background);
+  color: var(--ifm-font-color-base);
+  line-height: 0;
+  opacity: 0;
+  transition: opacity var(--ifm-transition-fast) ease-in-out;
+}
+
+.wrapper:hover .copy {
+  opacity: 0.4;
+}
+
+.copy:hover,
+.copy:focus-visible,
+.copied {
+  opacity: 1 !important;
+}
+
+/* Touch screens have no hover, so the button is always visible there. */
+@media (hover: none) {
+  .copy {
+    opacity: 0.6;
+  }
+}
+
+.icons {
+  position: relative;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.icon,
+.successIcon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: inherit;
+  height: inherit;
+  fill: currentColor;
+  opacity: inherit;
+  transition: all var(--ifm-transition-fast) ease;
+}
+
+.successIcon {
+  top: 50%;
+  left: 50%;
+  color: #00d600;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.33);
+}
+
+.copied .icon {
+  opacity: 0;
+  transform: scale(0.33);
+}
+
+.copied .successIcon {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition-delay: 0.075s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy,
+  .icon,
+  .successIcon {
+    transition: none;
+  }
 }
