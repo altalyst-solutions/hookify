@@ -1,4 +1,9 @@
-import { ReflectionKind } from "typedoc";
+import {
+  IntrinsicType,
+  NamedTupleMember,
+  ReflectionKind,
+  TupleType,
+} from "typedoc";
 import { describe, expect, it } from "vitest";
 
 import { typeTokens } from "../../plugins/typedoc/signature-theme.mjs";
@@ -97,23 +102,31 @@ describe("typeTokens", () => {
     );
   });
 
-  it("writes optional, rest and named tuple members", () => {
+  it("writes optional and rest types", () => {
     expect(text(tokens({ type: "optional", elementType: string }))).toBe(
       "string?"
     );
     expect(text(tokens({ type: "rest", elementType: string }))).toBe(
       "...string"
     );
-    expect(
-      text(
-        tokens({
-          type: "namedTupleMember",
-          name: "label",
-          isOptional: true,
-          element: string,
-        })
-      )
-    ).toBe("label?: string");
+  });
+
+  it("writes named tuple members and links the type inside them", () => {
+    // Built from typedoc's own classes, so the type name the tokenizer matches
+    // on is the real one rather than one this spec makes up.
+    const tuple = new TupleType([
+      new NamedTupleMember(
+        "entry",
+        true,
+        reference("Entry", ReflectionKind.Interface) as never
+      ),
+      new NamedTupleMember("count", false, new IntrinsicType("number")),
+    ]);
+
+    const result = tokens(tuple);
+
+    expect(text(result)).toBe("[entry?: Entry, count: number]");
+    expect(result).toContainEqual({ t: "Entry", h: "/api/interfaces/Entry" });
   });
 
   it("writes type operators", () => {
