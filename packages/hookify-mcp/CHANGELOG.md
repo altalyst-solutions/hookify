@@ -1,5 +1,11 @@
 # @altalyst/hookify-mcp
 
+## 0.2.3
+
+### Patch Changes
+
+- [#199](https://github.com/altalyst-solutions/hookify/pull/199) [`bd693bd`](https://github.com/altalyst-solutions/hookify/commit/bd693bd017e1d7173b626a015b16add4c96cbca3) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - The README shown on the npm pages now uses the indigo badge colour of the redesigned documentation site. There are no code changes.
+
 ## 0.2.2
 
 ### Patch Changes
