@@ -13,7 +13,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 
 import localHookifySource from "!!raw-loader!@hookify-local-source";
 
-import { getSandboxThemeFiles } from "./sandbox-theme";
+import { getEditorTheme, getSandboxThemeFiles } from "./sandbox-theme";
 import styles from "./styles.module.css";
 
 // Pinned to a version inside the library's supported peer range (react/react-dom ^18.0.0 || ^19.0.0)
@@ -132,7 +132,7 @@ export default function HookDemo({
         <div className={styles.wrapper} ref={wrapperRef}>
           <SandpackProvider
             template="react-ts"
-            theme={mode}
+            theme={getEditorTheme(mode)}
             files={sandboxFiles}
             options={{
               activeFile: resolvedActiveFile,
