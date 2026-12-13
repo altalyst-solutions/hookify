@@ -36,6 +36,8 @@ packages/hookify-detectors/ # private detectors for hand-written code, bundled i
 docs-site/          # Docusaurus documentation site (private workspace package)
   docs/hooks/       # One .mdx page per hook (demo + docs)
   src/hook-examples # Example components used by the live demos
+  plugins/          # Build-time (Node) code: Docusaurus, remark and typedoc plugins
+  src/              # Browser code: components, data, lib, theme and css (see docs-site/README.md)
 ```
 
 ## Adding a new hook
@@ -128,6 +130,7 @@ pnpm coverage       # run tests with coverage
 pnpm coverage:mcp   # MCP server tests with coverage thresholds
 pnpm coverage:eslint-plugin # ESLint plugin tests with coverage thresholds
 pnpm coverage:detectors # coverage of the shared detectors, from the MCP and rule specs
+pnpm coverage:docs # the docs site's tests, with per-file coverage thresholds on its plugins and lib
 pnpm lint           # eslint
 pnpm typecheck      # tsc -b (src and tests)
 pnpm typecheck:all  # builds, then type-checks the library, MCP server, ESLint plugin, docs site and e2e/consumers fixtures

@@ -19,6 +19,8 @@ packages/hookify/tests/hooks/ one spec per hook, mirrors src/hooks
 packages/hookify/tests/testing/ one spec per test helper, mirrors src/testing
 docs-site/docs/hooks/         one .mdx page per hook
 docs-site/src/hook-examples/use-x/   live demo components (App.tsx plus one file per demo)
+docs-site/plugins/            the docs site's build-time (Node) code: Docusaurus, remark and typedoc plugins; never bundled for the browser
+docs-site/src/                the docs site's browser code: components/ (ui, home, hook-page, api-page), data/, lib/, theme/ and css/; see docs-site/README.md
 packages/hookify-mcp/         @altalyst/hookify-mcp, the MCP server for AI agents; see its README
 packages/eslint-plugin-hookify/ @altalyst/eslint-plugin-hookify, ESLint rules for hookify; see its README
 packages/hookify-detectors/   private, never published: the detectors for hand-written code, shared by `prefer-hookify` and the MCP `suggest_hooks` tool and bundled into both
@@ -47,6 +49,7 @@ pnpm size           # after a build: gzipped size of the bundle, the testing ent
 pnpm size:update    # after a build: add budgets for new hooks, drop deleted ones; name a hook to raise its budget
 pnpm test:eslint-plugin --run # builds, then runs the ESLint plugin's tests (rules use RuleTester)
 pnpm test:docs --run # the docs site's tests (its build-time plugins and plain logic; components are covered by the docs build)
+pnpm coverage:docs  # the same tests with per-file coverage thresholds (lines, statements, functions >= 95%, branches >= 90%) on docs-site/plugins and docs-site/src/lib
 pnpm test:consumers # after a build: install the packed library into the e2e/consumers fixtures
 pnpm setup:consumers # once, after a build: install the fixtures' dependencies in place, linked to the library, so editors resolve their imports
 ```

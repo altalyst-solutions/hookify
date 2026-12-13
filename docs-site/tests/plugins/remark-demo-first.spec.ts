@@ -151,4 +151,18 @@ describe("remarkDemoFirst", () => {
 
     expect(outline(tree)).toEqual(before);
   });
+
+  it("copes with a heading that has no children and a tree that has none", () => {
+    const emptyHeading: Node = {
+      type: "root",
+      children: [{ type: "heading", depth: 2 }, heading(2, "Demo")],
+    };
+    const emptyTree: Node = { type: "root" };
+
+    remarkDemoFirst()(emptyHeading, { path: HOOK_PAGE });
+    remarkDemoFirst()(emptyTree, { path: HOOK_PAGE });
+
+    expect(outline(emptyHeading)).toEqual(["h2:Demo", "h2:undefined"]);
+    expect(emptyTree).toEqual({ type: "root" });
+  });
 });

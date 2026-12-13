@@ -281,10 +281,8 @@ jobs:
       - name: Type-check docs
         run: pnpm -F docs-site typecheck
 
-      - name: Run docs tests
-        run: pnpm test:docs --run
-        env:
-          CI: true
+      - name: Run docs tests with coverage
+        run: pnpm coverage:docs
 
       - name: Build docs site
         run: pnpm docs:build

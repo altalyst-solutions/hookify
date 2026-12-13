@@ -2,6 +2,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 
 import { demoSourcePlugin } from "./plugins/demo-source";
+import { readGitRevision } from "./plugins/git-revision";
 import { hookDataPlugin } from "./plugins/hook-data";
 import { remarkDemoFirst } from "./plugins/remark-demo-first";
 import { remarkTableAnchors } from "./plugins/remark-table-anchors";
@@ -68,10 +69,12 @@ const config: Config = {
   // with the stable pages.
   noIndex: isNext,
 
-  // Read by HookDemo to pick which `@altalyst/hookify` the demos install.
+  // Read by HookDemo to pick which `@altalyst/hookify` the demos install, and
+  // by HookMeta to link a hook's source at the revision the docs are built from.
   customFields: {
     docsChannel: channel,
     hookifyDemoVersion: stableVersion ?? "latest",
+    hookifyGitRevision: readGitRevision(__dirname),
   },
 
   // GitHub pages deployment config.
