@@ -80,7 +80,15 @@ export default tseslint.config(
       ...jsdoc.configs["flat/recommended-typescript-error"].plugins,
       tsdoc,
     },
-    files: ["packages/*/src/**/*.ts"],
+    files: [
+      "packages/*/src/**/*.ts",
+      // The docs site's build code and plain logic. Its components are not
+      // included: they are documented with the props of an interface, which the
+      // parameter name rule does not accept.
+      "docs-site/plugins/**/*.ts",
+      "docs-site/src/lib/**/*.ts",
+      "docs-site/src/data/**/*.ts",
+    ],
     settings: {
       jsdoc: { tagNamePreference: { template: "typeParam" } },
     },

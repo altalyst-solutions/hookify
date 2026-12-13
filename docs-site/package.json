@@ -7,13 +7,13 @@
     "start": "docusaurus start",
     "build": "docusaurus build",
     "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
     "write-translations": "docusaurus write-translations",
     "write-heading-ids": "docusaurus write-heading-ids",
     "typecheck": "tsc",
-    "test": "vitest"
+    "test": "vitest",
+    "coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.20.0",
@@ -38,6 +38,7 @@
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@types/node": "^22.20.4",
     "@types/react": "^19.0.0",
+    "@vitest/coverage-v8": "^5.0.5",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "raw-loader": "^4.0.2",
     "typedoc": "^0.28.20",
@@ -58,6 +59,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=24"
   }
 }

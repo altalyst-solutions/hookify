@@ -2,19 +2,26 @@ import path from "node:path";
 
 import type { LoadContext, Plugin } from "@docusaurus/types";
 
+/** Options for {@link demoSourcePlugin}. */
+interface DemoSourceOptions {
+  /**
+   * Whether to run the library built in `packages/hookify/dist` instead of the
+   * version published to npm.
+   */
+  useLocal: boolean;
+}
+
 /**
  * Chooses which build of `@altalyst/hookify` the live demos run, by pointing
  * the `@hookify-local-source` alias at either the locally built library or an
  * empty file. `HookDemo` imports the alias with raw-loader: when it is empty,
  * the demos install the published version from npm instead.
  *
- * @param options - Plugin options.
- * @param options.useLocal - Whether to run the library built in
- *   `packages/hookify/dist` instead of the version from npm.
+ * @param options - See {@link DemoSourceOptions}.
  * @returns A plugin factory for the site config.
  */
 export const demoSourcePlugin =
-  (options: { useLocal: boolean }) =>
+  (options: DemoSourceOptions) =>
   (context: LoadContext): Plugin => ({
     name: "hookify-local-demo-source",
     configureWebpack: (config) => {

@@ -15,6 +15,7 @@
     "test": "pnpm -F @altalyst/hookify test",
     "coverage": "pnpm -F @altalyst/hookify coverage",
     "coverage:detectors": "pnpm -F @altalyst/hookify-detectors coverage",
+    "coverage:docs": "pnpm -F docs-site coverage",
     "coverage:mcp": "pnpm -F @altalyst/hookify-mcp coverage",
     "coverage:eslint-plugin": "pnpm -F @altalyst/eslint-plugin-hookify coverage",
     "test:docs": "pnpm -F docs-site test",

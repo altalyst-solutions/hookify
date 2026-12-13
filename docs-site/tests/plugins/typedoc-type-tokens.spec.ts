@@ -6,7 +6,7 @@ import {
 } from "typedoc";
 import { describe, expect, it } from "vitest";
 
-import { typeTokens } from "../../plugins/typedoc/signature-theme.mjs";
+import { typeTokens } from "../../plugins/typedoc/type-tokens.mjs";
 
 /** A piece of a signature: text, or text that links to an API page. */
 type Token = string | { t: string; h: string };
