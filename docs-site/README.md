@@ -1,41 +1,39 @@
-# Website
+# Hookify docs site
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The documentation site of Hookify, built with [Docusaurus](https://docusaurus.io/). It is a private package of the pnpm workspace, so every command below is run from the repository root, with pnpm and the Node version in `.nvmrc`.
 
 ## Installation
 
 ```bash
-npm install
+pnpm install
 ```
-
-**Note**: feel free to use the package manager of your choice.
 
 ## Local Development
 
 ```bash
-npm run start
+pnpm docs:dev
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+This starts a local development server. Most changes are reflected live without having to restart the server. The library is built from this repository, so run `pnpm build` once first: the docs build and the type checking read the library's `dist/`.
 
 ### Previewing unreleased hooks in live demos
 
-By default, `HookDemo` runs the **published** `@altalyst/hookify` from npm, so new or changed hooks don't appear in demos until released. To run demos against the local library build, from the repository root:
+By default, `HookDemo` runs the **published** `@altalyst/hookify` from npm, so new or changed hooks don't appear in demos until released. To run demos against the local library build:
 
 ```bash
-npm run docs:dev:local   # builds the library, then starts the docs with HOOKIFY_LOCAL=1
-npm run watch            # optional, in another terminal: rebuild on changes
+pnpm docs:dev:local   # builds the library, then starts the docs with HOOKIFY_LOCAL=1
+pnpm watch            # optional, in another terminal: rebuild on changes
 ```
 
-With `HOOKIFY_LOCAL=1`, the `plugins/demo-source` plugin aliases `@hookify-local-source` to `../packages/hookify/dist/hookify.js`, and `HookDemo` injects it into the sandbox as a virtual `@altalyst/hookify` package. Without it the alias points to an empty file and the npm version is used. Edits to `src/` reach the demos only while `npm run watch` is running. The build cache is kept separately for each demo source, so switching between `docs:dev` and `docs:dev:local` never serves the other mode's demos.
+With `HOOKIFY_LOCAL=1`, the `plugins/demo-source` plugin aliases `@hookify-local-source` to `../packages/hookify/dist/hookify.js`, and `HookDemo` injects it into the sandbox as a virtual `@altalyst/hookify` package. Without it the alias points to an empty file and the npm version is used. Edits to the library's `src/` reach the demos only while `pnpm watch` is running. The build cache is kept separately for each demo source, so switching between `docs:dev` and `docs:dev:local` never serves the other mode's demos.
 
-### Editor types for `@altalyst/hookify`
+### Types for `@altalyst/hookify`
 
-`docs-site/tsconfig.json` maps `@altalyst/hookify` to the local `../dist/index.d.ts`, so example components (and `npm run typecheck`) see the current API, including unreleased hooks, instead of the npm release's types. Run `npm run build` in the repository root first (or keep `npm run watch` running); without `dist/` the import can't be resolved. This only affects type-checking, not the Docusaurus bundle or the demos.
+The docs site depends on the library as a workspace package, so the example components and `pnpm -F docs-site typecheck` see the current API, including unreleased hooks, through the library's `dist/*.d.ts`. Run `pnpm build` first (or keep `pnpm watch` running); without `dist/` the import can't be resolved. This only affects type-checking, not the Docusaurus bundle or the demos.
 
 ### Hook page layout
 
-Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `plugins/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
+Write each hook page in the order the contributor guide describes (introduction, `## When to use it`, `## Demo`, `## Signature`, ...). At build time, `plugins/remark-demo-first.ts` moves the `## Demo` section in front of the first `##` section, so readers see the live demo first; the table of contents follows the rendered order. Below the content, `RelatedHooks` shows a card for each hook named in the page's `related` front matter, and the header row above the title (`HookMeta`) shows the category, size and links. The Source link points at the git revision the docs are built from (the `hookifyGitRevision` custom field, read by `plugins/git-revision.ts`), like the API pages' "Defined in" links, so the stable docs link to the released code rather than to `main`. Pages without a `## Demo` section, such as deprecated hooks, are left as written.
 
 ### API reference
 
@@ -84,14 +82,18 @@ Docusaurus renders its own markup with generated class names such as `docItemCol
 ## Build
 
 ```bash
-npm run build
+pnpm docs:build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+This builds the library, generates the hook sizes, and writes the static site into `docs-site/build`, which can be served with `pnpm docs:serve` or any static hosting.
+
+## Tests
+
+`pnpm test:docs` runs the unit tests of the build-time code and the plain logic in `src/lib` (add `--run` outside watch mode), and `pnpm coverage:docs` runs them with the same per-file thresholds as the library (lines, statements and functions 95%, branches 90%) on `plugins/` and `src/lib/`. Two things are left out of the coverage on purpose: the typedoc options object, which has nothing to run, and the typedoc theme class in `plugins/typedoc/signature-theme.mjs`, which only runs inside a typedoc render and is covered by `pnpm docs:build`. The unit-testable part of that theme, the type tokenizer, is in `plugins/typedoc/type-tokens.mjs` and is covered. The library's TSDoc lint rules apply to `plugins/`, `src/lib` and `src/data`, but not to components.
 
 ## Deployment
 
-Deployment is automatic; don't run `npm run deploy`. [`.github/workflows/docs-deploy.yml`](../.github/workflows/docs-deploy.yml) publishes two channels to one GitHub Pages site:
+Deployment is automatic. [`.github/workflows/docs-deploy.yml`](../.github/workflows/docs-deploy.yml) publishes two channels to one GitHub Pages site:
 
 | Channel | URL                                                | Built from                    | Demos run                              |
 | ------- | -------------------------------------------------- | ----------------------------- | -------------------------------------- |
@@ -106,11 +108,10 @@ Next shows an "unreleased" banner and is hidden from search engines. Both channe
 
 GitHub Pages replaces the whole site on every deploy, which is why each deploy uploads both channels.
 
-To build a channel locally the way CI does, set `DOCS_CHANNEL` (`stable` or `next`) and `HOOKIFY_STABLE_VERSION` (the latest release, such as `0.12.0`). The next channel needs `npm run build` first, because its demos use `../dist/hookify.js`:
+To build a channel locally the way CI does, set `DOCS_CHANNEL` (`stable` or `next`) and `HOOKIFY_STABLE_VERSION` (the latest release, such as `0.12.0`). `pnpm docs:build` builds the library first, because the next channel's demos use `packages/hookify/dist/hookify.js`:
 
 ```bash
-npm run build
-DOCS_CHANNEL=next HOOKIFY_STABLE_VERSION=0.12.0 npm run docs:build
+DOCS_CHANNEL=next HOOKIFY_STABLE_VERSION=0.12.0 pnpm docs:build
 ```
 
 Without these variables the build is a stable build whose demos use the `latest` npm release, as in local development.
