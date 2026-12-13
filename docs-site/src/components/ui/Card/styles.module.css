@@ -1,0 +1,76 @@
+.card {
+  display: block;
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  background-color: var(--ifm-background-surface-color);
+  color: inherit;
+}
+
+.sm {
+  padding: 1rem;
+}
+
+.md {
+  padding: 1.25rem;
+}
+
+.card h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.card p {
+  margin: 0;
+  color: var(--ifm-font-color-secondary);
+}
+
+.sm p {
+  font-size: var(--hookify-text-md);
+}
+
+.md p {
+  font-size: 0.9375rem;
+}
+
+.card code {
+  display: inline-block;
+  font-weight: 600;
+}
+
+.sm code {
+  margin-bottom: 0.35rem;
+}
+
+.md code {
+  margin-bottom: 0.5rem;
+}
+
+.lift {
+  transition:
+    border-color var(--hookify-duration) ease,
+    transform var(--hookify-duration) ease;
+}
+
+.lift.shadow {
+  transition:
+    border-color var(--hookify-duration) ease,
+    transform var(--hookify-duration) ease,
+    box-shadow var(--hookify-duration) ease;
+}
+
+.lift:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(var(--hookify-lift));
+}
+
+.lift.shadow:hover {
+  box-shadow: var(--ifm-global-shadow-md);
+}
+
+.grid {
+  display: grid;
+  gap: var(--card-gap, 1rem);
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min, 18rem), 1fr));
+}
