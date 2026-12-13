@@ -1,4 +1,5 @@
-import { HookSize } from "@site/src/components/HookSize";
+import { HookSize } from "@site/src/components/hook-page/HookSize";
+import { Pill } from "@site/src/components/ui/Pill";
 import { useHookCatalog } from "@site/src/data/hook-data";
 import type DescriptionType from "@theme/DocCard/Description";
 import Description from "@theme-original/DocCard/Description";
@@ -27,7 +28,11 @@ export default function DescriptionWrapper(
       <Description {...props} />
       {docId?.startsWith("hooks/") && (
         <p className={styles.meta}>
-          {category && <span className={styles.category}>{category}</span>}
+          {category && (
+            <Pill tone="accent" size="sm" capitalize>
+              {category}
+            </Pill>
+          )}
           <HookSize docId={docId} variant="text" />
         </p>
       )}

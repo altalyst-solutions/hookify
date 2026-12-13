@@ -1,7 +1,8 @@
 import type { SandpackProviderProps } from "@codesandbox/sandpack-react";
+import { type ColorMode, SANDBOX_PALETTES } from "@site/src/lib/palette";
 
 /** The colour mode of the site, which the preview follows. */
-export type SandboxMode = "light" | "dark";
+export type SandboxMode = ColorMode;
 
 /** A Sandpack theme, which may be partial: it is merged over the default. */
 type EditorTheme = Exclude<SandpackProviderProps["theme"], string | undefined>;
@@ -82,42 +83,6 @@ root.render(
  */
 const EMPTY_STYLES = "/* The sandbox theme is in hookify-theme.css. */\n";
 
-/** The colours of one mode, matching the docs site and the Sandpack themes. */
-interface Palette {
-  /** The page background. It is the surface colour of the Sandpack theme. */
-  background: string;
-  /** The text colour. */
-  text: string;
-  /** Secondary text. */
-  muted: string;
-  /** Borders. */
-  border: string;
-  /** Buttons, code and other raised surfaces. */
-  surface: string;
-  /** The focus ring and hover border. */
-  accent: string;
-}
-
-/** The palette of each mode. */
-const PALETTES: Record<SandboxMode, Palette> = {
-  light: {
-    background: "#ffffff",
-    text: "#171717",
-    muted: "#666666",
-    border: "#e5e5e5",
-    surface: "#f4f4f5",
-    accent: "#4f46e5",
-  },
-  dark: {
-    background: "#151515",
-    text: "#ededed",
-    muted: "#a1a1a1",
-    border: "#2e2e2e",
-    surface: "#1f1f1f",
-    accent: "#818cf8",
-  },
-};
-
 /**
  * Builds the stylesheet of the sandbox. It styles plain elements, because the
  * demos are written with plain elements, so every demo follows the site
@@ -129,7 +94,7 @@ const PALETTES: Record<SandboxMode, Palette> = {
  * @returns The CSS text.
  */
 export const getSandboxThemeCss = (mode: SandboxMode): string => {
-  const p = PALETTES[mode];
+  const p = SANDBOX_PALETTES[mode];
 
   return `:root {
   color-scheme: ${mode};

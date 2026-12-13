@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { defineConfig } from "vitest/config";
 
 /**
@@ -6,6 +8,10 @@ import { defineConfig } from "vitest/config";
  * is their integration test.
  */
 export default defineConfig({
+  resolve: {
+    // The same alias as in tsconfig.json and in Docusaurus's webpack config.
+    alias: { "@site": path.resolve(__dirname) },
+  },
   test: {
     environment: "node",
     include: ["tests/**/*.spec.ts"],

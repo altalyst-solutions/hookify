@@ -1,0 +1,28 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--hookify-radius-pill);
+  background: none;
+  color: var(--ifm-font-color-secondary);
+  cursor: pointer;
+  font-size: var(--hookify-text-md);
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: var(--ifm-heading-color);
+}
+
+.tab[aria-pressed="true"] {
+  border-color: var(--ifm-heading-color);
+  background-color: var(--ifm-heading-color);
+  color: var(--ifm-background-color);
+}

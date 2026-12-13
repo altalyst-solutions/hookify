@@ -1,6 +1,7 @@
 import Link from "@docusaurus/Link";
 import { useAllDocsData, useDoc } from "@docusaurus/plugin-content-docs/client";
-import hookStyles from "@site/src/components/HookMeta/styles.module.css";
+import { MetaBar } from "@site/src/components/ui/MetaBar";
+import { Pill } from "@site/src/components/ui/Pill";
 import { useDocFrontMatter, useHookCatalog } from "@site/src/data/hook-data";
 import {
   guideIdFromSource,
@@ -92,23 +93,29 @@ export const ApiMeta = (): ReactNode => {
 
   return (
     <>
-      <div className={hookStyles.meta}>
-        <div className={hookStyles.badges}>
-          <span className={styles.kind}>{KIND_LABELS[kind] ?? kind}</span>
-          {category && <span className={hookStyles.category}>{category}</span>}
-          {deprecated && (
-            <span className={hookStyles.deprecated}>Deprecated</span>
-          )}
-        </div>
-        <div className={hookStyles.links}>
-          {guide && <Link to={guide}>Guide</Link>}
-          {source && (
-            <a href={source} target="_blank" rel="noreferrer">
-              Source
-            </a>
-          )}
-        </div>
-      </div>
+      <MetaBar
+        badges={
+          <>
+            <Pill>{KIND_LABELS[kind] ?? kind}</Pill>
+            {category && (
+              <Pill tone="accent" capitalize>
+                {category}
+              </Pill>
+            )}
+            {deprecated && <Pill tone="warning">Deprecated</Pill>}
+          </>
+        }
+        links={
+          <>
+            {guide && <Link to={guide}>Guide</Link>}
+            {source && (
+              <a href={source} target="_blank" rel="noreferrer">
+                Source
+              </a>
+            )}
+          </>
+        }
+      />
       {deprecated && (
         <div className={styles.banner} role="note">
           <strong>Deprecated.</strong>{" "}

@@ -1,5 +1,7 @@
 import type { PrismTheme } from "prism-react-renderer";
 
+import { SIGNATURE_COLORS } from "./lib/palette";
+
 /** Light code theme, modelled on the GitHub light palette. */
 export const lightCodeTheme: PrismTheme = {
   plain: { color: "#24292f", backgroundColor: "#fafafa" },
@@ -11,7 +13,7 @@ export const lightCodeTheme: PrismTheme = {
     { types: ["punctuation", "operator"], style: { color: "#24292f" } },
     {
       types: ["keyword", "tag", "selector", "atrule"],
-      style: { color: "#cf222e" },
+      style: { color: SIGNATURE_COLORS.light.keyword },
     },
     {
       types: ["string", "attr-value", "template-string", "char"],
@@ -23,7 +25,7 @@ export const lightCodeTheme: PrismTheme = {
     },
     {
       types: ["function", "class-name", "builtin"],
-      style: { color: "#8250df" },
+      style: { color: SIGNATURE_COLORS.light.name },
     },
     { types: ["attr-name", "property"], style: { color: "#0550ae" } },
     { types: ["variable", "parameter"], style: { color: "#953800" } },
@@ -43,7 +45,7 @@ export const darkCodeTheme: PrismTheme = {
     { types: ["punctuation", "operator"], style: { color: "#a1a1a1" } },
     {
       types: ["keyword", "tag", "selector", "atrule"],
-      style: { color: "#ff6166" },
+      style: { color: SIGNATURE_COLORS.dark.keyword },
     },
     {
       types: ["string", "attr-value", "template-string", "char"],
@@ -55,7 +57,7 @@ export const darkCodeTheme: PrismTheme = {
     },
     {
       types: ["function", "class-name", "builtin"],
-      style: { color: "#c472fb" },
+      style: { color: SIGNATURE_COLORS.dark.name },
     },
     { types: ["attr-name", "property"], style: { color: "#52a8ff" } },
     { types: ["variable", "parameter"], style: { color: "#ff9b52" } },
