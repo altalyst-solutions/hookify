@@ -32,7 +32,8 @@ const flatten = (items: CardItem[]): CardItem[] =>
 
 /**
  * Wraps the card list to let people sort the hooks index by name or by
- * gzipped size. Lists of anything other than hooks are unchanged.
+ * gzipped size. The size button is left out when the sizes were not generated.
+ * Lists of anything other than hooks are unchanged.
  *
  * @param props - The props of the original component.
  * @returns The original list, with sort buttons above it on the hooks index.
@@ -44,19 +45,25 @@ export default function DocCardListWrapper(
   const [order, setOrder] = useState<SortOrder>("default");
   const items = props.items === undefined ? undefined : flatten(props.items);
 
+  // The hooks index is the list whose entries are all hook pages. It does not
+  // depend on the sizes, which are only there after `pnpm docs:build`.
   const isHookIndex =
     items !== undefined &&
     items.length > 0 &&
     items.every(
-      (item) => item.type === "link" && item.docId && item.docId in sizes
+      (item) => item.type === "link" && item.docId?.startsWith("hooks/")
     );
 
   if (!isHookIndex) {
     return <DocCardList {...props} />;
   }
 
+  const hasSizes = Object.keys(sizes).length > 0;
+  const orders = ORDERS.filter(
+    ({ order: value }) => hasSizes || value !== "size"
+  );
   const sizeOf = (item: (typeof items)[number]): number =>
-    item.type === "link" && item.docId ? sizes[item.docId] : 0;
+    item.type === "link" && item.docId ? (sizes[item.docId] ?? 0) : 0;
   const labelOf = (item: (typeof items)[number]): string =>
     "label" in item ? item.label : "";
   const sorted = sortHooks(items, order, sizeOf, labelOf);
@@ -65,7 +72,7 @@ export default function DocCardListWrapper(
     <>
       <div className={styles.sort} role="group" aria-label="Sort hooks by">
         <span>Sort by</span>
-        {ORDERS.map(({ order: value, label }) => (
+        {orders.map(({ order: value, label }) => (
           <button
             key={value}
             type="button"
