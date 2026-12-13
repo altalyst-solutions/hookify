@@ -18,6 +18,12 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.15.2
+
+### Patch Changes
+
+- [#207](https://github.com/altalyst-solutions/hookify/pull/207) [`bda2bfb`](https://github.com/altalyst-solutions/hookify/commit/bda2bfb661a8dd50bc33500b943c39668511e513) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - There are no code changes in this release. It publishes the same code again so that the stable documentation site is rebuilt from the new tag with the restructured documentation site, in which the source link on each hook page now points at the source of the released version instead of the `main` branch.
+
 ## 0.15.1
 
 ### Patch Changes
