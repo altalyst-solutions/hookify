@@ -4,14 +4,3 @@
   gap: 0.4rem;
   margin-bottom: 0;
 }
-
-.category {
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--hookify-accent-border);
-  border-radius: var(--hookify-radius-pill);
-  background-color: var(--hookify-accent-bg);
-  color: var(--ifm-color-primary);
-  font-size: var(--hookify-text-xs);
-  font-weight: 500;
-  text-transform: capitalize;
-}

@@ -1,11 +1,9 @@
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import {
-  CategoryBrowser,
-  Extras,
-  Features,
-  Hero,
-  Stats,
-} from "@site/src/components/Homepage";
+import { CategoryBrowser } from "@site/src/components/home/CategoryBrowser";
+import { Extras } from "@site/src/components/home/Extras";
+import { Features } from "@site/src/components/home/Features";
+import { Hero } from "@site/src/components/home/Hero";
+import { Stats } from "@site/src/components/home/Stats";
 import Layout from "@theme/Layout";
 import type { ReactNode } from "react";
 

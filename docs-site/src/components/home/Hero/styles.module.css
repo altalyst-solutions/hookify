@@ -1,0 +1,93 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 0 4rem;
+  border-bottom: 1px solid var(--hookify-border);
+  background-image:
+    radial-gradient(
+      60% 50% at 50% 0%,
+      color-mix(in srgb, var(--ifm-color-primary) 14%, transparent),
+      transparent
+    ),
+    linear-gradient(var(--hookify-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hookify-border) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+  background-position:
+    center top,
+    center top,
+    center top;
+}
+
+.heroInner {
+  display: grid;
+  gap: 3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--hookify-radius-pill);
+  background-color: var(--ifm-background-color);
+  color: var(--ifm-font-color-secondary);
+  font-size: var(--hookify-text-sm);
+}
+
+.title {
+  margin-bottom: 1rem;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.subtitle {
+  max-width: 32rem;
+  margin-bottom: 1.75rem;
+  color: var(--ifm-font-color-secondary);
+  font-size: 1.125rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
+  border: 1px solid var(--hookify-border);
+  border-radius: var(--ifm-global-radius);
+  background-color: var(--ifm-background-color);
+  font-size: var(--hookify-text-md);
+}
+
+.install code {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.heroCode {
+  min-width: 0;
+  font-size: var(--hookify-text-md);
+}
+
+@media (max-width: 996px) {
+  .hero {
+    padding: 3rem 0 2.5rem;
+  }
+
+  .heroInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

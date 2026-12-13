@@ -1,6 +1,6 @@
-import { ApiMeta } from "@site/src/components/ApiMeta";
-import { HookMeta } from "@site/src/components/HookMeta";
-import { RelatedHooks } from "@site/src/components/RelatedHooks";
+import { ApiMeta } from "@site/src/components/api-page/ApiMeta";
+import { HookMeta } from "@site/src/components/hook-page/HookMeta";
+import { RelatedHooks } from "@site/src/components/hook-page/RelatedHooks";
 import type ContentType from "@theme/DocItem/Content";
 import Content from "@theme-original/DocItem/Content";
 import type { ComponentProps, ReactNode } from "react";

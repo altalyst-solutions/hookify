@@ -1,10 +1,10 @@
 import Link from "@docusaurus/Link";
 import { useAllDocsData, useDoc } from "@docusaurus/plugin-content-docs/client";
-import { HookSize } from "@site/src/components/HookSize";
+import { HookSize } from "@site/src/components/hook-page/HookSize";
+import { MetaBar } from "@site/src/components/ui/MetaBar";
+import { Pill } from "@site/src/components/ui/Pill";
 import { useDocFrontMatter } from "@site/src/data/hook-data";
 import type { ReactNode } from "react";
-
-import styles from "./styles.module.css";
 
 /** The GitHub folder that holds the hook source files. */
 const SOURCE_URL =
@@ -40,21 +40,29 @@ export const HookMeta = (): ReactNode => {
     .find((path) => path !== undefined);
 
   return (
-    <div className={styles.meta}>
-      <div className={styles.badges}>
-        {category && <span className={styles.category}>{category}</span>}
-        {deprecated && <span className={styles.deprecated}>Deprecated</span>}
-        <HookSize docId={metadata.id} />
-      </div>
-      <div className={styles.links}>
-        <a href={`${SOURCE_URL}/${file}.ts`} target="_blank" rel="noreferrer">
-          Source
-        </a>
-        {apiPath && <Link to={apiPath}>API</Link>}
-        <a href={NPM_URL} target="_blank" rel="noreferrer">
-          npm
-        </a>
-      </div>
-    </div>
+    <MetaBar
+      badges={
+        <>
+          {category && (
+            <Pill tone="accent" capitalize>
+              {category}
+            </Pill>
+          )}
+          {deprecated && <Pill tone="warning">Deprecated</Pill>}
+          <HookSize docId={metadata.id} />
+        </>
+      }
+      links={
+        <>
+          <a href={`${SOURCE_URL}/${file}.ts`} target="_blank" rel="noreferrer">
+            Source
+          </a>
+          {apiPath && <Link to={apiPath}>API</Link>}
+          <a href={NPM_URL} target="_blank" rel="noreferrer">
+            npm
+          </a>
+        </>
+      }
+    />
   );
 };

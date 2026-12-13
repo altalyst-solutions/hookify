@@ -1,5 +1,6 @@
-import Link from "@docusaurus/Link";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
+import { HookCard } from "@site/src/components/hook-page/HookCard";
+import { CardGrid } from "@site/src/components/ui/Card";
 import { useDocFrontMatter, useHookCatalog } from "@site/src/data/hook-data";
 import type { ReactNode } from "react";
 
@@ -35,14 +36,11 @@ export const RelatedHooks = (): ReactNode => {
       <h2 id="related-hooks" className={styles.title}>
         Related hooks
       </h2>
-      <div className={styles.grid}>
+      <CardGrid min="15rem" gap="0.75rem">
         {related.map((hook) => (
-          <Link key={hook.docId} className={styles.card} to={`/${hook.docId}`}>
-            <code>{hook.name}</code>
-            <p>{hook.description}</p>
-          </Link>
+          <HookCard key={hook.docId} hook={hook} compact />
         ))}
-      </div>
+      </CardGrid>
     </section>
   );
 };
