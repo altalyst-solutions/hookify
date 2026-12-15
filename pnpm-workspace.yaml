@@ -15,7 +15,17 @@ overrides:
   # Docusaurus dependencies still call, so this must not apply workspace-wide.
   "@microsoft/api-extractor>minimatch": ^11.0.1
   "@typescript-eslint/typescript-estree>minimatch": ^11.0.1
+  # TypeDoc still requests minimatch 10, which has denial-of-service and
+  # escaping advisories fixed only in 11. TypeDoc calls matchOne, which
+  # minimatch 11 removed, so patches/typedoc@0.28.20.patch switches that call
+  # to the equivalent match(path, true).
+  "typedoc>minimatch": ^11.0.8
   # docs-site (Docusaurus) transitive dependencies
+  # css-what below 8.1 has CSS injection and stack exhaustion advisories, and
+  # no release of cheerio-select, css-select 4 and 5, or svgo requests 8.1.
+  # Version 8 keeps the same API but ships ESM only; Node 24 loads it from the
+  # CommonJS packages that require it.
+  css-what: ^8.1.0
   postcss-selector-parser: ^7.1.7
   serialize-javascript: ^7.1.2
   tinypool: ^2.1.2
@@ -23,3 +33,6 @@ overrides:
   # sockjs (via webpack-dev-server) pins websocket-driver ^0.7, which has
   # several denial-of-service advisories fixed in 0.8. Dev server only.
   websocket-driver: ^0.8.3
+
+patchedDependencies:
+  typedoc@0.28.20: patches/typedoc@0.28.20.patch
