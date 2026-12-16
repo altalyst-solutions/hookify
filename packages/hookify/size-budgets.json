@@ -16,6 +16,7 @@
     "useElementSize": "580 B",
     "useEventListener": "330 B",
     "useFrecency": "1480 B",
+    "useHotkey": "1130 B",
     "useHydrated": "130 B",
     "useImpression": "710 B",
     "useIntersectionObserver": "520 B",

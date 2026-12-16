@@ -21,6 +21,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["track how long an ad was visible", "useImpression"],
   ["fetch data from a REST API", "useApi"],
   ["render only after hydration to avoid a mismatch", "useHydrated"],
+  ["open the search dialog with cmd+k", "useHotkey"],
   ["check if the user prefers dark mode", "useMediaQuery"],
   ["resend code button with a countdown", "useCooldown"],
 ];
