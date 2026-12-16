@@ -1,0 +1,97 @@
+---
+title: useHydrated
+sidebar_position: 36
+description: Says whether the page is live in the browser, false on the server and during hydration, so markup that needs a script can wait.
+keywords: [hydration, ssr, client only, hydration mismatch, server rendering]
+category: lifecycle
+related: [useMounted, useEffectAfterMount, useMediaQuery]
+browserApis: []
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-hydrated/App";
+import clientOnlyButtonSource from "!!raw-loader!@site/src/hook-examples/use-hydrated/ClientOnlyButton";
+import hydrationStatusSource from "!!raw-loader!@site/src/hook-examples/use-hydrated/HydrationStatus";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-hydrated.ts";
+
+# useHydrated
+
+Returns `false` while rendering on the server and during hydration, and `true`
+once the page is live in the browser. It is built on `useSyncExternalStore`, so
+the first client render matches the server markup. Unlike the `useState` +
+`useEffect` version, it is `true` on the first render of a component that only
+renders on the client, so there is no extra render. [`useMounted`](./use-mounted)
+returns a function for checking the mounted state inside callbacks; this hook
+returns a value to render with.
+
+## When to use it
+
+- Leaving a control that needs a script (a copy button, a theme toggle) out of
+  the server markup and showing it once the page is live.
+- Showing a value that only the browser knows, such as the time zone or a
+  value read from `localStorage`, without a hydration mismatch.
+- Rendering a component that cannot run on the server, such as one that
+  measures the DOM, only after hydration.
+
+## Demo
+
+The preview renders on the client only, so `useHydrated` is already `true`. In
+a server-rendered app the first render, and the server markup, would be
+`false`.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ClientOnlyButton.tsx": clientOnlyButtonSource,
+    "/HydrationStatus.tsx": hydrationStatusSource,
+  }}
+  activeFile="/ClientOnlyButton.tsx"
+/>
+
+## Signature
+
+```ts
+function useHydrated(): boolean;
+```
+
+**Returns:** `boolean` — `false` on the server and during hydration, `true`
+afterwards.
+
+## Usage notes
+
+- It has no options and nothing to clean up. After hydration the value never
+  goes back to `false`.
+- The server and the first hydration render both see `false`, so markup that
+  depends on the value does not cause a hydration mismatch. React then
+  renders again with `true`.
+- A component first rendered on the client, such as one mounted after a
+  client-side navigation, gets `true` on its first render.
+- Anything rendered only when it is `true` is missing from the server markup,
+  so don't hide content that search engines or readers without a script need.
+
+## Example
+
+```tsx
+const Timezone = () => {
+  const hydrated = useHydrated();
+
+  return (
+    <span>
+      {hydrated ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC"}
+    </span>
+  );
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useHydrated</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-hydrated.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
