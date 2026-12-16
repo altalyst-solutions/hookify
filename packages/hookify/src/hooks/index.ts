@@ -12,6 +12,7 @@ export * from "./use-effect-after-mount";
 export * from "./use-element-size";
 export * from "./use-event-listener";
 export * from "./use-frecency";
+export * from "./use-hydrated";
 export * from "./use-impression";
 export * from "./use-intersection-observer";
 export * from "./use-interval";
