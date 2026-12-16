@@ -1,0 +1,132 @@
+---
+title: useHotkey
+sidebar_position: 37
+description: Runs a function when a keyboard shortcut such as mod+k is pressed, with Cmd on a Mac and Ctrl elsewhere.
+keywords: [keyboard shortcut, hotkey, keybinding, command palette, cmd+k]
+category: dom
+related: [useEventListener, useOutsideClick]
+browserApis: [DOM events]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-hotkey/App";
+import commandPaletteSource from "!!raw-loader!@site/src/hook-examples/use-hotkey/CommandPalette";
+import heldKeyCounterSource from "!!raw-loader!@site/src/hook-examples/use-hotkey/HeldKeyCounter";
+import helpOverlaySource from "!!raw-loader!@site/src/hook-examples/use-hotkey/HelpOverlay";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-hotkey.ts";
+
+# useHotkey
+
+Runs a function when a keyboard shortcut is pressed. A shortcut is written as
+modifiers and a key joined with `+`, such as `"mod+k"`, `"shift+?"` or
+`"escape"`, and `mod` means Cmd on a Mac and Ctrl elsewhere, so one shortcut
+works on both. It is built on [`useEventListener`](./use-event-listener),
+which you can use directly for key handling that isn't a shortcut. It does not
+handle sequences such as `g` then `i`.
+
+## When to use it
+
+- Opening a command palette or search with `mod+k`.
+- Closing a dialog or panel with `escape`.
+- Adding single-key shortcuts, such as `?` for help, that must not fire while
+  the user types in a field.
+
+## Demo
+
+Click the preview so it has keyboard focus, then try `mod+k`, `?` and a held
+`ArrowUp`.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/CommandPalette.tsx": commandPaletteSource,
+    "/HelpOverlay.tsx": helpOverlaySource,
+    "/HeldKeyCounter.tsx": heldKeyCounterSource,
+  }}
+  activeFile="/CommandPalette.tsx"
+  height={600}
+/>
+
+## Signature
+
+```ts
+function useHotkey(
+  combo: string | readonly string[],
+  handler: (event: KeyboardEvent) => void,
+  options?: UseHotkeyOptions
+): void;
+
+interface UseHotkeyOptions {
+  enabled?: boolean;
+  target?: EventListenerTarget<EventTarget>;
+  preventDefault?: boolean;
+  enableOnFormTags?: boolean;
+  repeat?: boolean;
+}
+```
+
+| Parameter | Type                             | Description                                             |
+| --------- | -------------------------------- | ------------------------------------------------------- |
+| `combo`   | `string \| readonly string[]`    | The shortcut, or an array of shortcuts for one handler. |
+| `handler` | `(event: KeyboardEvent) => void` | Called with the key press when a shortcut matches.      |
+| `options` | `UseHotkeyOptions`               | Optional behavior, described below.                     |
+
+| Option             | Default  | Description                                                                                                         |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `enabled`          | `true`   | Set to `false` to stop listening.                                                                                   |
+| `target`           | `window` | Where to listen: an element, a ref, `document` or `window`. A `null` target attaches nothing.                       |
+| `preventDefault`   | `true`   | Call `preventDefault` on a matching key press.                                                                      |
+| `enableOnFormTags` | `false`  | Fire while focus is in an input, textarea, select or editable element. Shortcuts with `ctrl` or `meta` always fire. |
+| `repeat`           | `false`  | Fire for the repeated presses of a held key.                                                                        |
+
+**Returns:** `void`
+
+## Usage notes
+
+- Modifiers are `mod`, `ctrl`, `meta` (or `cmd`), `alt` (or `option`) and
+  `shift`. They can be written in any order and in any case.
+- Every modifier has to match, so `"mod+k"` does not fire for `mod+shift+k`.
+- The key is compared with `KeyboardEvent.key`, so write the character the key
+  types: `"shift+?"`, not `"shift+/"`. Shift is not compared for a symbol key,
+  because the character already says it. `"?"` and `"shift+?"` are the same.
+- Names such as `esc`, `space`, `plus`, `up`, `down`, `left` and `right` are
+  accepted for keys that are awkward to write. Write `plus` for the `+` key.
+- With `alt`, some layouts type a different character (Option+K gives `˚` on a
+  Mac), so the hook also accepts the physical letter or digit key.
+- A shortcut that can't be parsed never fires and logs a warning in
+  development.
+- Key presses are ignored while an input method editor is composing text.
+- The handler is always the latest one, so an inline function never replaces
+  the listener. Passing a new array with the same shortcuts doesn't either.
+- Nothing happens on the server, and the listener is removed on unmount.
+
+## Examples
+
+Several shortcuts for one handler, listened for on a dialog only and allowed
+while the user types in a field inside it:
+
+```tsx
+const Dialog = ({ onClose }: { onClose: () => void }) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useHotkey(["escape", "mod+w"], onClose, {
+    target: ref,
+    enableOnFormTags: true,
+  });
+
+  return <div ref={ref}>...</div>;
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useHotkey</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-hotkey.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
