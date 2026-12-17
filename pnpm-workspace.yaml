@@ -20,6 +20,11 @@ overrides:
   # minimatch 11 removed, so patches/typedoc@0.28.20.patch switches that call
   # to the equivalent match(path, true).
   "typedoc>minimatch": ^11.0.8
+  # @microsoft/api-extractor and @rushstack/node-core-library pin semver to
+  # exactly 7.7.4, which has a regular expression denial-of-service advisory
+  # fixed in 7.8.6. The 7.x API is unchanged. Library build tooling only.
+  "@microsoft/api-extractor>semver": ^7.8.6
+  "@rushstack/node-core-library>semver": ^7.8.6
   # docs-site (Docusaurus) transitive dependencies
   # css-what below 8.1 has CSS injection and stack exhaustion advisories, and
   # no release of cheerio-select, css-select 4 and 5, or svgo requests 8.1.
