@@ -22,6 +22,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["fetch data from a REST API", "useApi"],
   ["render only after hydration to avoid a mismatch", "useHydrated"],
   ["open the search dialog with cmd+k", "useHotkey"],
+  ["show a message when a request is taking too long", "useElapsed"],
   ["check if the user prefers dark mode", "useMediaQuery"],
   ["resend code button with a countdown", "useCooldown"],
 ];

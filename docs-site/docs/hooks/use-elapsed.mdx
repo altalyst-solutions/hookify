@@ -1,0 +1,95 @@
+---
+title: useElapsed
+sidebar_position: 38
+description: Says whether something has been going on for a given time, such as a slow request, so the page can react once it takes too long.
+keywords:
+  [slow request, taking too long, delay spinner, timeout flag, long wait]
+category: timing
+related: [useTimeout, useCooldown, useNow]
+browserApis: []
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-elapsed/App";
+import slowRequestNoticeSource from "!!raw-loader!@site/src/hook-examples/use-elapsed/SlowRequestNotice";
+import spinnerDelaySource from "!!raw-loader!@site/src/hook-examples/use-elapsed/SpinnerDelay";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-elapsed.ts";
+
+# useElapsed
+
+Returns `true` once a condition has stayed `true` for a given number of
+milliseconds, and `false` again as soon as it stops. It is a value you render
+with, unlike [`useTimeout`](./use-timeout), which runs a function after a
+delay, and [`useCooldown`](./use-cooldown), which counts down seconds.
+
+## When to use it
+
+- Showing "this is taking longer than usual" when a request has been pending
+  for too long.
+- Showing a spinner only after a short delay, so a fast request doesn't flash
+  it.
+- Revealing a hint or a help prompt once the user has stayed in a state for a
+  while.
+
+## Demo
+
+Start a request in each demo. The slow request notice appears after 3 seconds,
+and the spinner only for a request that lasts longer than 300 ms.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/SlowRequestNotice.tsx": slowRequestNoticeSource,
+    "/SpinnerDelay.tsx": spinnerDelaySource,
+  }}
+  activeFile="/SlowRequestNotice.tsx"
+  height={500}
+/>
+
+## Signature
+
+```ts
+function useElapsed(active: boolean, afterMs: number): boolean;
+```
+
+| Parameter | Type      | Description                                                   |
+| --------- | --------- | ------------------------------------------------------------- |
+| `active`  | `boolean` | Whether the thing is going on now.                            |
+| `afterMs` | `number`  | How long, in milliseconds, it has to go on before it is true. |
+
+**Returns:** `boolean` — `true` once `active` has been `true` for `afterMs`
+milliseconds.
+
+## Usage notes
+
+- The count starts from zero each time `active` becomes `true`, and the result
+  is `false` in the same render that `active` becomes `false`.
+- Changing `afterMs` while `active` is `true` starts the count again.
+- The component re-renders only when the result changes.
+- A value of `0` or less becomes `true` on the next timer tick, not in the
+  render that sets `active`.
+- A value above `2147483647` is capped at that number, about 24.8 days,
+  because the browser would otherwise run the timer at once.
+- The result is `false` on the server and in the first render. The timer is
+  cleared on unmount.
+
+## Examples
+
+Delay a spinner so a fast request doesn't flash it:
+
+```tsx
+const showSpinner = useElapsed(isFetching, 300);
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useElapsed</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-elapsed.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
