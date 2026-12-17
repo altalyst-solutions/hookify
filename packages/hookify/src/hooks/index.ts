@@ -9,6 +9,7 @@ export * from "./use-debounced-callback";
 export * from "./use-debounced-value";
 export * from "./use-doc-visible";
 export * from "./use-effect-after-mount";
+export * from "./use-elapsed";
 export * from "./use-element-size";
 export * from "./use-event-listener";
 export * from "./use-frecency";

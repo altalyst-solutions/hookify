@@ -13,6 +13,7 @@
     "useDebouncedValue": "160 B",
     "useDocVisible": "310 B",
     "useEffectAfterMount": "160 B",
+    "useElapsed": "200 B",
     "useElementSize": "580 B",
     "useEventListener": "330 B",
     "useFrecency": "1480 B",
