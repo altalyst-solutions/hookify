@@ -7,7 +7,7 @@ body:
     attributes:
       label: Affected hook(s)
       description: Which hook(s) does this affect?
-      placeholder: e.g. useDebounce
+      placeholder: e.g. useDebouncedCallback
     validations:
       required: true
 

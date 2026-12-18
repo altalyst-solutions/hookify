@@ -181,7 +181,7 @@ the bar.
 - **Helpers:** internal functions get `@param` / `@returns` as well, and
   mention why they exist if it isn't obvious.
 - **Deprecations:** `@deprecated` with the replacement and removal plan; keep the
-  old export working (see `use-debounce.ts`, `use-throttle.ts`). The ESLint
+  old export working until the version that removes it. The ESLint
   plugin's `no-deprecated-hooks` map is generated from them, so a deprecated hook
   also needs `deprecated: true` and `replacedBy` on its docs page, and a
   deprecated type must name its replacement in backticks ("Renamed to

@@ -7,7 +7,7 @@
  *
  * ```sh
  * pnpm size:update                 # add new hooks, remove deleted ones
- * pnpm size:update useDebounce     # also reset a hook's budget to its current size
+ * pnpm size:update useDebouncedValue # also reset a hook's budget to its current size
  * pnpm size:update bundle          # also reset the whole-package budget
  * pnpm size:update testing         # also reset the testing entry's budget
  * pnpm size:update --all           # reset every budget

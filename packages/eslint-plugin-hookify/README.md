@@ -43,13 +43,13 @@ by hand what a hook already does.
 
 ## What it looks like
 
-With the `strict` config, linting a component that uses a deprecated hook and
+With the `strict` config, linting a component that uses a removed hook and
 hand-writes an event listener reports:
 
 ```text
 src/SearchBox.tsx
-  1:10  warning  'useDebounce' is a deprecated hook and will be removed in version
-                 0.16.0. Use 'useDebouncedCallback' instead
+  1:10  warning  'useDebounce' is a hook that was removed in version 0.16.0. Use
+                 'useDebouncedCallback' instead
                  hookify/no-deprecated-hooks
   4:3   warning  Adds an event listener in an effect and removes it in the cleanup;
                  useEventListener does both and always calls the latest handler.
