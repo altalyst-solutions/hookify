@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { hooksData } from "../src/data.ts";
 import { searchHooks, stem, tokenize } from "../src/search.ts";
+import { dataWithDeprecatedHook } from "./deprecated-data.ts";
 
 /**
  * Plain-language problems and the hook that should come first. A change to the
@@ -62,11 +63,12 @@ describe("searchHooks", () => {
   });
 
   it("ranks a replacement above its deprecated alias", () => {
-    const names = searchHooks("debounce", hooksData, 5).map(
+    const names = searchHooks("debounce", dataWithDeprecatedHook, 5).map(
       (result) => result.hook.name
     );
+    expect(names).toContain("useLegacyDebounce");
     expect(names.indexOf("useDebouncedCallback")).toBeLessThan(
-      names.indexOf("useDebounce")
+      names.indexOf("useLegacyDebounce")
     );
   });
 

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { hooksData } from "../src/data.ts";
 import { createServer, type CreateServerOptions } from "../src/server.ts";
+import { dataWithDeprecatedHook } from "./deprecated-data.ts";
 
 /** Clients and temp directories to clean up after each test. */
 const cleanups: (() => Promise<void> | void)[] = [];
@@ -77,16 +78,26 @@ describe("hookify MCP server", () => {
         );
       }
       expect(text).toContain("## Timing (debounce, throttle, timers) (timing)");
-      expect(text).not.toContain("- useDebounce:");
-      expect(text).toMatch(/2 deprecated hooks are hidden/);
+      expect(text).not.toMatch(/hidden/);
+    });
+
+    it("hides deprecated hooks and says how many", async () => {
+      const { text } = await call(
+        await connect({ data: dataWithDeprecatedHook }),
+        "list_hooks"
+      );
+      expect(text).not.toContain("- useLegacyDebounce:");
+      expect(text).toMatch(/1 deprecated hook is hidden/);
     });
 
     it("includes deprecated hooks with their replacement when asked", async () => {
-      const { text } = await call(await connect(), "list_hooks", {
-        includeDeprecated: true,
-      });
+      const { text } = await call(
+        await connect({ data: dataWithDeprecatedHook }),
+        "list_hooks",
+        { includeDeprecated: true }
+      );
       expect(text).toMatch(
-        /- useDebounce: .*Deprecated: use useDebouncedCallback\./
+        /- useLegacyDebounce: .*Deprecated: use useDebouncedCallback\./
       );
       expect(text).not.toMatch(/hidden/);
     });
@@ -187,11 +198,13 @@ describe("hookify MCP server", () => {
     });
 
     it("points a deprecated hook at its replacement", async () => {
-      const { text } = await call(await connect(), "get_hook", {
-        name: "useThrottle",
-      });
+      const { text } = await call(
+        await connect({ data: dataWithDeprecatedHook }),
+        "get_hook",
+        { name: "useLegacyDebounce" }
+      );
       expect(text).toMatch(
-        /\*\*Deprecated\.\*\* Use useThrottledValue instead\./
+        /\*\*Deprecated\.\*\* Use useDebouncedCallback instead\./
       );
     });
 

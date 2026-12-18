@@ -124,7 +124,7 @@ describe("hooks data", () => {
         .map((match) => match[1])
     );
     expect(findHook("useClipboard")?.testing).toEqual(["installClipboard"]);
-    expect(findHook("useDebounce")?.testing).toEqual([]);
+    expect(findHook("useDebouncedValue")?.testing).toEqual([]);
     for (const hook of hooksData.hooks) {
       for (const helper of hook.testing) {
         expect(exports.has(helper), `${hook.name}: ${helper}`).toBe(true);
@@ -132,12 +132,8 @@ describe("hooks data", () => {
     }
   });
 
-  it("points deprecated hooks at an existing, current replacement", () => {
+  it("points any deprecated hook at an existing, current replacement", () => {
     const deprecated = hooksData.hooks.filter((hook) => hook.deprecated);
-    expect(deprecated.map((hook) => hook.name).sort()).toEqual([
-      "useDebounce",
-      "useThrottle",
-    ]);
     for (const hook of deprecated) {
       const replacement = findHook(hook.deprecated!.replacedBy);
       expect(replacement?.deprecated, hook.name).toBeUndefined();

@@ -20,9 +20,9 @@ const javascript = new RuleTester({
 
 /**
  * Builds the error that the rule reports for an export that the library has
- * scheduled for removal.
+ * removed.
  *
- * @param name - The deprecated name.
+ * @param name - The removed name.
  * @param kind - Whether it is a hook or a type.
  * @param replacement - What replaces it.
  * @returns A RuleTester error with the message data.
@@ -32,7 +32,7 @@ const deprecated = (
   kind: "hook" | "type",
   replacement: string
 ) => ({
-  messageId: "scheduled" as const,
+  messageId: "removed" as const,
   data: { name, kind, replacement, removedIn: "0.16.0" },
 });
 

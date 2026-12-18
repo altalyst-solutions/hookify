@@ -159,7 +159,7 @@ describe("with eslint-plugin-react-hooks", () => {
     expect(messages).toEqual([]);
   });
 
-  it("also reports deprecated hooks in the same run", async () => {
+  it("also reports removed hooks in the same run", async () => {
     const code = `
       import { useDebounce } from "@altalyst/hookify";
       export const run = useDebounce;`;
@@ -167,7 +167,9 @@ describe("with eslint-plugin-react-hooks", () => {
     expect(messages).toEqual([
       {
         ruleId: "hookify/no-deprecated-hooks",
-        message: expect.stringContaining("'useDebounce' is a deprecated hook"),
+        message: expect.stringContaining(
+          "'useDebounce' is a hook that was removed"
+        ),
       },
     ]);
   });
@@ -207,7 +209,7 @@ describe("a project using the compiled package", () => {
           ruleId: "hookify/no-deprecated-hooks",
           severity: 1,
           message: expect.stringContaining(
-            "'useDebounce' is a deprecated hook"
+            "'useDebounce' is a hook that was removed"
           ),
         },
         {
