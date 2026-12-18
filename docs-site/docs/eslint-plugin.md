@@ -122,10 +122,11 @@ these two hooks to your pattern.
 
 ### `hookify/no-deprecated-hooks`
 
-Reports imports of hooks and types that Hookify has deprecated, such as
-[`useDebounce`](/hooks/use-debounce) and [`useThrottle`](/hooks/use-throttle),
-and replaces them with their successors. It is a fixable rule, so
-`eslint --fix` migrates your code.
+Reports imports of hooks and types that Hookify has deprecated or removed, such
+as `useDebounce` and `useThrottle`, and replaces them with their successors. It
+is a fixable rule, so `eslint --fix` migrates your code. It keeps migrating a
+name after the library removes it, so it also helps when you upgrade from an
+older release.
 
 ```ts
 // Before

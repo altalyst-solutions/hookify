@@ -103,9 +103,9 @@ on `main` but not yet released, browse the
 [unreleased docs](https://altalyst-solutions.github.io/hookify/next/hooks); the
 version menu in the top right switches between the two.
 
-`useDebounce` and `useThrottle` are deprecated aliases of `useDebouncedCallback`
-and `useThrottledValue`, kept for compatibility and due to be removed in version
-0.16.0.
+`useDebounce` and `useThrottle`, the deprecated aliases of
+`useDebouncedCallback` and `useThrottledValue`, were removed in version 0.16.0.
+The ESLint plugin's `no-deprecated-hooks` rule rewrites them for you.
 
 ## Using hookify with AI agents
 

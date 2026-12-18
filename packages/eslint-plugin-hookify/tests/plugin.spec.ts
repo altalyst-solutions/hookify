@@ -92,7 +92,7 @@ describe("the plugin", () => {
       ruleId: "hookify/no-deprecated-hooks",
       severity: 2,
       message:
-        "'useDebounce' is a deprecated hook and will be removed in version 0.16.0. Use 'useDebouncedCallback' instead.",
+        "'useDebounce' is a hook that was removed in version 0.16.0. Use 'useDebouncedCallback' instead.",
     });
   });
 
@@ -157,22 +157,25 @@ describe("the plugin", () => {
 });
 
 describe("the deprecation map", () => {
-  it("lists exactly the library's deprecated hooks and types, with when they go", () => {
+  it("lists the removed hooks and types, with the version that removed them and what replaces them", () => {
     expect(deprecations).toEqual({
       useDebounce: {
         kind: "hook",
         replacement: "useDebouncedCallback",
         removedIn: "0.16.0",
+        removed: true,
       },
       useThrottle: {
         kind: "hook",
         replacement: "useThrottledValue",
         removedIn: "0.16.0",
+        removed: true,
       },
       UseThrottleOptions: {
         kind: "type",
         replacement: "UseThrottledValueOptions",
         removedIn: "0.16.0",
+        removed: true,
       },
     });
   });
