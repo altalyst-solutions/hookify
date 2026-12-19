@@ -113,8 +113,7 @@ To match an older hookify exactly, pin the server release that describes it,
 for example `npx -y @altalyst/hookify-mcp@0.1.0`. The server reports the
 hookify version it describes in its answers: `list_hooks` starts with it, and
 `get_hook` shows it next to the import. Its
-[changelog](https://github.com/altalyst-solutions/hookify/blob/main/packages/hookify-mcp/CHANGELOG.md)
-lists every release.
+[changelog](/changelog/hookify-mcp) lists every release.
 
 ## Troubleshooting
 

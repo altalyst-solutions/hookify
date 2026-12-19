@@ -215,3 +215,32 @@ export const renderChangelogPage = (
 
   return `${[frontMatter, intro, ...sections].join("\n\n")}\n`;
 };
+
+/**
+ * Builds the Markdown of the page at `/changelog`, which lists the packages
+ * that have a changelog page, in sidebar order, so a reader can pick one. It
+ * is the first page of the changelog sidebar.
+ *
+ * @param packages - The packages that have a page.
+ * @returns The content of the page.
+ */
+export const renderChangelogIndex = (packages: ChangelogPackage[]) => {
+  const frontMatter = [
+    "---",
+    'title: "Changelog"',
+    'description: "Release notes for the Hookify library, its MCP server and its ESLint plugin."',
+    'slug: "/changelog"',
+    'sidebar_label: "Overview"',
+    "sidebar_position: 0",
+    "---",
+  ].join("\n");
+
+  const list = [...packages]
+    .sort((a, b) => a.position - b.position)
+    .map(
+      ({ name, slug, summary }) => `- [\`${name}\`](./${slug}.md): ${summary}`
+    )
+    .join("\n");
+
+  return `${frontMatter}\n\nWhat changed in each release of the packages published from this repository, newest first. The pages are generated from the packages' changelogs.\n\n${list}\n`;
+};

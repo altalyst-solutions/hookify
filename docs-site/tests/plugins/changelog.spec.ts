@@ -10,6 +10,7 @@ import {
   type ChangelogPackage,
   escapeMdx,
   parseChangelog,
+  renderChangelogIndex,
   renderChangelogPage,
   resolveRelativeLinks,
 } from "../../plugins/changelog/transform";
@@ -176,6 +177,30 @@ describe("renderChangelogPage", () => {
   });
 });
 
+describe("renderChangelogIndex", () => {
+  const other: ChangelogPackage = {
+    ...PKG,
+    name: "@scope/other",
+    slug: "other",
+    position: 1,
+    summary: "Another one.",
+  };
+  const page = renderChangelogIndex([PKG, other]);
+
+  it("is the first page of the changelog sidebar at /changelog", () => {
+    expect(page).toContain('slug: "/changelog"');
+    expect(page).toContain("sidebar_position: 0");
+  });
+
+  it("lists each package with a link to its page, in sidebar order", () => {
+    const first = page.indexOf("[`@scope/other`](./other.md): Another one.");
+    const second = page.indexOf("[`@scope/lib`](./lib.md): A library.");
+
+    expect(first).toBeGreaterThan(-1);
+    expect(second).toBeGreaterThan(first);
+  });
+});
+
 describe("changelogPlugin", () => {
   let root: string;
   let siteDir: string;
@@ -215,6 +240,26 @@ describe("changelogPlugin", () => {
     expect(page).toContain("## 1.0.0 {/* #v1.0.0 */}");
     expect(page).toContain("- First.");
     expect(page).toContain("https://github.com/org/repo/blob/");
+  });
+
+  it("writes an index that lists only the packages that have a page", () => {
+    writeChangelog("lib", "## 1.0.0\n\n- First.\n");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const missing = {
+      ...PKG,
+      folder: "missing",
+      name: "@scope/missing",
+      slug: "missing",
+    };
+
+    changelogPlugin({ packages: [PKG, missing] })(context());
+
+    const index = fs.readFileSync(
+      path.join(siteDir, "docs/changelog/index.md"),
+      "utf8"
+    );
+    expect(index).toContain("./lib.md");
+    expect(index).not.toContain("missing");
   });
 
   it("removes pages left from an earlier build", () => {

@@ -89,7 +89,8 @@ const config: Config = {
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
-    // Turns each package's CHANGELOG.md into a page under /changelog.
+    // Turns each package's CHANGELOG.md into a page under /changelog, and adds
+    // an index page that lists them.
     changelogPlugin({
       packages: [
         {
@@ -99,6 +100,23 @@ const config: Config = {
           label: "Hookify",
           position: 1,
           summary: "The React hooks library.",
+        },
+        {
+          folder: "hookify-mcp",
+          name: "@altalyst/hookify-mcp",
+          slug: "hookify-mcp",
+          label: "MCP server",
+          position: 2,
+          summary:
+            "The MCP server that gives AI coding agents the docs of every hook.",
+        },
+        {
+          folder: "eslint-plugin-hookify",
+          name: "@altalyst/eslint-plugin-hookify",
+          slug: "eslint-plugin",
+          label: "ESLint plugin",
+          position: 3,
+          summary: "The ESLint rules for Hookify.",
         },
       ],
     }),

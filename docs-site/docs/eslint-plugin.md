@@ -28,6 +28,8 @@ It needs ESLint 9 with a flat config (`eslint.config.js`), and Node.js 22 or
 later. It works from an ES module config and from a CommonJS one, and has
 no dependencies of its own.
 
+The [changelog](/changelog/eslint-plugin) lists what each release changed.
+
 ## Set it up
 
 Add the recommended config to your flat config. If you use

@@ -7,6 +7,7 @@ import { readGitRevision } from "../git-revision";
 import {
   type ChangelogPackage,
   parseChangelog,
+  renderChangelogIndex,
   renderChangelogPage,
 } from "./transform";
 
@@ -20,9 +21,9 @@ interface ChangelogPluginOptions {
 export const CHANGELOG_DIR = "docs/changelog";
 
 /**
- * Writes a docs page for each package's `CHANGELOG.md` into
- * `docs/changelog`, which is gitignored and never edited by hand. It works the
- * way `docusaurus-plugin-typedoc` does for the API reference: the pages are
+ * Writes a docs page for each package's `CHANGELOG.md`, and an index page that
+ * lists them, into `docs/changelog`, which is gitignored and never edited by
+ * hand. It works the way `docusaurus-plugin-typedoc` does for the API reference: the pages are
  * written when the plugin is created, which is before the docs plugin reads
  * the `docs` folder, and the folder is emptied first so a package that is no
  * longer listed leaves no page behind.
@@ -48,6 +49,8 @@ export const changelogPlugin =
     fs.rmSync(outDir, { recursive: true, force: true });
     fs.mkdirSync(outDir, { recursive: true });
 
+    const written: ChangelogPackage[] = [];
+
     for (const pkg of options.packages) {
       const source = path.join(
         repoRoot,
@@ -63,6 +66,14 @@ export const changelogPlugin =
       fs.writeFileSync(
         path.join(outDir, `${pkg.slug}.md`),
         renderChangelogPage(pkg, versions, links)
+      );
+      written.push(pkg);
+    }
+
+    if (written.length > 0) {
+      fs.writeFileSync(
+        path.join(outDir, "index.md"),
+        renderChangelogIndex(written)
       );
     }
 
