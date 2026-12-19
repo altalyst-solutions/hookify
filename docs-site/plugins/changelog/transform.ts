@@ -37,6 +37,26 @@ export interface ChangelogLinks {
   revision: string;
 }
 
+/** The bump types of a changeset, most significant first. */
+export const BUMP_TYPES = ["major", "minor", "patch"] as const;
+
+/** How much a changeset bumps a package. */
+export type BumpType = (typeof BUMP_TYPES)[number];
+
+/** A change that is merged but not released yet, from one changeset. */
+export interface PendingChange {
+  /** How much the changeset bumps the package. */
+  bump: BumpType;
+  /** What the changeset says, as Markdown. */
+  body: string;
+}
+
+/**
+ * A line of a changeset's front matter, such as
+ * `"@altalyst/hookify": minor`. Group 1 is the package and group 2 the bump.
+ */
+const BUMP_LINE = /^\s*"?([^":\s]+)"?\s*:\s*(major|minor|patch)\s*$/;
+
 /**
  * A version heading as Changesets writes it (`## 0.15.2`) or as it was written
  * by hand before (`## 0.5.1 - 2026-09-24`). Group 1 is the version and group 2
@@ -102,6 +122,41 @@ export const parseChangelog = (source: string): ChangelogVersion[] => {
 };
 
 /**
+ * Reads one pending changeset, a file in `.changeset` such as:
+ *
+ * ```md
+ * ---
+ * "@altalyst/hookify": minor
+ * ---
+ *
+ * Adds a hook.
+ * ```
+ *
+ * The front matter is read line by line, since it only ever lists packages and
+ * bumps, which keeps the docs site free of a YAML dependency.
+ *
+ * @param source - The contents of the changeset file.
+ * @param packageName - The package to read the change for.
+ * @returns The change, or `undefined` when the file has no front matter, does
+ *   not bump the package, or has no text.
+ */
+export const parseChangeset = (
+  source: string,
+  packageName: string
+): PendingChange | undefined => {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
+  if (!match) {
+    return undefined;
+  }
+  const bump = match[1]
+    .split(/\r?\n/)
+    .map((line) => BUMP_LINE.exec(line))
+    .find((found) => found?.[1] === packageName)?.[2] as BumpType | undefined;
+  const body = match[2].trim();
+  return bump && body ? { bump, body } : undefined;
+};
+
+/**
  * Applies a change to the prose of a Markdown text only: not to fenced code
  * blocks and not to inline code, which must stay as written.
  *
@@ -163,21 +218,63 @@ export const resolveRelativeLinks = (text: string, base: string) =>
     )
   );
 
+/** The heading of each bump type, as Changesets writes them in a changelog. */
+const BUMP_HEADINGS: Record<BumpType, string> = {
+  major: "Major Changes",
+  minor: "Minor Changes",
+  patch: "Patch Changes",
+};
+
+/**
+ * Builds the "Unreleased" section of a changelog page from the pending
+ * changesets of a package, grouped by bump type like a release is. Its heading
+ * id is `unreleased`.
+ *
+ * @param changes - The pending changes of the package.
+ * @param folderUrl - The URL of the package's folder, for relative links.
+ * @returns The Markdown of the section.
+ */
+const renderUnreleased = (changes: PendingChange[], folderUrl: string) => {
+  const groups = BUMP_TYPES.flatMap((bump) => {
+    const bodies = changes
+      .filter((change) => change.bump === bump)
+      .map(({ body }) =>
+        // A bullet per change, with its other lines indented under it.
+        `- ${escapeMdx(resolveRelativeLinks(body, folderUrl))}`
+          .split("\n")
+          .map((line, index) => (index === 0 || !line ? line : `  ${line}`))
+          .join("\n")
+      );
+    return bodies.length > 0
+      ? [`### ${BUMP_HEADINGS[bump]}\n\n${bodies.join("\n")}`]
+      : [];
+  });
+
+  return [
+    "## Unreleased {/* #unreleased */}",
+    "These changes are merged but not released yet, and they may be reworded when the release is made.",
+    ...groups,
+  ].join("\n\n");
+};
+
 /**
  * Builds the Markdown of one package's changelog page: its front matter, a
- * short introduction and a section per release. Each release heading gets the
+ * short introduction, the unreleased changes if there are any, and a section
+ * per release. Each release heading gets the
  * id from {@link versionAnchor}, so a link such as
  * `/changelog/hookify#v0.15.2` lands on it.
  *
  * @param pkg - The package the page is about.
  * @param versions - The package's releases, from {@link parseChangelog}.
  * @param links - Where the package's files are published.
+ * @param pending - The package's pending changes, which are listed first.
  * @returns The content of the page.
  */
 export const renderChangelogPage = (
   pkg: ChangelogPackage,
   versions: ChangelogVersion[],
-  links: ChangelogLinks
+  links: ChangelogLinks,
+  pending: PendingChange[] = []
 ) => {
   const folderUrl = `${links.repository}/blob/${links.revision}/packages/${pkg.folder}/`;
   const frontMatter = [
@@ -206,7 +303,10 @@ export const renderChangelogPage = (
     return `${heading}\n\n${escapeMdx(resolveRelativeLinks(body, folderUrl))}`;
   });
 
-  return `${[frontMatter, intro, ...sections].join("\n\n")}\n`;
+  const unreleased =
+    pending.length > 0 ? [renderUnreleased(pending, folderUrl)] : [];
+
+  return `${[frontMatter, intro, ...unreleased, ...sections].join("\n\n")}\n`;
 };
 
 /**

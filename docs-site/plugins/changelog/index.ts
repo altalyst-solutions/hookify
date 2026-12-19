@@ -7,6 +7,7 @@ import { readGitRevision } from "../git-revision";
 import {
   type ChangelogPackage,
   parseChangelog,
+  parseChangeset,
   renderChangelogIndex,
   renderChangelogPage,
 } from "./transform";
@@ -15,10 +16,31 @@ import {
 interface ChangelogPluginOptions {
   /** The packages whose changelogs get a page, in sidebar order. */
   packages: ChangelogPackage[];
+  /**
+   * Whether to list the pending changesets in `.changeset` as an "Unreleased"
+   * section at the top of each page. Only the next docs set it, since the
+   * stable docs describe a release.
+   */
+  includeUnreleased?: boolean;
 }
 
 /** The folder of the generated pages, relative to the docs site. */
 export const CHANGELOG_DIR = "docs/changelog";
+
+/**
+ * Reads the pending changesets, in file name order so the output is stable.
+ *
+ * @param changesetDir - The `.changeset` folder.
+ * @returns The text of each changeset. The folder's README is not one.
+ */
+const readChangesets = (changesetDir: string) =>
+  fs.existsSync(changesetDir)
+    ? fs
+        .readdirSync(changesetDir)
+        .filter((file) => file.endsWith(".md") && file !== "README.md")
+        .sort()
+        .map((file) => fs.readFileSync(path.join(changesetDir, file), "utf8"))
+    : [];
 
 /**
  * Writes a docs page for each package's `CHANGELOG.md`, and an index page that
@@ -49,6 +71,9 @@ export const changelogPlugin =
     fs.rmSync(outDir, { recursive: true, force: true });
     fs.mkdirSync(outDir, { recursive: true });
 
+    const changesets = options.includeUnreleased
+      ? readChangesets(path.join(repoRoot, ".changeset"))
+      : [];
     const written: ChangelogPackage[] = [];
 
     for (const pkg of options.packages) {
@@ -65,7 +90,12 @@ export const changelogPlugin =
       const versions = parseChangelog(fs.readFileSync(source, "utf8"));
       fs.writeFileSync(
         path.join(outDir, `${pkg.slug}.md`),
-        renderChangelogPage(pkg, versions, links)
+        renderChangelogPage(
+          pkg,
+          versions,
+          links,
+          changesets.flatMap((source) => parseChangeset(source, pkg.name) ?? [])
+        )
       );
       written.push(pkg);
     }

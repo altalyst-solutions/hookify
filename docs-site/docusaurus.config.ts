@@ -93,6 +93,8 @@ const config: Config = {
     // Turns each package's CHANGELOG.md into a page under /changelog, and adds
     // an index page that lists them.
     changelogPlugin({
+      // Only the next docs list the changes that are not released yet.
+      includeUnreleased: isNext,
       packages: [
         {
           folder: "hookify",
