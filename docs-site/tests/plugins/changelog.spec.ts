@@ -10,6 +10,7 @@ import {
   type ChangelogPackage,
   escapeMdx,
   parseChangelog,
+  parseChangeset,
   renderChangelogIndex,
   renderChangelogPage,
   resolveRelativeLinks,
@@ -81,6 +82,52 @@ describe("parseChangelog", () => {
   it("returns nothing for an empty file or one without releases", () => {
     expect(parseChangelog("")).toEqual([]);
     expect(parseChangelog("# Title\n\nNothing yet.\n")).toEqual([]);
+  });
+});
+
+describe("parseChangeset", () => {
+  const changeset = (frontMatter: string, body = "Adds a thing.") =>
+    `---\n${frontMatter}\n---\n\n${body}\n`;
+
+  it("reads the bump and the text for the package", () => {
+    expect(
+      parseChangeset(
+        changeset('"@scope/lib": minor\n"@scope/other": patch'),
+        "@scope/other"
+      )
+    ).toEqual({ bump: "patch", body: "Adds a thing." });
+  });
+
+  it("keeps a multi-line body as written", () => {
+    expect(
+      parseChangeset(
+        changeset('"@scope/lib": major', "Line one.\n\n- Two"),
+        "@scope/lib"
+      )?.body
+    ).toBe("Line one.\n\n- Two");
+  });
+
+  it("returns nothing when the package is not bumped", () => {
+    expect(
+      parseChangeset(changeset('"@scope/other": minor'), "@scope/lib")
+    ).toBeUndefined();
+  });
+
+  it("returns nothing for an empty changeset, one without text or without front matter", () => {
+    expect(parseChangeset("---\n---\n", "@scope/lib")).toBeUndefined();
+    expect(
+      parseChangeset(changeset('"@scope/lib": minor', ""), "@scope/lib")
+    ).toBeUndefined();
+    expect(parseChangeset("No front matter.", "@scope/lib")).toBeUndefined();
+  });
+
+  it("accepts Windows line endings", () => {
+    expect(
+      parseChangeset(
+        '---\r\n"@scope/lib": patch\r\n---\r\n\r\nFix.\r\n',
+        "@scope/lib"
+      )
+    ).toEqual({ bump: "patch", body: "Fix." });
   });
 });
 
@@ -172,6 +219,42 @@ describe("renderChangelogPage", () => {
     expect(page).not.toContain("CONTRIBUTING");
   });
 
+  describe("with pending changes", () => {
+    const pending = renderChangelogPage(PKG, parseChangelog(SOURCE), LINKS, [
+      { bump: "patch", body: "Fixes `a<b>`." },
+      {
+        bump: "major",
+        body: "Removes Foo<T>.\n\nSee [the guide](./GUIDE.md).",
+      },
+      { bump: "patch", body: "Another fix." },
+    ]);
+
+    it("lists them first, as Unreleased with the id unreleased", () => {
+      expect(pending).toContain("## Unreleased {/* #unreleased */}");
+      expect(pending.indexOf("## Unreleased")).toBeLessThan(
+        pending.indexOf("## 0.2.0")
+      );
+    });
+
+    it("groups them by bump type, most significant first", () => {
+      expect(pending.indexOf("### Major Changes")).toBeLessThan(
+        pending.indexOf("### Patch Changes")
+      );
+      expect(pending).not.toContain("### Minor Changes\n\n- Fix");
+      expect(pending).toContain("- Fixes `a<b>`.\n- Another fix.");
+    });
+
+    it("indents the rest of a change under its bullet and escapes it", () => {
+      expect(pending).toContain(
+        "- Removes Foo&lt;T>.\n\n  See [the guide](https://github.com/org/repo/blob/abc123/packages/lib/GUIDE.md)."
+      );
+    });
+  });
+
+  it("has no Unreleased section without pending changes", () => {
+    expect(page).not.toContain("Unreleased");
+  });
+
   it("renders a page with no releases", () => {
     expect(renderChangelogPage(PKG, [], LINKS)).not.toContain("## ");
   });
@@ -240,6 +323,51 @@ describe("changelogPlugin", () => {
     expect(page).toContain("## 1.0.0 {/* #v1.0.0 */}");
     expect(page).toContain("- First.");
     expect(page).toContain("https://github.com/org/repo/blob/");
+  });
+
+  describe("includeUnreleased", () => {
+    const writeChangeset = (name: string, text: string) => {
+      fs.mkdirSync(path.join(root, ".changeset"), { recursive: true });
+      fs.writeFileSync(path.join(root, ".changeset", name), text);
+    };
+    const read = () =>
+      fs.readFileSync(path.join(siteDir, "docs/changelog/lib.md"), "utf8");
+
+    beforeEach(() => {
+      writeChangelog("lib", "## 1.0.0\n\n- First.\n");
+      writeChangeset("README.md", "# Changesets\n");
+      writeChangeset("b.md", '---\n"@scope/lib": patch\n---\n\nSecond.\n');
+      writeChangeset(
+        "a.md",
+        '---\n"@scope/lib": patch\n---\n\nFirst pending.\n'
+      );
+      writeChangeset("c.md", '---\n"@scope/other": minor\n---\n\nNot ours.\n');
+    });
+
+    it("lists the package's pending changesets in file order", () => {
+      changelogPlugin({ packages: [PKG], includeUnreleased: true })(context());
+
+      const page = read();
+      expect(page).toContain("## Unreleased");
+      expect(page.indexOf("First pending.")).toBeLessThan(
+        page.indexOf("Second.")
+      );
+      expect(page).not.toContain("Not ours.");
+      expect(page).not.toContain("# Changesets");
+    });
+
+    it("lists nothing by default", () => {
+      changelogPlugin({ packages: [PKG] })(context());
+
+      expect(read()).not.toContain("Unreleased");
+    });
+
+    it("has no section when nothing is pending or there is no folder", () => {
+      fs.rmSync(path.join(root, ".changeset"), { recursive: true });
+      changelogPlugin({ packages: [PKG], includeUnreleased: true })(context());
+
+      expect(read()).not.toContain("Unreleased");
+    });
   });
 
   it("writes an index that lists only the packages that have a page", () => {
