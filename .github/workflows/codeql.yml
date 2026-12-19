@@ -1,0 +1,50 @@
+name: CodeQL
+
+# Replaces GitHub's default setup for code scanning. Default setup does not
+# analyze pull requests that come from forks, so the code scanning rule in the
+# main ruleset could never be satisfied for them. Code scanning always accepts
+# results from the pull_request event, even with a fork's read-only token.
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 5 * * 2" # Tuesdays 09:00 GMT+4 (GitHub cron is always UTC)
+  workflow_dispatch:
+
+permissions: {} # deny-all default; the job below grants only what it needs
+
+jobs:
+  analyze:
+    if: ${{ github.repository == 'altalyst-solutions/hookify' }}
+    name: analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # uploads the results to code scanning
+    strategy:
+      fail-fast: false # report both languages even if one fails
+      matrix:
+        language:
+          - actions
+          - javascript-typescript
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: "/language:${{ matrix.language }}"
