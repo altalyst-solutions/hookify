@@ -1,0 +1,64 @@
+name: Workflow Security
+
+# Audits the workflow files for insecure patterns (unpinned third-party
+# actions, template injection, persisted credentials, over-broad permissions).
+# Findings are reported as annotations instead of code scanning alerts, so the
+# job works for pull requests from forks, whose token is read-only.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/**"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/**"
+  workflow_dispatch:
+
+permissions: {} # deny-all default; the job below grants only what it needs
+
+env:
+  ZIZMOR_VERSION: "1.33.1"
+
+jobs:
+  zizmor:
+    if: ${{ github.repository == 'altalyst-solutions/hookify' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Audit workflows
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
+          config: .github/zizmor.yml
+          min-severity: medium
+          version: ${{ env.ZIZMOR_VERSION }}
+
+      # The action only emits annotations, so this repeats the audit in plain
+      # text to list the findings (or the lack of them) on the run's Summary
+      # tab. It runs even when the audit step fails, and uses the same
+      # version so both report the same findings.
+      - name: Write audit summary
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Workflow security audit"
+            echo
+            echo "zizmor ${ZIZMOR_VERSION}, findings of medium severity or higher."
+            echo
+            echo '```text'
+            pipx run "zizmor==${ZIZMOR_VERSION}" --config .github/zizmor.yml \
+              --min-severity medium --color never --no-progress .github 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

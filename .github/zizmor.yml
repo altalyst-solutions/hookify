@@ -1,0 +1,9 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub's own actions may be pinned to a version tag. Everything
+        # else must be pinned to a full commit SHA, because a moved tag on a
+        # third-party action would run its code with this repo's tokens.
+        actions/*: ref-pin
+        "*": hash-pin

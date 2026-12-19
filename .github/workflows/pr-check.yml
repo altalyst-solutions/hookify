@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
@@ -86,6 +88,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
@@ -129,6 +133,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: List consumer fixtures
         id: list
@@ -147,6 +153,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
@@ -160,7 +168,9 @@ jobs:
         run: pnpm -F @altalyst/eslint-plugin-hookify build
 
       - name: Run ${{ matrix.fixture }} fixture
-        run: pnpm test:consumers ${{ matrix.fixture }}
+        run: pnpm test:consumers "$FIXTURE"
+        env:
+          FIXTURE: ${{ matrix.fixture }}
 
   # Single, stable status check that summarizes a dynamic matrix. Matrix job
   # names change with the matrix (new, renamed or removed entries), so requiring
@@ -195,6 +205,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
@@ -234,6 +246,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
@@ -264,6 +278,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Node and install dependencies
         uses: ./.github/actions/setup-deps
