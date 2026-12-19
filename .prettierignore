@@ -2,5 +2,6 @@ pnpm-lock.yaml
 docs-site/build
 docs-site/.docusaurus
 docs-site/docs/api
+docs-site/docs/changelog
 packages/hookify-mcp/src/generated
 packages/eslint-plugin-hookify/src/generated
