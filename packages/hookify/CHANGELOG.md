@@ -18,6 +18,18 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.16.0
+
+### Minor Changes
+
+- [#213](https://github.com/altalyst-solutions/hookify/pull/213) [`062fdf4`](https://github.com/altalyst-solutions/hookify/commit/062fdf46a04dc898b91ed81e78234a76381e848e) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useElapsed`, a hook that returns `true` once a condition has stayed `true` for a given number of milliseconds, and `false` again as soon as it stops. Use it to show a "this is taking longer than usual" message, or to show a spinner only if a request is not fast.
+
+- [#212](https://github.com/altalyst-solutions/hookify/pull/212) [`e698359`](https://github.com/altalyst-solutions/hookify/commit/e698359af1440347091d7941de3ded3a0aa57df7) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useHotkey`, a hook that runs a function when a keyboard shortcut such as `"mod+k"` is pressed. `mod` means Cmd on a Mac and Ctrl elsewhere. It accepts one shortcut or an array, ignores shortcuts typed into form fields and the repeated presses of a held key unless you opt in, and can listen on an element, a ref, `document` or `window`.
+
+- [#210](https://github.com/altalyst-solutions/hookify/pull/210) [`6674485`](https://github.com/altalyst-solutions/hookify/commit/667448595bbd26297f942b8173e6974b9b8d68a3) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useHydrated`, a hook that returns `false` on the server and during hydration and `true` once the page is live in the browser. Use it to leave out markup that needs a script until hydration, or to show a browser-only value without a hydration mismatch.
+
+- [#215](https://github.com/altalyst-solutions/hookify/pull/215) [`4e111be`](https://github.com/altalyst-solutions/hookify/commit/4e111bee2ebcf1f60288c7799343d3d559b9a793) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - **Breaking:** remove the deprecated `useDebounce` and `useThrottle` hooks and the deprecated `UseThrottleOptions` type, which were announced for removal in 0.16.0. Replace `useDebounce` with `useDebouncedCallback` (same arguments and behavior), `useThrottle` with `useThrottledValue` (same arguments and behavior) and `UseThrottleOptions` with `UseThrottledValueOptions`. The `hookify/no-deprecated-hooks` rule in `@altalyst/eslint-plugin-hookify` migrates all three with `eslint --fix`.
+
 ## 0.15.2
 
 ### Patch Changes

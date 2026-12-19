@@ -1,5 +1,11 @@
 # @altalyst/eslint-plugin-hookify
 
+## 0.1.4
+
+### Patch Changes
+
+- [#215](https://github.com/altalyst-solutions/hookify/pull/215) [`4e111be`](https://github.com/altalyst-solutions/hookify/commit/4e111bee2ebcf1f60288c7799343d3d559b9a793) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - `hookify/no-deprecated-hooks` now reports `useDebounce`, `useThrottle` and `UseThrottleOptions` as removed in version 0.16.0, instead of as scheduled for removal, because `@altalyst/hookify` 0.16.0 no longer exports them. It still fixes them with `eslint --fix`, so code written against an older release migrates the same way.
+
 ## 0.1.3
 
 ### Patch Changes
