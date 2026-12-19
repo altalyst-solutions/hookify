@@ -1,3 +1,5 @@
+import { versionAnchor } from "../../src/lib/changelog";
+
 /** One release in a changelog. */
 export interface ChangelogVersion {
   /** The version number, such as `0.15.2`. */
@@ -160,15 +162,6 @@ export const resolveRelativeLinks = (text: string, base: string) =>
       (_match, target: string) => `](${new URL(target, base).href})`
     )
   );
-
-/**
- * Makes the id of a release heading from its version, matching the release
- * tags: `0.15.2` becomes `v0.15.2`.
- *
- * @param version - The version number, such as `0.15.2`.
- * @returns The heading id, such as `v0.15.2`.
- */
-export const versionAnchor = (version: string) => `v${version}`;
 
 /**
  * Builds the Markdown of one package's changelog page: its front matter, a
