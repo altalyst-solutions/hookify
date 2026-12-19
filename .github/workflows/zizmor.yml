@@ -8,13 +8,9 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - ".github/**"
   push:
     branches:
       - main
-    paths:
-      - ".github/**"
   workflow_dispatch:
 
 permissions: {} # deny-all default; the job below grants only what it needs
