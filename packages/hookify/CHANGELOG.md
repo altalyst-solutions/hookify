@@ -18,6 +18,12 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.16.1
+
+### Patch Changes
+
+- [#226](https://github.com/altalyst-solutions/hookify/pull/226) [`4acf531`](https://github.com/altalyst-solutions/hookify/commit/4acf53125f97a4ec0fc162ae270a40789edd6474) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - There are no code changes in this release. It publishes the same code again so that the stable documentation site is rebuilt from the new tag with the new changelog pages, which show the release notes of Hookify, the MCP server and the ESLint plugin on the site, and with the fix that stops the link next to a heading from overlapping the heading text.
+
 ## 0.16.0
 
 ### Minor Changes
