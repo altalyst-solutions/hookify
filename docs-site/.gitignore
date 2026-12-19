@@ -11,6 +11,10 @@
 # TypeDoc-generated API reference (regenerated on every build)
 /docs/api
 
+# Changelog pages generated from the packages' CHANGELOG.md files (regenerated
+# on every build)
+/docs/changelog
+
 # Misc
 .DS_Store
 .env.local

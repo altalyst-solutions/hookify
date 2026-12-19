@@ -1,6 +1,7 @@
 import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 
+import { changelogPlugin } from "./plugins/changelog";
 import { demoSourcePlugin } from "./plugins/demo-source";
 import { readGitRevision } from "./plugins/git-revision";
 import { hookDataPlugin } from "./plugins/hook-data";
@@ -88,6 +89,19 @@ const config: Config = {
 
   plugins: [
     ["docusaurus-plugin-typedoc", typedocOptions],
+    // Turns each package's CHANGELOG.md into a page under /changelog.
+    changelogPlugin({
+      packages: [
+        {
+          folder: "hookify",
+          name: "@altalyst/hookify",
+          slug: "hookify",
+          label: "Hookify",
+          position: 1,
+          summary: "The React hooks library.",
+        },
+      ],
+    }),
     // Exposes each hook's metadata and gzipped size to the browser.
     hookDataPlugin,
     // Picks the library build the live demos run.
@@ -137,10 +151,10 @@ const config: Config = {
           sidebarItemsGenerator,
           routeBasePath: "/",
           breadcrumbs: false,
-          // The API pages are generated from the source, so there is nothing
-          // to edit on GitHub for them.
+          // The API and changelog pages are generated, so there is nothing to
+          // edit on GitHub for them.
           editUrl: ({ docPath }) =>
-            docPath.startsWith("api/")
+            docPath.startsWith("api/") || docPath.startsWith("changelog/")
               ? undefined
               : `https://github.com/altalyst-solutions/hookify/tree/main/docs-site/docs/${docPath}`,
         },
@@ -190,6 +204,12 @@ const config: Config = {
           sidebarId: "apiSidebar",
           position: "left",
           label: "API Reference",
+        },
+        {
+          type: "docSidebar",
+          sidebarId: "changelogSidebar",
+          position: "left",
+          label: "Changelog",
         },
         {
           type: "dropdown",

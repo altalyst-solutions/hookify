@@ -204,7 +204,8 @@ This prompts you for the bump type (major/minor/patch) and a short summary,
 then writes a Markdown file under `.changeset/` — commit it with your
 change. You can include multiple bullet points in the summary if useful;
 it becomes the changelog entry for this release, so write it for consumers
-of the package, not just for reviewers.
+of the package, not just for reviewers. The entry is also shown on the docs
+site's changelog page.
 
 The repository publishes two packages: the library, `@altalyst/hookify`, and
 the MCP server, `@altalyst/hookify-mcp`, which bundles data built from the
