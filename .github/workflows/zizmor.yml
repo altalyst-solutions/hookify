@@ -19,6 +19,9 @@ on:
 
 permissions: {} # deny-all default; the job below grants only what it needs
 
+env:
+  ZIZMOR_VERSION: "1.33.1"
+
 jobs:
   zizmor:
     if: ${{ github.repository == 'altalyst-solutions/hookify' }}
@@ -38,3 +41,24 @@ jobs:
           annotations: true
           config: .github/zizmor.yml
           min-severity: medium
+          version: ${{ env.ZIZMOR_VERSION }}
+
+      # The action only emits annotations, so this repeats the audit in plain
+      # text to list the findings (or the lack of them) on the run's Summary
+      # tab. It runs even when the audit step fails, and uses the same
+      # version so both report the same findings.
+      - name: Write audit summary
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Workflow security audit"
+            echo
+            echo "zizmor ${ZIZMOR_VERSION}, findings of medium severity or higher."
+            echo
+            echo '```text'
+            pipx run "zizmor==${ZIZMOR_VERSION}" --config .github/zizmor.yml \
+              --min-severity medium --color never --no-progress .github 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
