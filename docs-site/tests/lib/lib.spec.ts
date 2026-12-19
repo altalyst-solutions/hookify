@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CATEGORIES } from "../../src/lib/categories.mjs";
+import { releaseNotesPath, versionAnchor } from "../../src/lib/changelog";
 import { formatSize } from "../../src/lib/format-size";
 import {
   guideIdFromSource,
@@ -114,5 +115,27 @@ describe("sortHooks", () => {
     sortHooks(items, "size", sizeOf, labelOf);
 
     expect(items).toEqual(copy);
+  });
+});
+
+describe("versionAnchor", () => {
+  it("matches the release tag", () => {
+    expect(versionAnchor("0.15.2")).toBe("v0.15.2");
+  });
+});
+
+describe("releaseNotesPath", () => {
+  it("links to the latest release on the stable docs", () => {
+    expect(releaseNotesPath(false, "0.15.2")).toBe(
+      "/changelog/hookify#v0.15.2"
+    );
+  });
+
+  it("links to the top of the page when the version is unknown", () => {
+    expect(releaseNotesPath(false)).toBe("/changelog/hookify");
+  });
+
+  it("links to the top of the page on the next docs", () => {
+    expect(releaseNotesPath(true, "0.15.2")).toBe("/changelog/hookify");
   });
 });

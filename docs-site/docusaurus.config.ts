@@ -9,6 +9,7 @@ import { remarkDemoFirst } from "./plugins/remark-demo-first";
 import { remarkTableAnchors } from "./plugins/remark-table-anchors";
 import { sidebarItemsGenerator } from "./plugins/sidebar-items";
 import { typedocOptions } from "./plugins/typedoc/options";
+import { releaseNotesPath } from "./src/lib/changelog";
 import { darkCodeTheme, lightCodeTheme } from "./src/prism-themes";
 
 /**
@@ -240,6 +241,10 @@ const config: Config = {
               !isNext
             ),
             channelMenuItem("Next (unreleased)", NEXT_BASE_URL, isNext),
+            {
+              label: "Release notes",
+              to: releaseNotesPath(isNext, stableVersion),
+            },
           ],
         },
         {
@@ -263,6 +268,10 @@ const config: Config = {
             {
               label: "Getting Started",
               to: "/getting-started",
+            },
+            {
+              label: "Changelog",
+              to: "/changelog",
             },
           ],
         },
