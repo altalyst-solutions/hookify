@@ -1,0 +1,30 @@
+name: Dependency Review
+
+# Blocks a PR that adds or updates a dependency with a known vulnerability.
+# It compares the PR's dependency changes against the base branch, so
+# advisories on dependencies that are already merged don't fail unrelated PRs
+# (the scheduled Dependency Audit workflow reports those).
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {} # deny-all default; the job below grants only what it needs
+
+jobs:
+  dependency-review:
+    if: ${{ github.repository == 'altalyst-solutions/hookify' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: never
