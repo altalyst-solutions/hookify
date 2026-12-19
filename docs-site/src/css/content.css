@@ -123,10 +123,22 @@ div[class*="codeBlockContent_"] button[class*="copyButton"] {
   transform: translateY(var(--hookify-lift));
 }
 
-/* Heading anchors: shown on hover, in the left margin */
-.hash-link {
-  margin-left: -1.1em;
+/* Heading anchors: shown on hover, in the left margin. Docusaurus puts the
+   anchor after the heading text, so it is taken out of the flow and placed
+   against the heading's left edge instead of pulled back over the text with a
+   negative margin. Its vertical position is left as it is, so it lines up with
+   the text (the last line, in a heading that wraps). */
+.markdown .anchor {
+  position: relative;
+}
+
+/* Written as `a.hash-link` to outrank the link underline in base.css. */
+.markdown a.hash-link {
+  margin-left: 0;
+  padding-left: 0;
   padding-right: 0.3em;
+  position: absolute;
+  right: 100%;
   text-decoration: none;
 }
 
