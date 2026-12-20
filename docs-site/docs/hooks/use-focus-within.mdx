@@ -1,0 +1,120 @@
+---
+title: useFocusWithin
+sidebar_position: 39
+description: Says whether focus is on an element or anywhere inside it, like the CSS :focus-within selector but available in JavaScript.
+keywords: [focus, focus within, focusin, focusout, blur, toolbar]
+category: dom
+related: [useOutsideClick, useEventListener]
+browserApis: [focusin and focusout events]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import addressGroupSource from "!!raw-loader!@site/src/hook-examples/use-focus-within/AddressGroup";
+import appSource from "!!raw-loader!@site/src/hook-examples/use-focus-within/App";
+import toolbarEditorSource from "!!raw-loader!@site/src/hook-examples/use-focus-within/ToolbarEditor";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-focus-within.ts";
+
+# useFocusWithin
+
+Returns whether focus is on an element or on any of its descendants, and a
+`ref` to attach to that element. Moving focus between descendants does not count
+as leaving. It is the JavaScript counterpart of the CSS `:focus-within`
+selector, for when the result drives rendering or a callback rather than a
+style. [`useOutsideClick`](./use-outside-click) reacts to clicks outside an
+element; this hook follows focus, so it also covers the keyboard.
+
+## When to use it
+
+- Showing a toolbar, helper text or actions only while the user is working
+  inside a form, editor or card.
+- Saving or validating a group of fields when focus leaves the whole group,
+  not each time it moves between inputs.
+- Closing a popover or menu when keyboard focus moves out of it.
+
+## Demo
+
+Click into the editor to show its toolbar, or edit the address fields and move
+focus out of the group.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ToolbarEditor.tsx": toolbarEditorSource,
+    "/AddressGroup.tsx": addressGroupSource,
+  }}
+  activeFile="/ToolbarEditor.tsx"
+/>
+
+## Signature
+
+```ts
+function useFocusWithin<T extends Element = HTMLElement>(
+  options?: UseFocusWithinOptions
+): UseFocusWithinResult<T>;
+```
+
+| Option          | Type                                | Description                                                                  |
+| --------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `target`        | `T \| RefObject<T \| null> \| null` | An element or ref to watch instead of the returned `ref`.                    |
+| `enabled`       | `boolean`                           | Whether to track focus. `focused` is `false` while disabled. Default `true`. |
+| `onFocusChange` | `(focused: boolean) => void`        | Called whenever `focused` changes. The latest callback is always used.       |
+
+**Returns:** `{ ref, focused }`, where `ref` is a callback ref to attach to the
+element and `focused` is `true` while focus is inside it.
+
+## Usage notes
+
+- By default you attach the returned `ref`. Pass `target` (an element or a
+  ref) to watch one you already have, for example a ref shared with
+  [`useOutsideClick`](./use-outside-click). A ref is read when the effect runs,
+  so swapping `ref.current` later does not re-subscribe. While `target` is set,
+  the returned `ref` has no effect.
+- It listens for `focusin` and `focusout` on the element, so there are no
+  handlers to attach besides the `ref`.
+- If focus is already inside when the element is attached, for example through
+  `autoFocus`, `focused` is `true` from the first effect.
+- If the element is removed while it has focus, browsers send no `focusout`, so
+  the hook sets `focused` back to `false` itself.
+- When the window loses focus, `focused` becomes `false`, and it becomes `true`
+  again when the window regains focus with the element still active.
+- `focused` is `false` on the server and until the element is attached.
+- `onFocusChange` is not called when the hook is disabled or the element is
+  removed. Passing an inline function does not re-subscribe the listeners.
+
+## Example
+
+```tsx
+const Editor = () => {
+  const { ref, focused } = useFocusWithin<HTMLDivElement>();
+
+  return (
+    <div ref={ref}>
+      {focused && <Toolbar />}
+      <textarea />
+    </div>
+  );
+};
+```
+
+With a ref you already have:
+
+```tsx
+const panelRef = useRef<HTMLDivElement>(null);
+useOutsideClick(panelRef, close);
+const { focused } = useFocusWithin({ target: panelRef });
+
+return <div ref={panelRef}>{focused ? "Editing" : "Idle"}</div>;
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useFocusWithin</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-focus-within.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
