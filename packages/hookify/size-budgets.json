@@ -30,6 +30,7 @@
     "useMounted": "270 B",
     "useNow": "730 B",
     "useOutsideClick": "330 B",
+    "useOverflows": "470 B",
     "usePersistedState": "770 B",
     "usePrevious": "140 B",
     "useRateLimitedCallback": "760 B",
