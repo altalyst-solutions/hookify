@@ -5,4 +5,5 @@ export * from "./intersection-observer";
 export * from "./match-media";
 export * from "./resize-observer";
 export * from "./storage";
+export * from "./visual-viewport";
 export * from "./web-locks";

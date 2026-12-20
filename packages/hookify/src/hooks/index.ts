@@ -35,4 +35,5 @@ export * from "./use-tab-leader";
 export * from "./use-throttled-value";
 export * from "./use-timeout";
 export * from "./use-toggle-state";
+export * from "./use-visual-viewport";
 export * from "./use-web-lock";

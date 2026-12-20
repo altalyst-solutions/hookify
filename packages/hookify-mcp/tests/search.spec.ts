@@ -27,6 +27,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["check if the user prefers dark mode", "useMediaQuery"],
   ["resend code button with a countdown", "useCooldown"],
   ["show a toolbar while focus is inside a form", "useFocusWithin"],
+  ["keep a bottom sheet above the on-screen keyboard", "useVisualViewport"],
 ];
 
 describe("searchHooks", () => {
