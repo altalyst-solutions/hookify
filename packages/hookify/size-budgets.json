@@ -24,6 +24,7 @@
     "useInterval": "250 B",
     "useIsStuck": "760 B",
     "useIsomorphicLayoutEffect": "120 B",
+    "useKeyboardOpen": "330 B",
     "useLatest": "160 B",
     "useMediaQuery": "380 B",
     "useMounted": "270 B",

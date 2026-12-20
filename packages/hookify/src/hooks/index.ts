@@ -20,6 +20,7 @@ export * from "./use-intersection-observer";
 export * from "./use-interval";
 export * from "./use-is-stuck";
 export * from "./use-isomorphic-layout-effect";
+export * from "./use-keyboard-open";
 export * from "./use-latest";
 export * from "./use-media-query";
 export * from "./use-mounted";
