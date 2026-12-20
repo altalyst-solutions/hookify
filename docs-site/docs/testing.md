@@ -1,13 +1,13 @@
 ---
 title: Testing
-description: Test components that use Hookify hooks in jsdom with fakes for IntersectionObserver, ResizeObserver, matchMedia, storage, the clipboard, Web Locks and BroadcastChannel.
+description: Test components that use Hookify hooks in jsdom with fakes for IntersectionObserver, ResizeObserver, matchMedia, the visual viewport, storage, the clipboard, Web Locks and BroadcastChannel.
 slug: /testing
 ---
 
 # Testing components that use Hookify
 
 Many hooks rely on browser APIs that jsdom, the DOM that Vitest and Jest use,
-doesn't implement: `IntersectionObserver`, `ResizeObserver`, `matchMedia`, the
+doesn't implement: `IntersectionObserver`, `ResizeObserver`, `matchMedia`, `visualViewport`, the
 clipboard, Web Locks and, in some environments, `BroadcastChannel`. Without
 them, a component that uses `useIntersectionObserver` or `useClipboard` can't be
 rendered in a test, and writing the missing pieces by hand is easy to get
@@ -80,6 +80,7 @@ act(() => {
 | [`useImpression`](/hooks/use-impression)                                                           | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver), [`installDocumentVisibility`](#page-visibility) |
 | [`useResizeObserver`](/hooks/use-resize-observer), [`useElementSize`](/hooks/use-element-size)     | [`installResizeObserver`](#intersectionobserver-and-resizeobserver)                                                        |
 | [`useMediaQuery`](/hooks/use-media-query)                                                          | [`installMatchMedia`](#matchmedia)                                                                                         |
+| [`useVisualViewport`](/hooks/use-visual-viewport)                                                  | [`installVisualViewport`](#visualviewport)                                                                                 |
 | [`useDocVisible`](/hooks/use-doc-visible), [`useNow`](/hooks/use-now)                              | [`installDocumentVisibility`](#page-visibility)                                                                            |
 | [`usePersistedState`](/hooks/use-persisted-state), [`useFrecency`](/hooks/use-frecency)            | [`createMemoryStorage`, `installLocalStorage`, `installSessionStorage`, `dispatchStorageEvent`](#web-storage)              |
 | [`useClipboard`](/hooks/use-clipboard)                                                             | [`installClipboard`](#clipboard)                                                                                           |
@@ -140,6 +141,30 @@ it("shows the wide layout on large screens", () => {
 Queries are compared as exact strings, so pass the same text your component
 uses. `listenersAdded`, `listenersRemoved` and `listenerCount()` let a test check
 that a component subscribes once and cleans up.
+
+## visualViewport
+
+`installVisualViewport({ width, height, offsetLeft, offsetTop, scale })`
+replaces `window.visualViewport` with an `EventTarget` that starts from the
+values you give it (1024 by 768 at scale 1 by default). `setViewport` changes
+them and fires `resize` when the size or scale changes, and `scroll` when an
+offset changes, as a browser does when a keyboard opens or the user pinch-zooms:
+
+```tsx
+it("shrinks the sheet when the keyboard opens", () => {
+  render(<Sheet />);
+
+  act(() => {
+    visual.setViewport({ height: 400 });
+  });
+
+  expect(screen.getByTestId("sheet")).toHaveStyle({ height: "400px" });
+});
+```
+
+`listenersAdded`, `listenersRemoved` and `listenerCount` count the `resize` and
+`scroll` listeners, so a test can check that a component subscribes once and
+cleans up.
 
 ## Page visibility
 
