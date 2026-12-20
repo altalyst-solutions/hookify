@@ -80,7 +80,7 @@ act(() => {
 | [`useImpression`](/hooks/use-impression)                                                           | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver), [`installDocumentVisibility`](#page-visibility) |
 | [`useResizeObserver`](/hooks/use-resize-observer), [`useElementSize`](/hooks/use-element-size)     | [`installResizeObserver`](#intersectionobserver-and-resizeobserver)                                                        |
 | [`useMediaQuery`](/hooks/use-media-query)                                                          | [`installMatchMedia`](#matchmedia)                                                                                         |
-| [`useVisualViewport`](/hooks/use-visual-viewport)                                                  | [`installVisualViewport`](#visualviewport)                                                                                 |
+| [`useVisualViewport`](/hooks/use-visual-viewport), [`useKeyboardOpen`](/hooks/use-keyboard-open)   | [`installVisualViewport`](#visualviewport)                                                                                 |
 | [`useDocVisible`](/hooks/use-doc-visible), [`useNow`](/hooks/use-now)                              | [`installDocumentVisibility`](#page-visibility)                                                                            |
 | [`usePersistedState`](/hooks/use-persisted-state), [`useFrecency`](/hooks/use-frecency)            | [`createMemoryStorage`, `installLocalStorage`, `installSessionStorage`, `dispatchStorageEvent`](#web-storage)              |
 | [`useClipboard`](/hooks/use-clipboard)                                                             | [`installClipboard`](#clipboard)                                                                                           |
@@ -161,6 +161,10 @@ it("shrinks the sheet when the keyboard opens", () => {
   expect(screen.getByTestId("sheet")).toHaveStyle({ height: "400px" });
 });
 ```
+
+For [`useKeyboardOpen`](/hooks/use-keyboard-open), also set `window.innerHeight`
+(for example with `vi.stubGlobal("innerHeight", 800)`), because the hook
+compares the visible area with the window.
 
 `listenersAdded`, `listenersRemoved` and `listenerCount` count the `resize` and
 `scroll` listeners, so a test can check that a component subscribes once and
