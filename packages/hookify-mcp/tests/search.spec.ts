@@ -26,6 +26,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["show a message when a request is taking too long", "useElapsed"],
   ["check if the user prefers dark mode", "useMediaQuery"],
   ["resend code button with a countdown", "useCooldown"],
+  ["show a toolbar while focus is inside a form", "useFocusWithin"],
 ];
 
 describe("searchHooks", () => {

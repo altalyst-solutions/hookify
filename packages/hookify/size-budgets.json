@@ -1,5 +1,5 @@
 {
-  "bundle": "9570 B",
+  "bundle": "10560 B",
   "testing": "4510 B",
   "hooks": {
     "useApi": "750 B",
@@ -15,6 +15,7 @@
     "useElapsed": "200 B",
     "useElementSize": "580 B",
     "useEventListener": "330 B",
+    "useFocusWithin": "420 B",
     "useFrecency": "1480 B",
     "useHotkey": "1130 B",
     "useHydrated": "130 B",
