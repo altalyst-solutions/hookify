@@ -11,6 +11,7 @@ export * from "./use-effect-after-mount";
 export * from "./use-elapsed";
 export * from "./use-element-size";
 export * from "./use-event-listener";
+export * from "./use-focus-within";
 export * from "./use-frecency";
 export * from "./use-hotkey";
 export * from "./use-hydrated";
