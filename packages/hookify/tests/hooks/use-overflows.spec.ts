@@ -16,8 +16,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  observers.restore();
+  // Unstub first: it puts back the value recorded when a global was stubbed,
+  // which is the fake, so restoring the fake afterwards removes it for good.
   vi.unstubAllGlobals();
+  observers.restore();
 });
 
 interface Metrics {
