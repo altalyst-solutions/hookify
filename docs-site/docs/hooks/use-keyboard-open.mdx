@@ -1,0 +1,99 @@
+---
+title: useKeyboardOpen
+sidebar_position: 41
+description: Tells whether an on-screen keyboard is probably open, by comparing the visible area with the window, so a layout can adapt while the user types.
+keywords: [keyboard, virtual keyboard, mobile, ios, soft keyboard, typing]
+category: browser
+related: [useVisualViewport, useMediaQuery]
+browserApis: [VisualViewport]
+testing: [installVisualViewport]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-keyboard-open/App";
+import chatComposerSource from "!!raw-loader!@site/src/hook-examples/use-keyboard-open/ChatComposer";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-keyboard-open.ts";
+
+# useKeyboardOpen
+
+Returns `true` while an on-screen keyboard is probably open. Browsers have no
+event for the keyboard, so the hook compares the visible area
+(`window.visualViewport`) with the window (`window.innerHeight`) and reports
+`true` when the visible area is shorter by more than a threshold, ignoring
+pinch-zoom. It is built on `useSyncExternalStore`. [`useVisualViewport`](./use-visual-viewport)
+returns the visible size itself; this hook gives the yes-or-no answer most
+layouts need.
+
+## When to use it
+
+- Hiding a bottom navigation bar or a floating button while the user types.
+- Switching a chat or form layout to a compact mode while the keyboard is up.
+- Pausing something that should not sit above the keyboard, such as a banner.
+
+## Demo
+
+On a phone, focus the input and the keyboard opens. On a desktop browser there
+is no on-screen keyboard, so the value stays `closed`.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ChatComposer.tsx": chatComposerSource,
+  }}
+  activeFile="/ChatComposer.tsx"
+/>
+
+## Signature
+
+```ts
+function useKeyboardOpen(options?: UseKeyboardOpenOptions): boolean;
+```
+
+| Option      | Type      | Description                                                                                                      |
+| ----------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| `enabled`   | `boolean` | Whether to track the keyboard. While `false` the hook returns `false`. Default `true`.                           |
+| `threshold` | `number`  | How much shorter than the window the visible area must be, in CSS pixels, to count as a keyboard. Default `120`. |
+
+**Returns:** `boolean`, `true` while an on-screen keyboard is probably open.
+
+## Usage notes
+
+- The result is a heuristic, not a fact. If the page's layout resizes with the
+  keyboard (some browsers, or `interactive-widget=resizes-content` in the
+  viewport meta tag), the window shrinks with the visible area and the hook
+  returns `false`.
+- A floating or split keyboard can be shorter than the threshold, and a
+  hardware keyboard shows none, so both return `false`.
+- Pinch-zooming shrinks the visible area, but the hook corrects for the zoom
+  scale, so a zoomed page is not reported as a keyboard.
+- A low threshold can pick up browser toolbars that collapse while scrolling.
+  Raise it if you see false positives.
+- On the server, and in browsers without `window.visualViewport`, it returns
+  `false`. React re-renders after hydration if the browser disagrees.
+- To test a component that uses this hook, use `installVisualViewport` from the
+  [testing guide](../testing#visualviewport) and set `window.innerHeight` to the
+  window height you want to compare against.
+
+## Example
+
+```tsx
+const BottomBar = () => {
+  const keyboardOpen = useKeyboardOpen();
+
+  // Hide the navigation while the user is typing.
+  return keyboardOpen ? null : <nav>...</nav>;
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useKeyboardOpen</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-keyboard-open.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
