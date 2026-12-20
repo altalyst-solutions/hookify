@@ -74,18 +74,18 @@ act(() => {
 
 ## Which fake for which hook
 
-| Hook                                                                                               | Fakes to use                                                                                                               |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| [`useIntersectionObserver`](/hooks/use-intersection-observer), [`useIsStuck`](/hooks/use-is-stuck) | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver)                                                  |
-| [`useImpression`](/hooks/use-impression)                                                           | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver), [`installDocumentVisibility`](#page-visibility) |
-| [`useResizeObserver`](/hooks/use-resize-observer), [`useElementSize`](/hooks/use-element-size)     | [`installResizeObserver`](#intersectionobserver-and-resizeobserver)                                                        |
-| [`useMediaQuery`](/hooks/use-media-query)                                                          | [`installMatchMedia`](#matchmedia)                                                                                         |
-| [`useVisualViewport`](/hooks/use-visual-viewport), [`useKeyboardOpen`](/hooks/use-keyboard-open)   | [`installVisualViewport`](#visualviewport)                                                                                 |
-| [`useDocVisible`](/hooks/use-doc-visible), [`useNow`](/hooks/use-now)                              | [`installDocumentVisibility`](#page-visibility)                                                                            |
-| [`usePersistedState`](/hooks/use-persisted-state), [`useFrecency`](/hooks/use-frecency)            | [`createMemoryStorage`, `installLocalStorage`, `installSessionStorage`, `dispatchStorageEvent`](#web-storage)              |
-| [`useClipboard`](/hooks/use-clipboard)                                                             | [`installClipboard`](#clipboard)                                                                                           |
-| [`useWebLock`](/hooks/use-web-lock)                                                                | [`installWebLocks`](#web-locks)                                                                                            |
-| [`useTabLeader`](/hooks/use-tab-leader)                                                            | [`installWebLocks`](#web-locks), [`installBroadcastChannel`](#broadcastchannel)                                            |
+| Hook                                                                                                                                   | Fakes to use                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| [`useIntersectionObserver`](/hooks/use-intersection-observer), [`useIsStuck`](/hooks/use-is-stuck)                                     | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver)                                                  |
+| [`useImpression`](/hooks/use-impression)                                                                                               | [`installIntersectionObserver`](#intersectionobserver-and-resizeobserver), [`installDocumentVisibility`](#page-visibility) |
+| [`useResizeObserver`](/hooks/use-resize-observer), [`useElementSize`](/hooks/use-element-size), [`useOverflows`](/hooks/use-overflows) | [`installResizeObserver`](#intersectionobserver-and-resizeobserver)                                                        |
+| [`useMediaQuery`](/hooks/use-media-query)                                                                                              | [`installMatchMedia`](#matchmedia)                                                                                         |
+| [`useVisualViewport`](/hooks/use-visual-viewport), [`useKeyboardOpen`](/hooks/use-keyboard-open)                                       | [`installVisualViewport`](#visualviewport)                                                                                 |
+| [`useDocVisible`](/hooks/use-doc-visible), [`useNow`](/hooks/use-now)                                                                  | [`installDocumentVisibility`](#page-visibility)                                                                            |
+| [`usePersistedState`](/hooks/use-persisted-state), [`useFrecency`](/hooks/use-frecency)                                                | [`createMemoryStorage`, `installLocalStorage`, `installSessionStorage`, `dispatchStorageEvent`](#web-storage)              |
+| [`useClipboard`](/hooks/use-clipboard)                                                                                                 | [`installClipboard`](#clipboard)                                                                                           |
+| [`useWebLock`](/hooks/use-web-lock)                                                                                                    | [`installWebLocks`](#web-locks)                                                                                            |
+| [`useTabLeader`](/hooks/use-tab-leader)                                                                                                | [`installWebLocks`](#web-locks), [`installBroadcastChannel`](#broadcastchannel)                                            |
 
 ## IntersectionObserver and ResizeObserver
 

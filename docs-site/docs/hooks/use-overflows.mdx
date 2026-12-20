@@ -1,0 +1,125 @@
+---
+title: useOverflows
+sidebar_position: 42
+description: Says whether an element's content is larger than the element, so a Show more button can appear only when text or a card is actually cut off.
+keywords: [overflow, truncated, line clamp, show more, scrollheight, clipped]
+category: dom
+related: [useElementSize, useResizeObserver, useIsStuck]
+browserApis: [ResizeObserver, MutationObserver]
+testing: [installResizeObserver]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-overflows/App";
+import clampedNoteSource from "!!raw-loader!@site/src/hook-examples/use-overflows/ClampedNote";
+import tagRowSource from "!!raw-loader!@site/src/hook-examples/use-overflows/TagRow";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-overflows.ts";
+
+# useOverflows
+
+Returns whether an element's content is larger than the element itself, and a
+`ref` to attach to that element. It compares `scrollHeight` and `scrollWidth`
+with `clientHeight` and `clientWidth`, and measures again when the element is
+resized or its content changes. [`useElementSize`](./use-element-size) reports
+the element's size; this hook answers whether anything is cut off, which a size
+alone cannot tell you.
+
+## When to use it
+
+- Showing a "Show more" button only when clamped text is actually truncated.
+- Showing scroll hints or fade edges only when a row or list overflows.
+- Hiding an expand control on a card whose content already fits.
+
+## Demo
+
+Swap the note's text to see the button appear and disappear, and add tags until
+the row scrolls sideways.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ClampedNote.tsx": clampedNoteSource,
+    "/TagRow.tsx": tagRowSource,
+  }}
+  activeFile="/ClampedNote.tsx"
+/>
+
+## Signature
+
+```ts
+function useOverflows<T extends Element = HTMLElement>(
+  options?: UseOverflowsOptions<T>
+): UseOverflowsResult<T>;
+```
+
+| Option    | Type                                   | Description                                                                 |
+| --------- | -------------------------------------- | --------------------------------------------------------------------------- |
+| `axis`    | `"vertical" \| "horizontal" \| "both"` | Which direction to check. Default `"vertical"`.                             |
+| `enabled` | `boolean`                              | Whether to measure. While `false`, the last answer is kept. Default `true`. |
+| `target`  | `T \| RefObject<T \| null> \| null`    | An element or ref to measure instead of the returned `ref`.                 |
+
+**Returns:** `{ ref, overflows }`, where `ref` is a callback ref to attach to
+the element and `overflows` is `true` while its content is larger than it.
+
+## Usage notes
+
+- It measures when the element is attached, when the element is resized (a
+  `ResizeObserver`) and when its children or text change (a
+  `MutationObserver`). The second observer matters because a clamped element
+  keeps its size when its text changes.
+- A change that comes only from a style or an image finishing loading inside
+  the element, without the element or its content changing, is not seen.
+- Differences of one pixel or less are ignored, because `scrollHeight` and
+  `scrollWidth` are rounded.
+- While `enabled` is `false`, nothing is observed and `overflows` keeps its last
+  value. That suits a block that is open to its full height: it cannot
+  overflow, and the answer from when it was collapsed keeps the "Show less"
+  button on screen.
+- It is `false` on the server, until the element is attached and after it is
+  removed. Where `ResizeObserver` or `MutationObserver` is missing, it still
+  measures once when the element is attached.
+- By default you attach the returned `ref`. Pass `target` to measure an element
+  you already have a ref to. A ref is read when the effect runs, so swapping
+  `ref.current` later does not re-measure. While `target` is set, the returned
+  `ref` has no effect.
+- jsdom has no layout, so `scrollHeight` and `clientHeight` are always `0`. In a
+  test, define them on the element, and use `installResizeObserver` from the
+  [testing guide](../testing#intersectionobserver-and-resizeobserver) to deliver
+  resizes.
+
+## Example
+
+```tsx
+const Note = ({ text }: { text: string }) => {
+  const [expanded, setExpanded] = useState(false);
+  const { ref, overflows } = useOverflows<HTMLParagraphElement>({
+    enabled: !expanded,
+  });
+
+  return (
+    <>
+      <p ref={ref} className={expanded ? undefined : "clamp-3"}>
+        {text}
+      </p>
+      {overflows && (
+        <button onClick={() => setExpanded((open) => !open)}>
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </>
+  );
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useOverflows</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-overflows.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
