@@ -1,6 +1,6 @@
 {
   "bundle": "10560 B",
-  "testing": "4510 B",
+  "testing": "4960 B",
   "hooks": {
     "useApi": "750 B",
     "useAsync": "560 B",
@@ -39,6 +39,7 @@
     "useThrottledValue": "390 B",
     "useTimeout": "350 B",
     "useToggleState": "140 B",
+    "useVisualViewport": "450 B",
     "useWebLock": "680 B"
   }
 }

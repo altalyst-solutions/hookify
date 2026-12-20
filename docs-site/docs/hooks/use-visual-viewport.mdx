@@ -1,0 +1,111 @@
+---
+title: useVisualViewport
+sidebar_position: 40
+description: Returns the size, offset and zoom of the visual viewport, the part of the page the user can see above an on-screen keyboard or when pinch-zoomed.
+keywords:
+  [visualviewport, keyboard, pinch zoom, mobile, safe area, viewport height]
+category: browser
+related: [useMediaQuery, useElementSize, useResizeObserver]
+browserApis: [VisualViewport]
+testing: [installVisualViewport]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-visual-viewport/App";
+import viewportReadoutSource from "!!raw-loader!@site/src/hook-examples/use-visual-viewport/ViewportReadout";
+import zoomHintSource from "!!raw-loader!@site/src/hook-examples/use-visual-viewport/ZoomHint";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-visual-viewport.ts";
+
+# useVisualViewport
+
+Returns the width, height, offsets and pinch-zoom scale of the visual viewport,
+the part of the page the user can actually see. It differs from the layout
+viewport (`window.innerWidth` and `window.innerHeight`) when the user
+pinch-zooms, and on mobile browsers when an on-screen keyboard or a collapsing
+toolbar covers part of the page. It is built on `useSyncExternalStore` and only
+reads: it never changes the page, the root element or the scroll position.
+[`useMediaQuery`](./use-media-query) answers yes or no for a CSS media query,
+and [`useElementSize`](./use-element-size) measures one element; this hook
+follows what the user sees of the whole page.
+
+## When to use it
+
+- Keeping a bottom bar, sheet or dialog in the visible area above an on-screen
+  keyboard.
+- Showing a hint or a reset button while the page is pinch-zoomed.
+- Sizing a full-screen layout to the visible height instead of `100vh`, which
+  ignores the keyboard on some mobile browsers.
+
+## Demo
+
+On a touch device, pinch-zoom the preview or focus an input to open the
+keyboard, and watch the numbers change. On a desktop browser, zoom with
+Ctrl or Cmd and the scale follows.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ViewportReadout.tsx": viewportReadoutSource,
+    "/ZoomHint.tsx": zoomHintSource,
+  }}
+  activeFile="/ViewportReadout.tsx"
+/>
+
+## Signature
+
+```ts
+function useVisualViewport(
+  options?: UseVisualViewportOptions
+): VisualViewportState;
+```
+
+| Option        | Type                                | Description                                                                                                 |
+| ------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `enabled`     | `boolean`                           | Whether to track the viewport. While `false` the fallback state is returned. Default `true`.                |
+| `defaultSize` | `{ width: number; height: number }` | Size used on the server, during hydration, while disabled and without `visualViewport`. Default `0` by `0`. |
+
+**Returns:** `{ width, height, offsetLeft, offsetTop, scale }`, all numbers.
+The offsets are in CSS pixels from the layout viewport, and `scale` is the
+pinch-zoom factor (`1` when not zoomed).
+
+## Usage notes
+
+- On the server, during hydration and without `window.visualViewport`, the hook
+  returns `defaultSize` with offsets `0` and `scale` `1`. React re-renders with
+  the real values after hydration.
+- The returned object keeps its identity until a value changes, so it is safe
+  in dependency arrays.
+- The browser reports a pinch-zoom or a pan as a stream of `resize` and
+  `scroll` events, and each one that changes a value re-renders. Keep the
+  consumer cheap.
+- It does not set CSS variables, `data-` attributes or scroll position. To
+  mirror the height to a CSS variable, do it in an effect in your own code.
+- jsdom has no `visualViewport`. To test a component that uses this hook, use
+  `installVisualViewport` from the [testing guide](../testing#visualviewport).
+
+## Example
+
+```tsx
+const Sheet = ({ children }: { children: ReactNode }) => {
+  const { height, offsetTop } = useVisualViewport();
+
+  // Keep the sheet's bottom edge on the bottom of the visible area, which sits
+  // above an on-screen keyboard.
+  return (
+    <div style={{ position: "fixed", top: offsetTop, height }}>{children}</div>
+  );
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useVisualViewport</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-visual-viewport.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
