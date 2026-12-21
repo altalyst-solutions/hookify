@@ -75,6 +75,29 @@ export default tseslint.config(
     },
   },
   {
+    // Hooks must use `useIsomorphicLayoutEffect`: `useLayoutEffect` warns when
+    // a component is rendered on the server. The test setup hides that
+    // warning for the specs that render on the server inside jsdom, so this
+    // rule is what keeps a direct `useLayoutEffect` call from slipping in.
+    files: ["packages/hookify/src/**/*.ts"],
+    ignores: ["packages/hookify/src/hooks/use-isomorphic-layout-effect.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "react",
+              importNames: ["useLayoutEffect"],
+              message:
+                "Use useIsomorphicLayoutEffect, which falls back to useEffect where there is no DOM.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ...jsdoc.configs["flat/recommended-typescript-error"],
     plugins: {
       ...jsdoc.configs["flat/recommended-typescript-error"].plugins,
