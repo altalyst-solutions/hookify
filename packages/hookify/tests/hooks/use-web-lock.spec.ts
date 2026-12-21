@@ -487,8 +487,10 @@ describe("useWebLock", () => {
       controller.abort();
       expect(signal.aborted).toBe(true);
 
-      gate.resolve();
-      await promise;
+      await act(async () => {
+        gate.resolve();
+        await promise;
+      });
     });
 
     it("stops listening to the caller's signal once the call settles", async () => {
