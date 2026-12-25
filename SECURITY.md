@@ -29,38 +29,19 @@ We aim to acknowledge reports within 5 business days, and to release a fix
 severity. We'll keep you updated throughout the process and credit you in the
 release notes, unless you'd prefer to remain anonymous.
 
-## Known Advisories in Development Dependencies
+## Dependency Advisories
 
-The documentation site (`docs-site/`) is built with Docusaurus and is not part
-of the published `@altalyst/hookify` package. `npm audit` in `docs-site/`
-currently reports high-severity findings that all trace back to
-[GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), a
-stack-exhaustion denial of service in `braces` (all versions through 3.0.3,
-with no patched release available). The affected packages (`micromatch`,
-`fast-glob`, `globby`, `@docusaurus/*`, etc.) are only flagged because they
-depend on `braces`.
+`@altalyst/hookify` has no runtime dependencies. We check the dependencies of
+the whole repository, including development tooling and the documentation site
+(`docs-site/`), in two ways:
 
-`npm audit` in `docs-site/` also reports moderate findings for
-[GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf), a
-quadratic-complexity CPU exhaustion in `postcss-selector-parser` below 7.1.6.
-The remaining vulnerable 6.x copy is pinned by Docusaurus's `cssnano` toolchain
-(`cssnano-preset-advanced` and several `postcss-*` plugins require `^6`), so it
-cannot be upgraded without forcing an incompatible major version. It only parses
-our own CSS at build time. `tinypool` (Docusaurus's build worker pool) is
-pinned to a patched 2.x release through an `overrides` entry in
-`docs-site/package.json`; remove that override once Docusaurus ships a release
-that depends on a patched `tinypool` itself.
+- Every pull request is checked for new or updated dependencies with a known
+  vulnerability of moderate severity or higher.
+- A daily `pnpm audit` of the lockfile catches advisories published after a
+  dependency was merged.
 
-We accept this risk for now: `braces` only runs at build and dev time against
-glob patterns from our own configuration and files, and it does not ship in
-the built site or in the library. We re-check `npm audit` periodically and
-will update as soon as a patched `braces` or Docusaurus release is available.
-
-`npm audit` at the repository root reports moderate findings that trace back
-to [GHSA-hp3w-g68c-fv3c](https://github.com/advisories/GHSA-hp3w-g68c-fv3c), a
-denial of service in `sprintf-js` (all versions through 1.1.3, with no patched
-release available). It is pulled in only through `@microsoft/api-extractor`
-(used by `vite-plugin-dts` to generate type declarations at build time), so
-`@rushstack/ts-command-line`, `argparse` and `@microsoft/api-extractor` are
-flagged transitively. It is not part of the published package's runtime
-dependencies, and we accept it until a patched release is available.
+There are currently no accepted advisories. Where a dependency has not yet
+moved to a patched version itself, we pin one through `overrides` in
+[`pnpm-workspace.yaml`](pnpm-workspace.yaml), with a comment explaining why. If
+we have to accept an advisory because no fix is available, we will list it
+here with the reason.

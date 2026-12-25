@@ -4,7 +4,7 @@ name: Dependency Audit
 # blocking unrelated PRs or releases.
 on:
   schedule:
-    - cron: "0 5 * * 1" # Mondays 09:00 GMT+4 (GitHub cron is always UTC)
+    - cron: "0 5 * * *" # Daily 09:00 GMT+4 (GitHub cron is always UTC)
   workflow_dispatch:
 
 permissions: {} # deny-all default; jobs below grant only what they need
