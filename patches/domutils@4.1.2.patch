@@ -1,0 +1,12 @@
+diff --git a/dist/index.js b/dist/index.js
+index 6ad123e0a01223041414bdc70c94fc6e0815e1c2..aa54025d7033667e6483b77bd1bf80f30e5a43dc 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -5,4 +5,7 @@ export * from "./manipulation.js";
+ export * from "./querying.js";
+ export * from "./stringify.js";
+ export * from "./traversal.js";
++// Restores exports removed in domutils 4 that css-select and cheerio-select use.
++export { hasChildren, isCDATA, isComment, isDocument, isTag, isText, } from "domhandler";
++export const findOneChild = (test, nodes) => nodes.find(test);
+ //# sourceMappingURL=index.js.map
