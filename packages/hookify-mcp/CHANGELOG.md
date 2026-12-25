@@ -1,5 +1,17 @@
 # @altalyst/hookify-mcp
 
+## 0.2.7
+
+### Patch Changes
+
+- [#228](https://github.com/altalyst-solutions/hookify/pull/228) [`bdf6d65`](https://github.com/altalyst-solutions/hookify/commit/bdf6d65c9ca76ea8b9882e18a899fb074b9f22e3) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useFocusWithin`, a hook that tells whether focus is on an element or anywhere inside it, like the CSS `:focus-within` selector but available in JavaScript. Moving focus between descendants does not count as leaving. It returns a `ref` and a `focused` flag, accepts `enabled` and `onFocusChange`, and resets itself if the element is removed while focused.
+
+- [#231](https://github.com/altalyst-solutions/hookify/pull/231) [`ad648c3`](https://github.com/altalyst-solutions/hookify/commit/ad648c384d83070c587d8574fac1dbdf0cb3ddc0) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useKeyboardOpen`, a hook that tells whether an on-screen keyboard is probably open by comparing the visible area with the window, ignoring pinch-zoom. It returns a boolean, is hydration-safe, and accepts `enabled` and a `threshold` in pixels. The result is a heuristic: it returns `false` where the layout resizes with the keyboard.
+
+- [#232](https://github.com/altalyst-solutions/hookify/pull/232) [`f2e17b2`](https://github.com/altalyst-solutions/hookify/commit/f2e17b2b73b06897efe46ecff9b4cdf305af6a46) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useOverflows`, a hook that tells whether an element's content is larger than the element, for example to show a "Show more" button only when clamped text is actually cut off. It returns a `ref` and an `overflows` flag, checks the vertical axis by default or the horizontal or both, and measures again when the element is resized or its content changes. It accepts `axis`, `enabled` (the last answer is kept while disabled) and a `target` element or ref.
+
+- [#230](https://github.com/altalyst-solutions/hookify/pull/230) [`6ebe291`](https://github.com/altalyst-solutions/hookify/commit/6ebe291fd77517c9e4367694e073d8750894fb64) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useVisualViewport`, a hook that returns the width, height, offsets and pinch-zoom scale of the visual viewport, the part of the page the user can see above an on-screen keyboard or when zoomed. It only reads, so it never changes the page or the scroll position, and it accepts `enabled` and a `defaultSize` for the server render. `@altalyst/hookify/testing` also gains `installVisualViewport`, a fake `window.visualViewport` for tests, since jsdom has none.
+
 ## 0.2.6
 
 ### Patch Changes
