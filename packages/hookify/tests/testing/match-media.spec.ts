@@ -24,14 +24,16 @@ describe("installMatchMedia", () => {
   });
 
   describe("installing and restoring", () => {
-    it("replaces the global, and leaves it unavailable again after restore", () => {
-      expect(typeof window.matchMedia).toBe("undefined");
+    it("replaces the global, and removes it again after restore", () => {
+      // Start without one, even where jsdom has its own. Vitest puts it back.
+      vi.stubGlobal("matchMedia", undefined);
+      delete (globalThis as Record<string, unknown>).matchMedia;
 
       const controller = install();
       expect(typeof window.matchMedia).toBe("function");
 
       controller.restore();
-      expect(typeof window.matchMedia).toBe("undefined");
+      expect("matchMedia" in window).toBe(false);
     });
 
     it("puts back the global that was there before", () => {

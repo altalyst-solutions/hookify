@@ -188,6 +188,8 @@ describe("useElementSize", () => {
     it("swaps the border box axes in vertical writing modes", () => {
       const el = document.createElement("div");
       el.style.writingMode = "vertical-rl";
+      // Only an element in the document has a computed style.
+      document.body.append(el);
       const { result } = renderHook(() =>
         useElementSize({ box: "border-box" })
       );
@@ -196,6 +198,7 @@ describe("useElementSize", () => {
       resize({ width: 100, height: 50 }, { inlineSize: 90, blockSize: 140 });
       expect(result.current.width).toBe(140);
       expect(result.current.height).toBe(90);
+      el.remove();
     });
 
     it("falls back to getBoundingClientRect when borderBoxSize is missing", () => {
