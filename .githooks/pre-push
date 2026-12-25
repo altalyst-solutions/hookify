@@ -12,12 +12,20 @@ if [ "$current_branch" = "main" ]; then
   exit 0
 fi
 
-base_ref="main"
-if git show-ref --verify --quiet refs/remotes/origin/main; then
-  base_ref="origin/main"
-fi
+# In a clone of a fork, origin/main is the fork's main, which can be far behind
+# upstream. Comparing with it would count changes already merged upstream as
+# part of this branch, so use whichever main the clone knows about.
+base_refs=""
+for ref in upstream/main origin/main; do
+  if git show-ref --verify --quiet "refs/remotes/$ref"; then
+    base_refs="$base_refs $ref"
+  fi
+done
 
-merge_base=$(git merge-base "$base_ref" HEAD 2>/dev/null)
+# Given several refs, merge-base returns the newest commit that HEAD shares with
+# any of them, so it doesn't matter which one is stale. $base_refs is unquoted
+# on purpose, to pass each ref as its own argument.
+merge_base=$(git merge-base HEAD ${base_refs:-main} 2>/dev/null)
 if [ -z "$merge_base" ]; then
   # No common history to diff against (e.g. shallow clone) - don't block.
   exit 0
