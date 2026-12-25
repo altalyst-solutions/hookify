@@ -18,6 +18,12 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.17.1
+
+### Patch Changes
+
+- [#249](https://github.com/altalyst-solutions/hookify/pull/249) [`313cd1c`](https://github.com/altalyst-solutions/hookify/commit/313cd1c48ef2cb71486b50c7744d5858f79621d0) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Corrected the documentation of `installMatchMedia` from `@altalyst/hookify/testing`: jsdom has its own `matchMedia` from version 31.1, but a test can't set what a query matches with it. The fake works as before.
+
 ## 0.17.0
 
 ### Minor Changes
