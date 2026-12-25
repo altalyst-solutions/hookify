@@ -207,8 +207,9 @@ const createFakeClass = (
 /**
  * Replaces `window.matchMedia` with a fake that you control.
  *
- * jsdom doesn't implement `matchMedia`, so components and hooks that use it
- * can't be tested without one. Every query starts with the `matches` option
+ * jsdom has no `matchMedia` before version 31.1, and its own gives a test no way
+ * to set whether a query matches, so this is what lets you test components and
+ * hooks that use it. Every query starts with the `matches` option
  * (`false` by default), and {@link MatchMediaController.setMatches | setMatches}
  * changes a query and notifies the listeners on it. Each `matchMedia` call
  * returns a new list, as a browser does, and the controller exposes every list
