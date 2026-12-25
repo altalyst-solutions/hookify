@@ -23,6 +23,11 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - version-update:semver-major
+      # Version 8 doesn't support every Node version that the MCP server does
+      # (>=22), so it has to wait until that minimum is raised.
+      - dependency-name: "@babel/parser"
+        update-types:
+          - version-update:semver-major
     groups:
       minor-and-patch:
         patterns:
