@@ -1,0 +1,75 @@
+version: 2
+
+updates:
+  # The root pnpm-lock.yaml covers the whole workspace: the library, the MCP
+  # server, the ESLint plugin, the detectors and docs-site.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Gives a compromised release time to be found and pulled from npm. It
+    # doesn't delay security updates.
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    # Leaves a package.json range alone when it already allows the new version,
+    # so routine updates only touch the lockfile and need no changeset.
+    versioning-strategy: increase-if-necessary
+    commit-message:
+      prefix: chore
+    ignore:
+      # Stays on the oldest Node version that the published packages support.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          # patches/ holds a patch for one exact version of typedoc, so an
+          # update fails to install until the patch is redone. On its own, it
+          # doesn't block the other updates.
+          - typedoc
+        update-types:
+          - minor
+          - patch
+      # Other major updates get a pull request each. These packages only work
+      # when they are on the same major version.
+      docusaurus-major:
+        patterns:
+          - "@docusaurus/*"
+        update-types:
+          - major
+      react-major:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+        update-types:
+          - major
+      vitest-major:
+        patterns:
+          - vitest
+          - "@vitest/*"
+        update-types:
+          - major
+
+  - package-ecosystem: github-actions
+    # "/" covers .github/workflows but not the composite actions.
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns:
+          - "*"
