@@ -7,11 +7,11 @@ slug: /testing
 # Testing components that use Hookify
 
 Many hooks rely on browser APIs that jsdom, the DOM that Vitest and Jest use,
-doesn't implement: `IntersectionObserver`, `ResizeObserver`, `matchMedia`, `visualViewport`, the
-clipboard, Web Locks and, in some environments, `BroadcastChannel`. Without
-them, a component that uses `useIntersectionObserver` or `useClipboard` can't be
-rendered in a test, and writing the missing pieces by hand is easy to get
-wrong.
+doesn't implement or gives a test no way to control: `IntersectionObserver`,
+`ResizeObserver`, `matchMedia`, `visualViewport`, the clipboard, Web Locks and,
+in some environments, `BroadcastChannel`. Without them, a component that uses
+`useIntersectionObserver` or `useClipboard` can't be rendered in a test, and
+writing the missing pieces by hand is easy to get wrong.
 
 `@altalyst/hookify/testing` ships ready-made fakes. Each `installX()` puts a
 fake on the global, returns a controller that drives it, and has a `restore()`

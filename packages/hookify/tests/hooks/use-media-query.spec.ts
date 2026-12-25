@@ -73,6 +73,8 @@ describe("useMediaQuery", () => {
 
   it("returns defaultValue when matchMedia is unavailable", () => {
     media.restore();
+    // jsdom may have a `matchMedia` of its own, which `restore` puts back.
+    vi.stubGlobal("matchMedia", undefined);
     const { result } = renderHook(() =>
       useMediaQuery("(a)", { defaultValue: true })
     );
@@ -81,6 +83,8 @@ describe("useMediaQuery", () => {
 
   it("defaults to false when matchMedia is unavailable", () => {
     media.restore();
+    // jsdom may have a `matchMedia` of its own, which `restore` puts back.
+    vi.stubGlobal("matchMedia", undefined);
     const { result } = renderHook(() => useMediaQuery("(a)"));
     expect(result.current).toBe(false);
   });
