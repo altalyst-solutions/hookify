@@ -38,6 +38,16 @@ overrides:
   # sockjs (via webpack-dev-server) pins websocket-driver ^0.7, which has
   # several denial-of-service advisories fixed in 0.8. Dev server only.
   websocket-driver: ^0.8.3
+  # domutils below 4.1 has several denial-of-service advisories, and the
+  # css-select, htmlparser2 and cheerio versions in the tree request 2 or 3.
+  # Version 4 ships ESM only and drops the node type checks it re-exported
+  # from domhandler, which css-select and cheerio-select still call, so
+  # patches/domutils@4.1.2.patch puts them back.
+  domutils: ^4.1.0
+  # parse5 7 has a denial-of-service advisory fixed only in 8, and jsdom 24 and
+  # cheerio request 7. Older parse5 majors are not affected.
+  "parse5@^7": ^8.1.1
 
 patchedDependencies:
+  domutils@4.1.2: patches/domutils@4.1.2.patch
   typedoc@0.28.20: patches/typedoc@0.28.20.patch
