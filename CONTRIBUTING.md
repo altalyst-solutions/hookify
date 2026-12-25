@@ -270,7 +270,9 @@ a release.
 A local `pre-push` git hook (`.githooks/pre-push`, wired up automatically
 by `pnpm install` via the `prepare` script) blocks pushes that change
 `packages/hookify/src/` or `packages/hookify/package.json` without a changeset, as a safety net for forgetting
-the step above. Bypass it for an intentional exception with
+the step above. It compares your branch with `upstream/main` and
+`origin/main`, so a fork whose `main` is behind doesn't cause false warnings
+if you have an `upstream` remote. Bypass it for an intentional exception with
 `git push --no-verify`.
 
 ## Pull requests
