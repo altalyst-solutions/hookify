@@ -28,7 +28,7 @@ jobs:
       # Credentials stay persisted here: changesets/action pushes the version
       # branch and tags using the checked-out git configuration.
       - name: Checkout code
-        uses: actions/checkout@v5 # zizmor: ignore[artipacked]
+        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
         with:
           fetch-depth: 0
 
@@ -121,7 +121,7 @@ jobs:
       id-token: write # required for npm trusted publishing (OIDC)
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
