@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { defineConfig } from "vite";
@@ -35,15 +35,25 @@ export default defineConfig({
     dts({
       tsconfigPath: resolve(root, "tsconfig.build.json"),
       bundleTypes: true,
-      afterBuild: () => {
-        // CommonJS consumers need a `.d.cts` that says the module is
-        // `module.exports = plugin`, which is `export =` in a declaration.
-        const source = readFileSync(resolve(outDir, "index.d.ts"), "utf8");
-        if (!/^export default plugin;$/m.test(source)) {
+      afterBuild: (emittedFiles) => {
+        // The bundled declarations are one file, but its name depends on the
+        // version of vite-plugin-dts: some use the `types` path from
+        // package.json (`index.d.cts`), others always use `index.d.ts`. So
+        // take its content from the plugin and write both files here.
+        const [source, ...others] = emittedFiles.values();
+        if (source === undefined || others.length > 0) {
           throw new Error(
-            "dist/index.d.ts no longer ends with `export default plugin;`, so the CommonJS declarations can't be derived from it."
+            `Expected one bundled declaration file, but got ${emittedFiles.size}.`
           );
         }
+        if (!/^export default plugin;$/m.test(source)) {
+          throw new Error(
+            "The bundled declarations no longer end with `export default plugin;`, so the CommonJS declarations can't be derived from them."
+          );
+        }
+        writeFileSync(resolve(outDir, "index.d.ts"), source);
+        // CommonJS consumers need a `.d.cts` that says the module is
+        // `module.exports = plugin`, which is `export =` in a declaration.
         writeFileSync(
           resolve(outDir, "index.d.cts"),
           source.replace(/^export default plugin;$/m, "export = plugin;")
