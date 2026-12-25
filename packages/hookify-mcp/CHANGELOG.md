@@ -1,5 +1,11 @@
 # @altalyst/hookify-mcp
 
+## 0.2.8
+
+### Patch Changes
+
+- [#249](https://github.com/altalyst-solutions/hookify/pull/249) [`313cd1c`](https://github.com/altalyst-solutions/hookify/commit/313cd1c48ef2cb71486b50c7744d5858f79621d0) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Corrected the documentation of `installMatchMedia` from `@altalyst/hookify/testing`: jsdom has its own `matchMedia` from version 31.1, but a test can't set what a query matches with it. The fake works as before.
+
 ## 0.2.7
 
 ### Patch Changes
