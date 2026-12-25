@@ -108,6 +108,45 @@ const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", {
 const useBreakpoint = (px: number) => useMediaQuery(`(min-width: ${px}px)`);
 ```
 
+### Light, dark or system theme
+
+Store the user's choice with [`usePersistedState`](./use-persisted-state.mdx)
+and fall back to the system preference while it is `"system"`:
+
+```tsx
+type Theme = "light" | "dark" | "system";
+
+const useTheme = () => {
+  const [theme, setTheme] = usePersistedState<Theme>("theme", "system");
+  const systemIsDark = useMediaQuery("(prefers-color-scheme: dark)");
+  const resolvedTheme =
+    theme === "system" ? (systemIsDark ? "dark" : "light") : theme;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    root.style.colorScheme = resolvedTheme;
+  }, [resolvedTheme]);
+
+  return { theme, resolvedTheme, setTheme };
+};
+```
+
+Every component that calls `useTheme` stays in sync, in this tab and in others,
+because they share the storage key.
+
+:::caution[Server-rendered pages]
+
+The server can't read the stored choice or the system preference, so the page
+is first painted with your default styles and may flash before the effect runs.
+To prevent that, set the theme from a small inline script in the document
+`<head>`. The stored value is JSON, so read it with `JSON.parse`. Also render
+anything that depends on `theme`, such as a theme picker, only once
+[`useHydrated`](./use-hydrated.mdx) returns `true`, to avoid a hydration
+mismatch.
+
+:::
+
 ## Hook source
 
 <details>
