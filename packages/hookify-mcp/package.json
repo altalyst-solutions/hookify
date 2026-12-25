@@ -41,7 +41,7 @@
     "coverage": "pnpm build && vitest run --coverage"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.14",
+    "@babel/parser": "^8.1.7",
     "@modelcontextprotocol/server": "^2.4.0",
     "zod": "^4.6.7"
   },
