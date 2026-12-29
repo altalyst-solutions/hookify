@@ -16,6 +16,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["only one browser tab should poll the server", "useTabLeader"],
   ["detect when an element scrolls into view", "useIntersectionObserver"],
   ["copy text to clipboard", "useClipboard"],
+  ["drag a splitter to resize a pane", "useDrag"],
   ["previous value of a prop", "usePrevious"],
   ["run something every second", "useInterval"],
   ["show a shadow under a sticky header", "useIsStuck"],

@@ -1,0 +1,115 @@
+---
+title: useDrag
+sidebar_position: 43
+description: Follows a pointer dragged from an element, for resizing panes or moving boxes with a mouse, finger or pen.
+keywords:
+  [pointer events, resize, splitter, move, pointer capture, touch, separator]
+category: dom
+related: [useElementSize, useEventListener]
+browserApis: [Pointer events, pointer capture]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-drag/App";
+import movableBoxSource from "!!raw-loader!@site/src/hook-examples/use-drag/MovableBox";
+import resizablePanesSource from "!!raw-loader!@site/src/hook-examples/use-drag/ResizablePanes";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-drag.ts";
+
+# useDrag
+
+Follows a pointer that is pressed on an element and dragged, and reports how far
+it has gone. It takes care of the parts a handwritten drag tends to miss:
+pointer capture, a second finger, cancelled pointers and ending exactly once.
+It reports distances only and is not drag and drop. To read the size of the
+element you are resizing, see [`useElementSize`](./use-element-size).
+
+## When to use it
+
+- Resizing a sidebar, a split pane or a table column by dragging its edge.
+- Moving a floating panel or a box around the page.
+- Telling a click from a drag on the same element.
+
+## Demo
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/ResizablePanes.tsx": resizablePanesSource,
+    "/MovableBox.tsx": movableBoxSource,
+  }}
+  activeFile="/ResizablePanes.tsx"
+/>
+
+## Signature
+
+```ts
+function useDrag<Start = undefined, T extends Element = Element>(
+  options?: UseDragOptions<Start, T>
+): UseDragResult<T>;
+```
+
+| Option    | Type                                          | Description                                                                  |
+| --------- | --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `enabled` | `boolean`                                     | Whether dragging is allowed. Turning it off cancels a drag. Default `true`.  |
+| `onStart` | `(event: React.PointerEvent<T>) => Start`     | Called on the press. Its result is passed to the other callbacks as `start`. |
+| `onMove`  | `({ x, y, start, event }) => void`            | Called when the position changes. `x` and `y` are distances from the press.  |
+| `onEnd`   | `({ x, y, start, moved, cancelled }) => void` | Called once when the drag ends.                                              |
+
+**Returns:** `{ dragging, handlers }`, where `handlers` is spread onto the
+element to drag.
+
+## Usage notes
+
+- Set `touch-action: none` on the element, or `pan-x` / `pan-y` if the page
+  should still scroll in one direction. Without it the browser takes a touch for
+  scrolling and cancels the drag.
+- The press has its default action prevented, so no text gets selected. The hook
+  focuses the element itself, without scrolling, so keyboard controls work after
+  a click if the element has a `tabIndex`.
+- A button or link inside the element would also start a drag, and the pointer
+  capture takes its click. Call `event.stopPropagation()` in its
+  `onPointerDown`.
+- `start` is typed from what `onStart` returns, so don't pass type arguments to
+  `useDrag`. To type `event.currentTarget`, annotate the parameter of `onStart`.
+- `moved` is `true` once the pointer leaves the point it was pressed on, by any
+  distance.
+- The drag is followed on the window, so it goes on if the element is removed,
+  for example when a panel collapses. Unmounting the component stops it without
+  calling `onEnd`.
+- Keyboard support, limits and saving the result are up to you. A separator that
+  can be dragged should also move with the arrow keys.
+
+## Example
+
+```tsx
+const Splitter = () => {
+  const [width, setWidth] = useState(240);
+  const { dragging, handlers } = useDrag({
+    onStart: () => width,
+    onMove: ({ x, start }) => setWidth(Math.max(120, start + x)),
+    onEnd: ({ moved }) => moved && remember(),
+  });
+
+  return (
+    <div
+      role="separator"
+      data-dragging={dragging || undefined}
+      style={{ touchAction: "none" }}
+      {...handlers}
+    />
+  );
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useDrag</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-drag.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
