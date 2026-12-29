@@ -133,6 +133,9 @@ describe("hookify's own demos", () => {
             parser: tsParser,
             parserOptions: { ecmaFeatures: { jsx: true } },
           },
+          // Demos may disable rules of the repo's own lint config, which aren't
+          // loaded here. This also stops a demo from silencing this rule.
+          linterOptions: { noInlineConfig: true },
           plugins: { hookify: plugin },
           rules: { "hookify/prefer-hookify": "error" },
         },
@@ -140,11 +143,17 @@ describe("hookify's own demos", () => {
     });
     const results = await eslint.lintFiles(files);
 
+    // Ignoring inline comments adds a warning with no rule for each one, so
+    // keep only this rule's reports and files that don't parse.
     const reports = results.flatMap((result) =>
-      result.messages.map(
-        ({ ruleId, line }) =>
-          `${relative(EXAMPLES_DIR, result.filePath)}:${line} ${ruleId}`
-      )
+      result.messages
+        .filter(
+          ({ ruleId, fatal }) => fatal || ruleId === "hookify/prefer-hookify"
+        )
+        .map(
+          ({ ruleId, line }) =>
+            `${relative(EXAMPLES_DIR, result.filePath)}:${line} ${ruleId}`
+        )
     );
     expect(reports).toEqual([]);
   });

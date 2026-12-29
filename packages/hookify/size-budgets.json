@@ -1,5 +1,5 @@
 {
-  "bundle": "10560 B",
+  "bundle": "11720 B",
   "testing": "4960 B",
   "hooks": {
     "useApi": "750 B",
@@ -11,6 +11,7 @@
     "useDebouncedCallback": "440 B",
     "useDebouncedValue": "160 B",
     "useDocVisible": "310 B",
+    "useDrag": "770 B",
     "useEffectAfterMount": "160 B",
     "useElapsed": "200 B",
     "useElementSize": "580 B",
