@@ -5,6 +5,7 @@
     "useApi": "750 B",
     "useAsync": "560 B",
     "useAutofillSubmit": "1040 B",
+    "useCapsLock": "370 B",
     "useClipboard": "580 B",
     "useControlledState": "330 B",
     "useCooldown": "410 B",

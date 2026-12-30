@@ -1,6 +1,7 @@
 export * from "./use-api";
 export * from "./use-async";
 export * from "./use-autofill-submit";
+export * from "./use-caps-lock";
 export * from "./use-clipboard";
 export * from "./use-controlled-state";
 export * from "./use-cooldown";
