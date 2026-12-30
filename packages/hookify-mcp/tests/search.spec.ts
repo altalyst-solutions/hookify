@@ -30,6 +30,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["show a toolbar while focus is inside a form", "useFocusWithin"],
   ["keep a bottom sheet above the on-screen keyboard", "useVisualViewport"],
   ["hide the nav bar while the mobile keyboard is open", "useKeyboardOpen"],
+  ["warn when caps lock is on in a password field", "useCapsLock"],
   ["show a read more button only when the text is truncated", "useOverflows"],
 ];
 
