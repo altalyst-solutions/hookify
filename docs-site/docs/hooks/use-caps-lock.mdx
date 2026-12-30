@@ -1,0 +1,123 @@
+---
+title: useCapsLock
+sidebar_position: 44
+description: Tells whether Caps Lock is on, so a sign-in form can warn someone who is typing a password they can't see.
+keywords: [password field, keyboard, login form, sign in, warning, modifier key]
+category: browser
+related: [useHotkey, useFocusWithin, useAutofillSubmit]
+browserApis: [DOM events]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-caps-lock/App";
+import passwordFieldSource from "!!raw-loader!@site/src/hook-examples/use-caps-lock/PasswordField";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-caps-lock.ts";
+
+# useCapsLock
+
+Returns `true` while Caps Lock is on. Browsers only report Caps Lock on keyboard
+and mouse events, so the hook reads it from every key press and click on the
+page. It also handles browser differences that a `keydown` handler of your own
+tends to miss, such as the incomplete key events Chrome sends when it fills a
+saved login. To run something when a key is pressed, use
+[`useHotkey`](./use-hotkey).
+
+## When to use it
+
+- Warning someone that Caps Lock is on while they type a password.
+- Explaining why a case-sensitive code or licence key is being rejected.
+- Showing a Caps Lock indicator in an editor, terminal or typing game.
+
+## Demo
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/PasswordField.tsx": passwordFieldSource,
+  }}
+  activeFile="/PasswordField.tsx"
+/>
+
+## Signature
+
+```ts
+function useCapsLock(options?: UseCapsLockOptions): boolean;
+```
+
+| Option    | Type      | Description                                                                         |
+| --------- | --------- | ----------------------------------------------------------------------------------- |
+| `enabled` | `boolean` | Whether to track Caps Lock. While `false` the hook returns `false`. Default `true`. |
+
+**Returns:** `boolean`, `true` while Caps Lock is known to be on.
+
+## Usage notes
+
+- A page can't ask the browser whether Caps Lock is on. The hook returns `false`
+  until the first key press or click, even if Caps Lock is already on. Clicking
+  into the field is enough.
+- If Caps Lock is switched while another window has focus, the result is
+  corrected by the next key press or click.
+- Chrome sends `keydown` and `keyup` without `getModifierState` when it fills a
+  saved login. The hook ignores them; calling the method would throw an error.
+- Chromium on Linux still reports Caps Lock as on while the key that turns it
+  off is pressed and released. The hook returns `false` on that release.
+- The state belongs to the whole keyboard, not to one field. To show a warning
+  only while a field has focus, combine it with
+  [`useFocusWithin`](./use-focus-within).
+- Safari and recent versions of macOS show their own Caps Lock indicator in
+  password fields, so people there may see both.
+- Keep the element that holds the warning on the page and change only its text.
+  Screen readers may not announce a `role="status"` element that is added
+  together with its text.
+- To test a component that uses this hook, send a key press that reports Caps
+  Lock: `new KeyboardEvent("keydown", { key: "A", modifierCapsLock: true, bubbles: true })`.
+
+## Examples
+
+### A warning under a password field
+
+```tsx
+const PasswordField = () => {
+  const capsLock = useCapsLock();
+
+  return (
+    <>
+      <input type="password" aria-describedby="caps-lock" />
+      <p id="caps-lock" role="status">
+        {capsLock && "Caps Lock is on"}
+      </p>
+    </>
+  );
+};
+```
+
+### Only while the field has focus
+
+```tsx
+const PasswordField = () => {
+  const capsLock = useCapsLock();
+  const { ref, focused } = useFocusWithin<HTMLInputElement>();
+
+  return (
+    <>
+      <input ref={ref} type="password" aria-describedby="caps-lock" />
+      <p id="caps-lock" role="status">
+        {focused && capsLock && "Caps Lock is on"}
+      </p>
+    </>
+  );
+};
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useCapsLock</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-caps-lock.ts">
+    {hookSource}
+  </CodeBlock>
+</details>
