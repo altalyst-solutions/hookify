@@ -47,7 +47,15 @@ overrides:
   # parse5 7 has a denial-of-service advisory fixed only in 8, and jsdom 24 and
   # cheerio request 7. Older parse5 majors are not affected.
   "parse5@^7": ^8.1.1
+  # html-minifier-terser has cross-site scripting, template injection and
+  # denial-of-service advisories with no patched version. html-minifier, the
+  # package it was forked from, is maintained again and fixes them all in
+  # 5.6.4. It ships ESM only and its exports map has no entry for require(),
+  # which Docusaurus and the webpack plugins use, so
+  # patches/html-minifier@5.8.6.patch makes its entry the default one.
+  html-minifier-terser: npm:html-minifier@^5.6.4
 
 patchedDependencies:
   domutils@4.1.2: patches/domutils@4.1.2.patch
+  html-minifier@5.8.6: patches/html-minifier@5.8.6.patch
   typedoc@0.28.20: patches/typedoc@0.28.20.patch
