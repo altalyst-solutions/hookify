@@ -27,6 +27,7 @@ export * from "./use-latest";
 export * from "./use-media-query";
 export * from "./use-mounted";
 export * from "./use-now";
+export * from "./use-online";
 export * from "./use-outside-click";
 export * from "./use-overflows";
 export * from "./use-persisted-state";
