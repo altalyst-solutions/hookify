@@ -60,8 +60,8 @@ and `it` are globals, so leave out the first import.
   works as usual, and `node10` is supported too.
 
 The examples below assume each fake was installed like this, in a variable named
-after it (`observers`, `resizes`, `media`, `visibility`, `local`, `clipboard`,
-`locks` and `channels`).
+after it (`observers`, `resizes`, `media`, `visibility`, `network`, `local`,
+`clipboard`, `locks` and `channels`).
 
 Every call that makes the code under test update React state needs to be
 wrapped in `act()`, because the fakes fire events as a browser would:
@@ -82,6 +82,7 @@ act(() => {
 | [`useMediaQuery`](/hooks/use-media-query)                                                                                              | [`installMatchMedia`](#matchmedia)                                                                                         |
 | [`useVisualViewport`](/hooks/use-visual-viewport), [`useKeyboardOpen`](/hooks/use-keyboard-open)                                       | [`installVisualViewport`](#visualviewport)                                                                                 |
 | [`useDocVisible`](/hooks/use-doc-visible), [`useNow`](/hooks/use-now)                                                                  | [`installDocumentVisibility`](#page-visibility)                                                                            |
+| [`useOnline`](/hooks/use-online)                                                                                                       | [`installOnlineStatus`](#online-status)                                                                                    |
 | [`usePersistedState`](/hooks/use-persisted-state), [`useFrecency`](/hooks/use-frecency)                                                | [`createMemoryStorage`, `installLocalStorage`, `installSessionStorage`, `dispatchStorageEvent`](#web-storage)              |
 | [`useClipboard`](/hooks/use-clipboard)                                                                                                 | [`installClipboard`](#clipboard)                                                                                           |
 | [`useWebLock`](/hooks/use-web-lock)                                                                                                    | [`installWebLocks`](#web-locks)                                                                                            |
@@ -187,6 +188,27 @@ it("pauses the clock while the tab is hidden", () => {
   expect(screen.getByText("Paused")).toBeInTheDocument();
 });
 ```
+
+## Online status
+
+`installOnlineStatus({ online })` controls `navigator.onLine`.
+`setOnline(false)` fires `offline` on the window, as losing the connection does,
+and `setOnline(true)` fires `online`:
+
+```tsx
+it("warns when the connection drops", () => {
+  render(<Editor />);
+
+  act(() => {
+    network.setOnline(false);
+  });
+
+  expect(screen.getByText("You're offline")).toBeInTheDocument();
+});
+```
+
+`listenersAdded`, `listenersRemoved` and `listenerCount` count the `online` and
+`offline` listeners.
 
 ## Web storage
 

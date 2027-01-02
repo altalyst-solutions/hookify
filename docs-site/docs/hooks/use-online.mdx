@@ -1,0 +1,108 @@
+---
+title: useOnline
+sidebar_position: 45
+description: Tells whether the browser is online, so you can warn the user, pause saving or retry once the connection returns.
+keywords: [offline, network status, connection, reconnect, internet, banner]
+category: browser
+related: [useDocVisible, useApi]
+browserApis: [Navigator.onLine]
+testing: [installOnlineStatus]
+---
+
+import HookDemo from "@site/src/components/HookDemo";
+import CodeBlock from "@theme/CodeBlock";
+
+import appSource from "!!raw-loader!@site/src/hook-examples/use-online/App";
+import offlineBannerSource from "!!raw-loader!@site/src/hook-examples/use-online/OfflineBanner";
+import saveQueueSource from "!!raw-loader!@site/src/hook-examples/use-online/SaveQueue";
+import hookSource from "!!raw-loader!../../../packages/hookify/src/hooks/use-online.ts";
+
+# useOnline
+
+Tells whether the browser is online and re-renders when that changes, backed by
+`navigator.onLine` and `useSyncExternalStore`. Where
+[`useDocVisible`](/hooks/use-doc-visible) follows whether anyone is looking at
+the page, `useOnline` follows whether the page can reach a network.
+
+## When to use it
+
+- Showing an offline notice while the connection is down.
+- Disabling actions that need the network, such as saving or uploading.
+- Retrying failed requests as soon as the connection returns.
+
+## Demo
+
+Use your browser's developer tools to switch the network offline, or turn off
+your connection, and watch both demos react.
+
+<HookDemo
+  files={{
+    "/App.tsx": appSource,
+    "/OfflineBanner.tsx": offlineBannerSource,
+    "/SaveQueue.tsx": saveQueueSource,
+  }}
+  activeFile="/SaveQueue.tsx"
+  height={450}
+/>
+
+## Signature
+
+```ts
+function useOnline(options?: UseOnlineOptions): boolean;
+
+interface UseOnlineOptions {
+  onChange?: (isOnline: boolean) => void;
+}
+```
+
+| Parameter | Type               | Description                                                  |
+| --------- | ------------------ | ------------------------------------------------------------ |
+| `options` | `UseOnlineOptions` | Optional `onChange` callback, called when the value changes. |
+
+**Returns:** `boolean`, `false` while the browser is offline.
+
+## Usage notes
+
+- `false` is reliable, but `true` isn't a promise that requests will succeed.
+  The network may have no internet access, sit behind a captive portal or be
+  unable to reach your server, so still handle failed requests. The hook
+  doesn't send any request to check.
+- The value is `true` on the server and during hydration. A browser that is
+  already offline updates right after hydration, and `onChange` is then called
+  with `false`.
+- Apart from that, `onChange` isn't called on mount. A new `onChange` function
+  doesn't subscribe again.
+- To test components that use it in jsdom, go offline and online with
+  `installOnlineStatus` from `@altalyst/hookify/testing`. See the [testing
+  guide](/testing#online-status).
+
+## Examples
+
+### Disabling an action while offline
+
+```tsx
+const isOnline = useOnline();
+
+return <button disabled={!isOnline}>{isOnline ? "Save" : "Offline"}</button>;
+```
+
+### Retrying when the connection returns
+
+```ts
+useOnline({
+  onChange: (isOnline) => {
+    if (isOnline) retryFailedSaves();
+  },
+});
+```
+
+## Hook source
+
+<details>
+  <summary>
+    View <code>useOnline</code> source
+  </summary>
+  <CodeBlock language="tsx" title="use-online.ts">
+    {hookSource}
+  </CodeBlock>
+</details>

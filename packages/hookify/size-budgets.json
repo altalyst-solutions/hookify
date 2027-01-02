@@ -1,6 +1,6 @@
 {
   "bundle": "11720 B",
-  "testing": "4960 B",
+  "testing": "5100 B",
   "hooks": {
     "useApi": "750 B",
     "useAsync": "560 B",
@@ -31,6 +31,7 @@
     "useMediaQuery": "380 B",
     "useMounted": "270 B",
     "useNow": "730 B",
+    "useOnline": "310 B",
     "useOutsideClick": "330 B",
     "useOverflows": "470 B",
     "usePersistedState": "770 B",

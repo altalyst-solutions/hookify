@@ -32,6 +32,7 @@ const GOLDEN_QUERIES: [query: string, expected: string][] = [
   ["hide the nav bar while the mobile keyboard is open", "useKeyboardOpen"],
   ["warn when caps lock is on in a password field", "useCapsLock"],
   ["show a read more button only when the text is truncated", "useOverflows"],
+  ["show a banner when the user is offline", "useOnline"],
 ];
 
 describe("searchHooks", () => {
