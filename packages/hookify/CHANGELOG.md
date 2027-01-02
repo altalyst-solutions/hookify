@@ -18,6 +18,24 @@ or the [GitHub tags](https://github.com/altalyst-solutions/hookify/tags)
 (tags from `0.5.1` and earlier have no `v` prefix, e.g. `0.4.0`; tags from
 `0.6.0` onward are named `v<version>`, e.g. `v0.6.0`).
 
+## 0.18.0
+
+### Minor Changes
+
+- [#255](https://github.com/altalyst-solutions/hookify/pull/255) [`11eb809`](https://github.com/altalyst-solutions/hookify/commit/11eb809fd2be42c72e8a1fa8251e63fa0f600ff3) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useCapsLock`, which tells whether Caps Lock is on, for example to warn
+  someone typing a password. It ignores the incomplete key events Chrome sends
+  when it fills a saved login, and turns off as soon as Caps Lock does in
+  Chromium on Linux, where the browser reports it late.
+
+- [#253](https://github.com/altalyst-solutions/hookify/pull/253) [`529a7b2`](https://github.com/altalyst-solutions/hookify/commit/529a7b260c8b1dc31261ead7165f23f312bb4676) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useDrag`, which follows a pointer dragged from an element, for resizing
+  panes or moving boxes. It captures the pointer, follows only the pointer that
+  started the drag, and calls `onEnd` once, saying whether the pointer moved and
+  whether the drag was cancelled.
+
+- [#259](https://github.com/altalyst-solutions/hookify/pull/259) [`cbd5bf4`](https://github.com/altalyst-solutions/hookify/commit/cbd5bf435b153cf32ca4668c64aa7b50d8e3ee44) Thanks [@sleepinzombie](https://github.com/sleepinzombie)! - Add `useOnline`, which tells whether the browser is online, with an `onChange`
+  callback for retrying once the connection returns. `@altalyst/hookify/testing`
+  gains `installOnlineStatus` to go offline and online in tests.
+
 ## 0.17.1
 
 ### Patch Changes
